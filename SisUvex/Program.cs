@@ -1,4 +1,5 @@
 
+using SisUvex.Catalogos.Metods;
 using SisUvex.Inicio;
 
 namespace SisUvex
@@ -15,7 +16,7 @@ namespace SisUvex
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
 			//Application.Run(new FrmManifestCat());
-			Application.Run(new PantallaCarga());
+			Application.Run(new Catalogos.Metods.FrmDgvTamañoColumnas());
 
 		}
     }
