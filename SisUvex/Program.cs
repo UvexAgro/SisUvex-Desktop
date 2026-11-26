@@ -16,7 +16,7 @@ namespace SisUvex
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
 			//Application.Run(new FrmManifestCat());
-			Application.Run(new Catalogos.Metods.FrmDgvTamañoColumnas());
+			Application.Run(new PantallaCarga());
 
 		}
     }
