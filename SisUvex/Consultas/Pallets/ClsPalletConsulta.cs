@@ -3,6 +3,7 @@ using System.Data.SqlClient;
 using DocumentFormat.OpenXml.Presentation;
 using SisUvex.Catalogos;
 using SisUvex.Catalogos.Metods;
+using SisUvex.Catalogos.Metods.DataGridViews;
 using SisUvex.Catalogos.Metods.Querys;
 using SisUvex.Catalogos.Metods.Values;
 using SisUvex.Nomina.Conceptos_Ingresos_Diversos;
@@ -63,7 +64,6 @@ namespace SisUvex.Consultas.Pallets
             if (frm.chbRegected.Checked)
                 query += " AND Rechazado IS NOT NULL ";
 
-            Clipboard.SetText(query + "ORDER BY Pallet DESC");
             frm.dgvConsulta.DataSource = ClsQuerysDB.GetDataTable(query + "ORDER BY Pallet DESC");
 
             TamañoCeldasDgv();
@@ -200,12 +200,13 @@ namespace SisUvex.Consultas.Pallets
 
             TamañoCeldasDgv();
         }
-        private void TamañoCeldasDgv()
+        public void TamañoCeldasDgv()
         {
-            //if (frm.dgvConsulta.Rows.Count == 0)
-            //    frm.dgvConsulta.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
-            //else
-            //    frm.dgvConsulta.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCellsExceptHeader;
+            DataGridViewAutoSizeColumnMode mode = frm.AjustarColumnasTodasLasFilas
+                ? DataGridViewAutoSizeColumnMode.AllCellsExceptHeader
+                : DataGridViewAutoSizeColumnMode.DisplayedCells;
+
+            ClsDGVCatalog.AutoSizeColumnsOnce(frm.dgvConsulta, mode);
         }
         private string GetViewName()
         {

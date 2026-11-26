@@ -40,17 +40,13 @@ namespace SisUvex.Catalogos.GTIN
             ClsComboBoxes.CboLoadActives(_frmCat.cboContainer, ClsObject.Container.Cbo);
 
             LoadDataGridViewCatalog();
-
-            AjustarEncabezados(_frmCat.dgvCatalog);
-
-            //ClsDataGridViewCatalogs.DgvApplyCellFormattingEvent(_frmCat.dgvCatalog);
-            ClsDGVCatalog.DgvApplyCellFormattingEvent(_frmCat.dgvCatalog);
         }
 
         public void LoadDataGridViewCatalog()
         {
             dtCatalog = ClsQuerysDB.GetDataTable(SetQueryString());
 
+            ClsDGVCatalog.PrepareGridForBinding(_frmCat.dgvCatalog);
             _frmCat.dgvCatalog.DataSource = dtCatalog;
 
             if (!_frmCat.chbRemoved.Checked)
@@ -58,6 +54,10 @@ namespace SisUvex.Catalogos.GTIN
 
             if (dtCatalog.Columns.Contains(Gtin.ColumnActive))
                 _frmCat.dgvCatalog.Columns[Gtin.ColumnActive].Visible = false;
+
+            AjustarEncabezados(_frmCat.dgvCatalog);
+            ClsDGVCatalog.DgvApplyCellFormattingEvent(_frmCat.dgvCatalog);
+            ClsDGVCatalog.ApplyOneShotAutoSize(_frmCat.dgvCatalog);
         }   
 
         public string  SetQueryString()
@@ -404,8 +404,7 @@ namespace SisUvex.Catalogos.GTIN
             // Habilitar texto multilínea en los encabezados
             dataGridView.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.True;
 
-            // Ajustar automáticamente las alturas de los encabezados y las columnas
-            dataGridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
+            // Ajustar automáticamente la altura de los encabezados (el ancho de columnas lo ajusta ApplyOneShotAutoSize)
             dataGridView.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
 
             // Recorrer todas las columnas y ajustar los encabezados
