@@ -68,16 +68,7 @@ namespace SisUvex.Catalogos.Metods.DataGridViews
 
             if (layout != null && dgv.Columns.Count > 0)
             {
-                List<DataGridViewColumn> columns = dgv.Columns.Cast<DataGridViewColumn>()
-                    .OrderBy(c => layout.Find(Key(c))?.Order ?? int.MaxValue)
-                    .ThenBy(c => c.DisplayIndex)
-                    .ToList();
-
-                foreach (DataGridViewColumn c in columns)
-                    c.Frozen = false;
-
-                for (int i = 0; i < columns.Count; i++)
-                    columns[i].DisplayIndex = i;
+                List<DataGridViewColumn> columns = ApplyOrder(layout);
 
                 DataGridViewColumn? lastFrozen = null;
                 foreach (DataGridViewColumn c in columns)
@@ -102,11 +93,26 @@ namespace SisUvex.Catalogos.Metods.DataGridViews
                         lastFrozen = c;
                 }
 
-                if (lastFrozen != null)
-                    FreezeAfterBinding(Key(lastFrozen));
+                ReapplyAfterBinding(lastFrozen == null ? null : Key(lastFrozen));
             }
 
             TakeSnapshot();
+        }
+
+        private List<DataGridViewColumn> ApplyOrder(GridLayout source)
+        {
+            List<DataGridViewColumn> columns = dgv.Columns.Cast<DataGridViewColumn>()
+                .OrderBy(c => source.Find(Key(c))?.Order ?? int.MaxValue)
+                .ThenBy(c => c.DisplayIndex)
+                .ToList();
+
+            foreach (DataGridViewColumn c in columns)
+                c.Frozen = false;
+
+            for (int i = 0; i < columns.Count; i++)
+                columns[i].DisplayIndex = i;
+
+            return columns;
         }
 
         /// <summary>
@@ -120,36 +126,41 @@ namespace SisUvex.Catalogos.Metods.DataGridViews
         }
 
         /// <summary>
-        /// El DataGridView puede regenerar sus columnas enlazadas al mostrarse el formulario (después del Load),
-        /// así que el congelado se aplica cuando termina de procesarse el mensaje actual.
+        /// Al mostrarse el formulario (después del Load) el DataGridView vuelve a insertar sus columnas enlazadas:
+        /// conserva visibilidad y ancho pero recalcula el orden. Por eso el orden y el congelado se vuelven a aplicar
+        /// cuando termina de procesarse el mensaje actual.
         /// </summary>
-        private void FreezeAfterBinding(string key)
+        private void ReapplyAfterBinding(string? frozenKey)
         {
-            void Freeze()
+            void Reapply()
             {
-                if (dgv.IsDisposed)
+                if (dgv.IsDisposed || layout == null)
                     return;
 
-                DataGridViewColumn? column = dgv.Columns.Cast<DataGridViewColumn>().FirstOrDefault(c => Key(c) == key);
-                if (column == null || !column.Visible)
-                    return;
+                ApplyOrder(layout);
 
-                try
+                DataGridViewColumn? column = frozenKey == null
+                    ? null
+                    : dgv.Columns.Cast<DataGridViewColumn>().FirstOrDefault(c => Key(c) == frozenKey);
+
+                if (column != null && column.Visible)
                 {
-                    column.Frozen = true;
-                }
-                catch (InvalidOperationException)
-                {
-                    return;
+                    try
+                    {
+                        column.Frozen = true;
+                    }
+                    catch (InvalidOperationException)
+                    {
+                    }
                 }
 
                 TakeSnapshot();
             }
 
             if (dgv.IsHandleCreated)
-                dgv.BeginInvoke(Freeze);
+                dgv.BeginInvoke(Reapply);
             else
-                Freeze();
+                Reapply();
         }
 
         /// <summary>
