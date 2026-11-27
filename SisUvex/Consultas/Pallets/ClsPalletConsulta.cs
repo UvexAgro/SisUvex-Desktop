@@ -64,9 +64,7 @@ namespace SisUvex.Consultas.Pallets
             if (frm.chbRegected.Checked)
                 query += " AND Rechazado IS NOT NULL ";
 
-            frm.dgvConsulta.DataSource = ClsQuerysDB.GetDataTable(query + "ORDER BY Pallet DESC");
-
-            TamañoCeldasDgv();
+            SetDgvDataSource(ClsQuerysDB.GetDataTable(query + "ORDER BY Pallet DESC"));
         }
 
         public void ConsultaManifiesto(string manifiesto)
@@ -99,9 +97,7 @@ namespace SisUvex.Consultas.Pallets
                 }
             }
 
-            frm.dgvConsulta.DataSource = dt;
-
-            TamañoCeldasDgv();
+            SetDgvDataSource(dt);
         }
 
         public void ConsultaPallet(string pallet)
@@ -133,9 +129,7 @@ namespace SisUvex.Consultas.Pallets
             else
                 System.Media.SystemSounds.Hand.Play();
 
-            frm.dgvConsulta.DataSource = dt;
-
-            TamañoCeldasDgv();
+            SetDgvDataSource(dt);
         }
         public void ConsultaPapeleta(string papeleta)
         {
@@ -165,9 +159,7 @@ namespace SisUvex.Consultas.Pallets
                     sql.CloseConectionWrite();
                 }
             }
-            frm.dgvConsulta.DataSource = dt;
-
-            TamañoCeldasDgv();
+            SetDgvDataSource(dt);
         }
         public void ConsultaWorkPlan(string workPlan)
         {
@@ -196,10 +188,16 @@ namespace SisUvex.Consultas.Pallets
                     sql.CloseConectionWrite();
                 }
             }
-            frm.dgvConsulta.DataSource = dt;
-
-            TamañoCeldasDgv();
+            SetDgvDataSource(dt);
         }
+        private void SetDgvDataSource(DataTable dt)
+        {
+            ClsDGVCatalog.PrepareGridForBinding(frm.dgvConsulta);
+            frm.dgvConsulta.DataSource = dt;
+            TamañoCeldasDgv();
+            ClsGridLayoutDgv.Attach(frm.dgvConsulta, "consulta.pallets").Apply();
+        }
+
         public void TamañoCeldasDgv()
         {
             DataGridViewAutoSizeColumnMode mode = frm.AjustarColumnasTodasLasFilas
@@ -213,10 +211,7 @@ namespace SisUvex.Consultas.Pallets
             string viewName = viewPalletCon;
 
             if (frm.chbRestowing.Checked || frm.chbRegected.Checked)
-            {
                 viewName = viewPackPalletConWithShrinkage;
-                frm.dgvConsulta.DataSource = null;
-            }
 
             return viewName;
         }

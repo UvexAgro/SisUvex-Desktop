@@ -86,6 +86,7 @@ namespace SisUvex.Catalogos.Metods.DataGridViews
         public static void PrepareGridForBinding(DataGridView dgv)
         {
             EnableDoubleBuffer(dgv);
+            ClsGridLayoutDgv.TryGet(dgv)?.BeforeBinding();
 
             GridState state = gridStates.GetOrCreateValue(dgv);
             state.OneShotAutoSize ??= dgv.AutoSizeColumnsMode switch
@@ -205,6 +206,17 @@ namespace SisUvex.Catalogos.Metods.DataGridViews
             }
 
             ApplyOneShotAutoSize(dgvCatalog);
+            ClsGridLayoutDgv.TryGet(dgvCatalog)?.Apply();
+        }
+
+        /// <summary>
+        /// Activa el acomodo de columnas por usuario (arrastrar encabezados, menú con clic derecho, guardado al cerrar).
+        /// Llamar al final del enlace, después de <see cref="HideColumnsList"/>.
+        /// </summary>
+        /// <param name="gridKey">Llave lógica, la misma en todas las plataformas (p. ej. <c>archivo.planTrabajo</c>).</param>
+        public void EnableUserLayout(string gridKey, int version = 1)
+        {
+            ClsGridLayoutDgv.Attach(dgvCatalog, gridKey, version).Apply();
         }
 
         void ApplyPersistentHiddenColumns()

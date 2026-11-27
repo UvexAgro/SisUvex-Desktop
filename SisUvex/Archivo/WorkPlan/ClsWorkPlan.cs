@@ -77,6 +77,8 @@ namespace SisUvex.Archivo.WorkPlan
             }
             else
                 dgv.SetFilterNull();
+
+            dgv.EnableUserLayout("archivo.planTrabajo");
         }
 
         public void AddNewRowByIdInDGVCatalog()

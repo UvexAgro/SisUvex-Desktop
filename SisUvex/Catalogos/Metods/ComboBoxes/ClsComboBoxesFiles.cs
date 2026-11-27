@@ -16,6 +16,7 @@ namespace SisUvex.Catalogos.Metods.ComboBoxes
         //CACHE EN MEMORIA PARA NO REPETIR ALTER/CHECKS DE CHANGE TRACKING EN LA MISMA SESION
         private static bool dbChangeTrackingReady = false;
         private static readonly HashSet<string> tablesWithChangeTracking = new(StringComparer.OrdinalIgnoreCase);
+        private static readonly HashSet<string> tablesWithoutChangeTracking = new(StringComparer.OrdinalIgnoreCase); //SIN PK O SIN PERMISOS: NO SE REINTENTA
         private static readonly Regex safeSqlName = new(@"^[A-Za-z_][A-Za-z0-9_]*$", RegexOptions.Compiled);
 
         public static DataTable GetCboCatalogDataTable(string catalogName)
@@ -356,6 +357,13 @@ namespace SisUvex.Catalogos.Metods.ComboBoxes
             if (string.IsNullOrEmpty(currentVersion))
                 currentVersion = "0";
 
+            //SI ALGUNA TABLA DEL GRUPO NO PUEDE TENER CT, NO HAY FORMA DE SABER SI CAMBIO: SIEMPRE REFRESCA
+            if (tables.Any(tablesWithoutChangeTracking.Contains))
+            {
+                forceRefresh = true;
+                return currentVersion;
+            }
+
             //SI SE ACABA DE HABILITAR CT EN ALGUNA TABLA, NO HAY HISTORIAL PREVIO: HAY QUE REFRESCAR EL .DAT
             if (newlyEnabled)
             {
@@ -581,7 +589,7 @@ namespace SisUvex.Catalogos.Metods.ComboBoxes
             if (string.IsNullOrWhiteSpace(tableName) || !safeSqlName.IsMatch(tableName))
                 return false;
 
-            if (tablesWithChangeTracking.Contains(tableName)) //YA SE VERIFICO EN ESTA SESION
+            if (tablesWithChangeTracking.Contains(tableName) || tablesWithoutChangeTracking.Contains(tableName)) //YA SE VERIFICO EN ESTA SESION
                 return false;
 
             //REVISA SI LA TABLA YA TIENE CT
@@ -603,12 +611,24 @@ namespace SisUvex.Catalogos.Metods.ComboBoxes
             if (tableExists != "1")
                 return false;
 
+            //CT REQUIERE LLAVE PRIMARIA; SIN ELLA EL ALTER FALLA, ASI QUE NI SE INTENTA
+            string hasPrimaryKey = ClsQuerysDB.GetData(
+                $"SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID('dbo.{tableName}') AND is_primary_key = 1");
+            if (hasPrimaryKey != "1")
+            {
+                tablesWithoutChangeTracking.Add(tableName);
+                return false;
+            }
+
             //HABILITA CT EN LA TABLA (REQUIERE PK Y PERMISOS DE ALTER TABLE)
             string enableTable =
                 $"ALTER TABLE [dbo].[{tableName}] ENABLE CHANGE_TRACKING WITH (TRACK_COLUMNS_UPDATED = OFF);";
 
             if (!ClsQuerysDB.ExecuteQuery(enableTable))
+            {
+                tablesWithoutChangeTracking.Add(tableName);
                 return false;
+            }
 
             tablesWithChangeTracking.Add(tableName);
             return true; //SE CREO AHORA: LA PRIMERA VEZ HAY QUE REFRESCAR CACHE

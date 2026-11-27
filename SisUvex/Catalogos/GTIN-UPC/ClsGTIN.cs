@@ -58,6 +58,8 @@ namespace SisUvex.Catalogos.GTIN
             AjustarEncabezados(_frmCat.dgvCatalog);
             ClsDGVCatalog.DgvApplyCellFormattingEvent(_frmCat.dgvCatalog);
             ClsDGVCatalog.ApplyOneShotAutoSize(_frmCat.dgvCatalog);
+
+            ClsGridLayoutDgv.Attach(_frmCat.dgvCatalog, "catalogo.gtin").Apply();
         }   
 
         public string  SetQueryString()
