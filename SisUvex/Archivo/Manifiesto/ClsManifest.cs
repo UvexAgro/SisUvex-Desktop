@@ -65,7 +65,7 @@ namespace SisUvex.Archivo.Manifiesto
                 dgv.SetFilterActivesOnly();
             }
 
-            dgv.EnableUserLayout("archivo.manifiesto");
+            dgv.EnableUserLayout("archivo.manifest");
         }
 
         public void BeginFormCat()

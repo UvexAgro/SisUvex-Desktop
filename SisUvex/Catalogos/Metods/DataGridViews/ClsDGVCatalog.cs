@@ -213,7 +213,7 @@ namespace SisUvex.Catalogos.Metods.DataGridViews
         /// Activa el acomodo de columnas por usuario (arrastrar encabezados, menú con clic derecho, guardado al cerrar).
         /// Llamar al final del enlace, después de <see cref="HideColumnsList"/>.
         /// </summary>
-        /// <param name="gridKey">Llave lógica, la misma en todas las plataformas (p. ej. <c>archivo.planTrabajo</c>).</param>
+        /// <param name="gridKey">Llave lógica, la misma en todas las plataformas (p. ej. <c>archivo.workPlan</c>, <c>catalogo.gtin</c>).</param>
         public void EnableUserLayout(string gridKey, int version = 1)
         {
             ClsGridLayoutDgv.Attach(dgvCatalog, gridKey, version).Apply();

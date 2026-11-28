@@ -34,7 +34,7 @@ namespace SisUvex.Catalogos.Metods.DataGridViews
             dgv.ColumnHeaderMouseClick += OnColumnHeaderMouseClick;
         }
 
-        /// <param name="gridKey">Llave lógica e independiente del formulario (p. ej. <c>archivo.planTrabajo</c>), la misma en todas las plataformas.</param>
+        /// <param name="gridKey">Llave lógica e independiente del formulario (p. ej. <c>archivo.workPlan</c>, <c>archivo.workPlan.gtin</c>), la misma en todas las plataformas.</param>
         /// <param name="version">Al subirla se descartan los acomodos guardados con una versión distinta.</param>
         public static ClsGridLayoutDgv Attach(DataGridView dgv, string gridKey, int version = 1)
         {
