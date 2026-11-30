@@ -288,9 +288,13 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 				paginaPdf.GetResources(),
 				pdf);
 
+			float tamano = 5;
+			float anchoTexto = bold.GetWidth(texto, tamano);
+			float posicionX = 612 - anchoTexto - 8;
+
 			lienzo.BeginText()
-				.SetFontAndSize(bold, 6)
-				.MoveText(360, 8)
+				.SetFontAndSize(bold, tamano)
+				.MoveText(posicionX, 5)
 				.ShowText(texto)
 				.EndText();
 		}
@@ -377,16 +381,16 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 						new System.Drawing.Drawing2D.GraphicsPath())
 					{
 						curva.AddBezier(
-							0, 15,
-							250, 80,
+							0, 0,
+							250, 35,
 							350, 0,
-							600, 35);
+							600, 18);
 
 						curva.AddBezier(
-							600, 35,
-							850, 70,
+							600, 18,
+							850, 35,
 							1000, 0,
-							1200, 15);
+							1200, 0);
 
 						curva.AddLine(1200, 100, 0, 100);
 						curva.CloseFigure();
@@ -397,14 +401,14 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 
 				using (System.Drawing.Pen linea =
 					new System.Drawing.Pen(
-						System.Drawing.Color.FromArgb(100, 100, 100), 3))
+						System.Drawing.Color.FromArgb(100, 100, 100), 2))
 				{
 					g.DrawBezier(
 						linea,
-						0, 70,
-						250, 100,
-						400, 10,
-						650, 35);
+						0, 40,
+						250, 65,
+						400, 5,
+						650, 18);
 				}
 
 				bitmap.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
@@ -426,8 +430,8 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 
 		private void AgregarEncabezado(Div contenedor,PdfFont bold,DeviceRgb negro,DeviceRgb grisOscuro,bool esNormal = false)
 		{
-			float alturaLogo = esNormal ? 60 : 55;
-			float alturaFranja = esNormal ? 12 : 12;
+			float alturaLogo = esNormal ? 43 : 43;
+			float alturaFranja = 18;
 
 			Table encabezado = new Table(
 				UnitValue.CreatePercentArray(new float[] { 16, 84 }))
@@ -451,10 +455,10 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 			contenedor.Add(encabezado);
 
 			contenedor.Add(
-				CrearFranjaCurva()
-					.SetHeight(alturaFranja)
-					.SetMarginTop(0)
-					.SetMarginBottom(1));
+			CrearFranjaCurva()
+				.SetHeight(alturaFranja)
+				.SetMarginTop(-2)
+				.SetMarginBottom(1));
 		}
 
 
@@ -491,36 +495,44 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 			// =========================================
 
 			Table datos = new Table(
-				UnitValue.CreatePercentArray(
-					new float[] { 20, 30, 20, 30 }))
-				.UseAllAvailableWidth();
+	UnitValue.CreatePercentArray(
+		new float[] { 20, 30, 20, 30 }))
+	.UseAllAvailableWidth()
+	.SetMarginTop(3)
+	.SetMarginBottom(3);
 
+			// FILA 1
 			AgregarDato(datos, "Registro Patronal:",
 				Valor(fila, "RegistroPatronal"), bold, regular);
+
+			AgregarDato(datos, "Lugar de Pago:",
+				$"{Valor(fila, "CodigoLugarPago")} - {Valor(fila, "LugarPago")}",
+				bold, regular);
+
+			// FILA 2
+			AgregarDato(datos, "No. Afiliación al IMSS:",
+				Valor(fila, "NumeroIMSS"), bold, regular);
 
 			AgregarDato(datos, "Semana:",
 				Valor(fila, "Semana"), bold, regular);
 
+			// FILA 3
 			AgregarDato(datos, "Código:",
 				Valor(fila, "Codigo"), bold, regular);
 
-			AgregarDato(datos, "Del:",
+			AgregarDato(datos, "Desde:",
 				ObtenerFecha(frm.dtpFechaInicial.Value), bold, regular);
 
+			// FILA 4
 			AgregarDato(datos, "Empleado:",
 				Valor(fila, "NombreCompleto"), bold, regular);
 
-			string codigoLugar = Valor(fila, "CodigoLugarPago");
-			string nombreLugar = Valor(fila, "LugarPago");
-
-			AgregarDato(datos, "Lugar de Pago:",
-				$"{codigoLugar} - {nombreLugar}", bold, regular);
-
-			AgregarDato(datos, "al:",
+			AgregarDato(datos, "Hasta:",
 				ObtenerFecha(frm.dtpFechaFinal.Value), bold, regular);
 
-			AgregarDato(datos, "Días de Salario:",
-				Valor(fila, "DiasTrabajados"), bold, regular);
+			// FILA 5
+			AgregarDato(datos, "RFC:",
+				Valor(fila, "RFC"), bold, regular);
 
 			AgregarCeldaVacia(datos);
 			AgregarCeldaVacia(datos);
@@ -827,43 +839,49 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 			// =========================================
 
 			Table datos = new Table(
-				UnitValue.CreatePercentArray(
-					new float[] { 20, 30, 20, 30 }))
-				.UseAllAvailableWidth()
-				.SetMarginTop(3)
-				.SetMarginBottom(3);
+			UnitValue.CreatePercentArray(
+				new float[] { 20, 30, 20, 30 }))
+			.UseAllAvailableWidth()
+			.SetMarginTop(3)
+			.SetMarginBottom(3);
 
+			// FILA 1
 			AgregarDato(datos, "Registro Patronal:",
 				Valor(fila, "RegistroPatronal"), bold, regular);
+
+			AgregarDato(datos, "Lugar de Pago:",
+				$"{Valor(fila, "CodigoLugarPago")} - {Valor(fila, "LugarPago")}",
+				bold, regular);
+
+			// FILA 2
+			AgregarDato(datos, "No. Afiliación al IMSS:",
+				Valor(fila, "NumeroIMSS"), bold, regular);
 
 			AgregarDato(datos, "Semana:",
 				Valor(fila, "Semana"), bold, regular);
 
-			AgregarDato(datos, "Empleado:",
-				Valor(fila, "NombreCompleto"), bold, regular);
+			// FILA 3
+			AgregarDato(datos, "Código:",
+				Valor(fila, "Codigo"), bold, regular);
 
 			AgregarDato(datos, "Desde:",
 				ObtenerFecha(frm.dtpFechaInicial.Value), bold, regular);
 
-			string codigoLugar = Valor(fila, "CodigoLugarPago");
-			string nombreLugar = Valor(fila, "LugarPago");
-
-			string lugarPago = $"{codigoLugar} - {nombreLugar}";
-
-			AgregarDato(datos, "Lugar de Pago:",
-				lugarPago, bold, regular);
+			// FILA 4
+			AgregarDato(datos, "Empleado:",
+				Valor(fila, "NombreCompleto"), bold, regular);
 
 			AgregarDato(datos, "Hasta:",
 				ObtenerFecha(frm.dtpFechaFinal.Value), bold, regular);
 
-			AgregarDato(datos, "No. Afiliación al IMSS:",
-				Valor(fila, "NumeroIMSS"), bold, regular);
+			// FILA 5
+			AgregarDato(datos, "RFC:",
+				Valor(fila, "RFC"), bold, regular);
 
 			AgregarCeldaVacia(datos);
 			AgregarCeldaVacia(datos);
 
 			contenedor.Add(datos);
-
 			AgregarLinea(contenedor, negro, 1, 5);
 
 			// =========================================

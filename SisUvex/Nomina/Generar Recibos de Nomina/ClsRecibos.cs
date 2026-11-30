@@ -324,6 +324,7 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 					columnas = @"
                 R.c_codigo_emp AS Codigo,
                 R.v_nomtrabajador_emp AS NombreCompleto,
+				E.v_rfc_emp AS RFC,
                 R.c_codigo_lug AS CodigoLugarPago,
                 P.v_namePlace AS LugarPago,
                 RP.v_descripcion_reg AS RegistroPatronal,
@@ -369,6 +370,7 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 					columnas = @"
                 R.c_codigo_emp AS Codigo,
                 R.v_nomtrabajador_emp AS NombreCompleto,
+				E.v_rfc_emp AS RFC,
                 R.c_codigo_lug AS CodigoLugarPago,
                 P.v_namePlace AS LugarPago,
                 RP.v_descripcion_reg AS RegistroPatronal,
@@ -402,6 +404,10 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
             " + columnas + @"
 
         FROM AgroSmart_SanAndres.dbo.nomrecibo R
+
+		LEFT JOIN AgroSmart_SanAndres.dbo.nomempleados E
+	 ON LTRIM(RTRIM(CONVERT(VARCHAR(20), E.c_codigo_emp))) =
+       LTRIM(RTRIM(CONVERT(VARCHAR(20), R.c_codigo_emp)))
 
         LEFT JOIN dbo.Nom_PlacePayment P
             ON P.id_placePayment = R.c_codigo_lug
@@ -441,6 +447,11 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
             " + columnas + @"
 
         FROM AgroSmart_SanAndres.dbo.nomrecibo_hist R
+
+		LEFT JOIN AgroSmart_SanAndres.dbo.nomempleados E
+    ON LTRIM(RTRIM(CONVERT(VARCHAR(20), E.c_codigo_emp))) =
+       LTRIM(RTRIM(CONVERT(VARCHAR(20), R.c_codigo_emp)))
+
 
         LEFT JOIN dbo.Nom_PlacePayment P
             ON P.id_placePayment = R.c_codigo_lug
@@ -1145,7 +1156,7 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 			frm.dgvRecibo.ClearSelection();
 
 			// Preparar para agregar otro empleado
-			frm.txbCodigo.Clear();
+			frm.txbCodigo.Clear(); 
 			frm.txbCodigo.Focus();
 		}
 	}
