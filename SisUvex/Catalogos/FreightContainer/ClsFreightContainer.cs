@@ -134,6 +134,7 @@ namespace SisUvex.Catalogos.FreightContainer
             ClsDGVCatalog.DgvApplyCellFormattingEventSecundarySoftInactive(_frmCat.dgvCatalog, ClsObject.TransportLine.ColumnActive, ClsObject.TransportLine.ColumnName); //COLOR ROSADO PARA LINEAS DE TRANSPORTE INACTIVAS
 
             ChbRemovedFilter();
+            dgv.EnableUserLayout("catalogo.freightContainer");
         }
 
         public void BeginFormAdd()

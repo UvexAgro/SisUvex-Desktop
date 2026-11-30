@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SisUvex.Catalogos.Metods.DataGridViews;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -22,7 +23,7 @@ namespace SisUvex.Catalogos.Ciudad
         }
         private void CatalogoActualizarHijo(object sender, FrmCiudadAñadir.UpdateEventArgs args)
         {
-            dgvCatalogo.DataSource = cls.CatalogoActualizar(_dgvStatus);
+            CargarCatalogo();
         }
         private void btnAñadir_Click(object sender, EventArgs e)
         {
@@ -42,7 +43,7 @@ namespace SisUvex.Catalogos.Ciudad
         private void btnEliminados_Click(object sender, EventArgs e)
         {
             _dgvStatus = !_dgvStatus;
-            dgvCatalogo.DataSource = cls.CatalogoActualizar(_dgvStatus);
+            CargarCatalogo();
         }
         private void btnEliminar_Click(object sender, EventArgs e)
         {
@@ -50,7 +51,7 @@ namespace SisUvex.Catalogos.Ciudad
             {
                 cls.EliminarCiudad(dgvCatalogo.SelectedRows[0].Cells[1].Value.ToString());
 
-                dgvCatalogo.DataSource = cls.CatalogoActualizar(_dgvStatus);
+                CargarCatalogo();
             }
         }
         private void btnRecuperar_Click(object sender, EventArgs e)
@@ -59,15 +60,19 @@ namespace SisUvex.Catalogos.Ciudad
             {
                 cls.RecuperarCiudad(dgvCatalogo.SelectedRows[0].Cells[1].Value.ToString());
 
-                dgvCatalogo.DataSource = cls.CatalogoActualizar(_dgvStatus);
+                CargarCatalogo();
             }
 
         }
         public void FrmCiudadCat_Load(object sender, EventArgs e)
         {
-            dgvCatalogo.DataSource = cls.CatalogoActualizar(_dgvStatus);
+            CargarCatalogo();
+        }
 
-            Metods.DataGridViews.ClsDGVCatalog.DgvApplyCellFormattingEvent(dgvCatalogo);
+        private void CargarCatalogo()
+        {
+            ClsGridLayoutDgv.SetDataSource(dgvCatalogo, cls.CatalogoActualizar(_dgvStatus), "catalogo.city",
+                () => ClsDGVCatalog.DgvApplyCellFormattingEvent(dgvCatalogo));
         }
         private void dgvCatalogo_MouseDoubleClick(object sender, MouseEventArgs e)
         {

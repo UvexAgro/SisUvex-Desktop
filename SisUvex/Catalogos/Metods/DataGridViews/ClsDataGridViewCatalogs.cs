@@ -88,13 +88,13 @@ namespace SisUvex.Catalogos.Metods.DataGridViews
         {
             if (btnRemoved.Text == "Eliminados")
             {
-                dgvCatalog.DataSource = GetDataTableCatalogDeletes();
+                ClsGridLayoutDgv.RebindIfAttached(dgvCatalog, GetDataTableCatalogDeletes());
                 btnRemoved.Text = "Activos";
             }
             else
             {
                 LoadDataTableCatalogActives();
-                dgvCatalog.DataSource = GetDataTableCatalogActives();
+                ClsGridLayoutDgv.RebindIfAttached(dgvCatalog, GetDataTableCatalogActives());
                 btnRemoved.Text = "Eliminados";
             }
         }
@@ -120,11 +120,11 @@ namespace SisUvex.Catalogos.Metods.DataGridViews
 
                 if (btnRemoved.Text == "Eliminados")
                 {
-                    dgvCatalog.DataSource = GetDataTableCatalogActives();
+                    ClsGridLayoutDgv.RebindIfAttached(dgvCatalog, GetDataTableCatalogActives());
                 }
                 else
                 {
-                    dgvCatalog.DataSource = GetDataTableCatalogDeletes();
+                    ClsGridLayoutDgv.RebindIfAttached(dgvCatalog, GetDataTableCatalogDeletes());
                 }
             }
         }

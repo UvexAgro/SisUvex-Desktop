@@ -48,6 +48,7 @@ internal class ClsManifestTemplates
         ClsDGVCatalog.ConvertToCheckBoxColumn(dgvCatalog, ClsObject.ManifestTemplate.ColumnPrintMaping);
         ClsDGVCatalog.ConvertToCheckBoxColumn(dgvCatalog, ClsObject.ManifestTemplate.ColumnPrintExcelLayout);
         ClsDGVCatalog.ConvertToCheckBoxColumn(dgvCatalog, ClsObject.ManifestTemplate.ColumnPrintPackingList);
+        dgv.EnableUserLayout("archivo.manifest.template");
     }
 
     private void WireCatalogFilterEvents()

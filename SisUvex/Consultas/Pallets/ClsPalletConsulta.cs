@@ -3,6 +3,7 @@ using System.Data.SqlClient;
 using DocumentFormat.OpenXml.Presentation;
 using SisUvex.Catalogos;
 using SisUvex.Catalogos.Metods;
+using SisUvex.Catalogos.Metods.DataGridViews;
 using SisUvex.Catalogos.Metods.Querys;
 using SisUvex.Catalogos.Metods.Values;
 using SisUvex.Nomina.Conceptos_Ingresos_Diversos;
@@ -63,10 +64,7 @@ namespace SisUvex.Consultas.Pallets
             if (frm.chbRegected.Checked)
                 query += " AND Rechazado IS NOT NULL ";
 
-            Clipboard.SetText(query + "ORDER BY Pallet DESC");
-            frm.dgvConsulta.DataSource = ClsQuerysDB.GetDataTable(query + "ORDER BY Pallet DESC");
-
-            TamañoCeldasDgv();
+            SetDgvDataSource(ClsQuerysDB.GetDataTable(query + "ORDER BY Pallet DESC"));
         }
 
         public void ConsultaManifiesto(string manifiesto)
@@ -99,9 +97,7 @@ namespace SisUvex.Consultas.Pallets
                 }
             }
 
-            frm.dgvConsulta.DataSource = dt;
-
-            TamañoCeldasDgv();
+            SetDgvDataSource(dt);
         }
 
         public void ConsultaPallet(string pallet)
@@ -133,9 +129,7 @@ namespace SisUvex.Consultas.Pallets
             else
                 System.Media.SystemSounds.Hand.Play();
 
-            frm.dgvConsulta.DataSource = dt;
-
-            TamañoCeldasDgv();
+            SetDgvDataSource(dt);
         }
         public void ConsultaPapeleta(string papeleta)
         {
@@ -165,9 +159,7 @@ namespace SisUvex.Consultas.Pallets
                     sql.CloseConectionWrite();
                 }
             }
-            frm.dgvConsulta.DataSource = dt;
-
-            TamañoCeldasDgv();
+            SetDgvDataSource(dt);
         }
         public void ConsultaWorkPlan(string workPlan)
         {
@@ -196,26 +188,30 @@ namespace SisUvex.Consultas.Pallets
                     sql.CloseConectionWrite();
                 }
             }
-            frm.dgvConsulta.DataSource = dt;
-
-            TamañoCeldasDgv();
+            SetDgvDataSource(dt);
         }
-        private void TamañoCeldasDgv()
+        private void SetDgvDataSource(DataTable dt)
         {
-            //if (frm.dgvConsulta.Rows.Count == 0)
-            //    frm.dgvConsulta.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
-            //else
-            //    frm.dgvConsulta.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCellsExceptHeader;
+            ClsDGVCatalog.PrepareGridForBinding(frm.dgvConsulta);
+            frm.dgvConsulta.DataSource = dt;
+            TamañoCeldasDgv();
+            ClsGridLayoutDgv.Attach(frm.dgvConsulta, "consulta.pallets").Apply();
+        }
+
+        public void TamañoCeldasDgv()
+        {
+            DataGridViewAutoSizeColumnMode mode = frm.AjustarColumnasTodasLasFilas
+                ? DataGridViewAutoSizeColumnMode.AllCellsExceptHeader
+                : DataGridViewAutoSizeColumnMode.DisplayedCells;
+
+            ClsDGVCatalog.AutoSizeColumnsOnce(frm.dgvConsulta, mode);
         }
         private string GetViewName()
         {
             string viewName = viewPalletCon;
 
             if (frm.chbRestowing.Checked || frm.chbRegected.Checked)
-            {
                 viewName = viewPackPalletConWithShrinkage;
-                frm.dgvConsulta.DataSource = null;
-            }
 
             return viewName;
         }

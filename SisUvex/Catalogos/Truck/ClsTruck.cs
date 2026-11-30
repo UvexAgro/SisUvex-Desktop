@@ -34,6 +34,7 @@ namespace SisUvex.Catalogos.Truck
 
             dtCatalog = ClsQuerysDB.GetDataTable(queryCatalog + queryJoin + " WHERE 1 = 1 AND tln.c_active = '1' ");
             dgv = new ClsDGVCatalog(_frmCat.dgvCatalog, dtCatalog);
+            dgv.EnableUserLayout("catalogo.truck");
 
             ClsComboBoxes.CboLoadActives(_frmCat.cboTransportLine, ClsObject.TransportLine.Cbo);
             ClsComboBoxes.CboApplyClickEvent(_frmCat.cboTransportLine, _frmCat.chbTransportLineRemoved);
@@ -234,6 +235,8 @@ namespace SisUvex.Catalogos.Truck
                 dgv.CopyActiveValuesToHiddenColumn();
                 dgv.SetFilterActivesOnly();
             }
+
+            dgv.EnableUserLayout("catalogo.truck");
         }
 
         public void BtnTransportLineFilter()
@@ -248,6 +251,7 @@ namespace SisUvex.Catalogos.Truck
 
                 dtCatalog = ClsQuerysDB.ExecuteParameterizedQuery(qry, parameters);
                 dgv = new ClsDGVCatalog(_frmCat.dgvCatalog, dtCatalog);
+                dgv.EnableUserLayout("catalogo.truck");
             }
             else
             {

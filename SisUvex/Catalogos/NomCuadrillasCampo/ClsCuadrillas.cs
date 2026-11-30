@@ -61,6 +61,7 @@ namespace SisUvex.Nomina.NomCuadrillasCampo
 			dgv = new ClsDGVCatalog(frm.dgvCuadrillas, dtCuadrilla);
 
 			EstiloGrid();
+			dgv.EnableUserLayout("catalogo.fieldCrew");
 		}
 		public (bool, string?) AddCuadrilla()
 		{

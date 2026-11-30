@@ -40,7 +40,7 @@ namespace SisUvex.Material.MaterialReports.Inventory
                 parameters.Add("@idGrower", frm.cboMaterial.SelectedValue);
             }
 
-            frm.dgvQuery.DataSource = ClsQuerysDB.ExecuteParameterizedQuery(qry, parameters);
+            ClsGridLayoutDgv.SetDataSource(frm.dgvQuery, ClsQuerysDB.ExecuteParameterizedQuery(qry, parameters), "material.inventory");
         }
     }
 }

@@ -77,6 +77,8 @@ namespace SisUvex.Archivo.WorkPlan
             }
             else
                 dgv.SetFilterNull();
+
+            dgv.EnableUserLayout("archivo.workPlan");
         }
 
         public void AddNewRowByIdInDGVCatalog()
@@ -197,6 +199,7 @@ namespace SisUvex.Archivo.WorkPlan
             ClsComboBoxes.CboApplyClickEvent(_frmAdd.cboDistributor, _frmAdd.chbDistributorActives);
 
             DgvLoadActives(_frmAdd.dgvGTIN, Gtin.DgvForWorkPlan);
+            ClsGridLayoutDgv.Attach(_frmAdd.dgvGTIN, "archivo.workPlan.gtin").Apply();
             CboApplyClickEventChbGtinActivesForDgv(_frmAdd.chbGtinActives);
 
             CboApplyValueChangedEventDateTimePicker(_frmAdd.dtpDateWorkPlan);

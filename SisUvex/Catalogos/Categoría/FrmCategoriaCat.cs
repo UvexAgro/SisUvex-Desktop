@@ -24,9 +24,8 @@ namespace SisUvex.Catalogos.Categoría
 
         private void FrmCategoriaCat_Load(object sender, EventArgs e)
         {
-            dgvCatalogo.DataSource = cls.ObtenerCatalogoActivosCategoriaDataGridView();
-
-            Metods.DataGridViews.ClsDGVCatalog.DgvApplyCellFormattingEvent(dgvCatalogo);
+            ClsGridLayoutDgv.SetDataSource(dgvCatalogo, cls.ObtenerCatalogoActivosCategoriaDataGridView(), "catalogo.category",
+                () => ClsDGVCatalog.DgvApplyCellFormattingEvent(dgvCatalogo));
 
         }
 
