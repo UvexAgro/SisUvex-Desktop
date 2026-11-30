@@ -45,6 +45,7 @@ namespace SisUvex.Nomina.Nom_Descuento_de_personal
 			dtCatalog = ClsQuerysDB.GetDataTable(queryCatalog);
 			dgv = new ClsDGVCatalog(frm.dgvCatalog, dtCatalog);
 			EstiloGrid();
+			dgv.EnableUserLayout("catalogo.employeeDiscount");
 		}
 
 		public void OpenFrmAdd()

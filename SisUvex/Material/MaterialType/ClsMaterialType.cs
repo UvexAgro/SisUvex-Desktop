@@ -32,6 +32,7 @@ namespace SisUvex.Material.MaterialType
             _frmCat.cls ??= this;
             dtCatalog = ClsQuerysDB.GetDataTable(queryCatalogo);
             dgv = new ClsDGVCatalog(_frmCat.dgvCatalog, dtCatalog);
+            dgv.EnableUserLayout("material.type");
         }
 
         public void BeginFormAdd()

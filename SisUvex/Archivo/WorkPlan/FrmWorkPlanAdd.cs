@@ -50,6 +50,9 @@ namespace SisUvex.Archivo.WorkPlan
 
         private void dgvGTIN_MouseDoubleClick(object sender, MouseEventArgs e)
         {
+            if (dgvGTIN.HitTest(e.X, e.Y).RowIndex < 0)
+                return;
+
             cls.SelectGTIN();
         }
     }

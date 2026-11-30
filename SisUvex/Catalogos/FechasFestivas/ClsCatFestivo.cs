@@ -35,6 +35,7 @@ namespace SisUvex.Catalogos.FechasFestivas
 
 			dtCatalog = ClsQuerysDB.GetDataTable(queryCatalog);
 			dgv = new ClsDGVCatalog(frmCat.dgvCatalog, dtCatalog);
+			dgv.EnableUserLayout("catalogo.holiday");
 		}
 
 		public void OpenFrmDia()
@@ -217,12 +218,8 @@ namespace SisUvex.Catalogos.FechasFestivas
 		}
 		public void RefreshGrid()
 		{
-			frmCat.dgvCatalog.DataSource = null;
-
 			dtCatalog = ClsQuerysDB.GetDataTable(queryCatalog);
-
-			
-			frmCat.dgvCatalog.DataSource = dtCatalog;
+			ClsGridLayoutDgv.SetDataSource(frmCat.dgvCatalog, dtCatalog, "catalogo.holiday");
 		}
 		
 		public void EstiloGrid()

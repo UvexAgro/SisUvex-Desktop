@@ -64,6 +64,8 @@ namespace SisUvex.Configuracion.Parameters
             if (_frmCat.dgvCatalog.Columns.Contains(queryColumnIdTypeParameter)) //OCULTAR Columna id_typeParameter
                 _frmCat.dgvCatalog.Columns[queryColumnIdTypeParameter].Visible = false;
 
+            dgv.EnableUserLayout("configuracion.parameter");
+
             DataTable cboDt = ClsQuerysDB.GetDataTable(EParameters.queryTypeParameters);
             ClsComboBoxes.LoadComboBoxDataSource(_frmCat.cboType, cboDt);
         }

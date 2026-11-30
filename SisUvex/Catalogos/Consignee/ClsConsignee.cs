@@ -33,6 +33,8 @@ internal class ClsConsignee
         dgv.SetColumnWidth("Dirección", 200);
         dgv.CopyActiveValuesToHiddenColumn();
         dgv.SetFilterActivesOnly();
+
+        dgv.EnableUserLayout("catalogo.consignee");
     }
 
     public void BeginFormCat()

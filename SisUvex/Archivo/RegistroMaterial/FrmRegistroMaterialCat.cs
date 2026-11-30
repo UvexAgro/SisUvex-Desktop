@@ -1,5 +1,7 @@
 ﻿
+using System.Data;
 using SisUvex.Archivo.RegistroMaterial;
+using SisUvex.Catalogos.Metods.DataGridViews;
 
 namespace SisUvex.Catalogos.RegistroMaterial
 {
@@ -15,7 +17,7 @@ namespace SisUvex.Catalogos.RegistroMaterial
 
         private void CatalogoActualizarHijo(object sender, FrmRegistroMaterial.UpdateEventArgs args)
         {
-            dgvCatalogo.DataSource = cls.CatalogoActualizar(_dgvStatus, dtpEntreFecha1.Value, dtpEntreFecha2.Value);
+            MostrarCatalogo(cls.CatalogoActualizar(_dgvStatus, dtpEntreFecha1.Value, dtpEntreFecha2.Value));
         }
 
         private void btnAñadir_Click(object sender, EventArgs e)
@@ -48,7 +50,7 @@ namespace SisUvex.Catalogos.RegistroMaterial
         }
         public void FrmRegistroMaterialCat_Load(object sender, EventArgs e)
         {
-            dgvCatalogo.DataSource = cls.CatalogoActualizar(_dgvStatus, dtpEntreFecha1.Value, dtpEntreFecha2.Value);
+            MostrarCatalogo(cls.CatalogoActualizar(_dgvStatus, dtpEntreFecha1.Value, dtpEntreFecha2.Value));
         }
         private void dgvCatalogo_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
@@ -105,7 +107,7 @@ namespace SisUvex.Catalogos.RegistroMaterial
                 if (EliminarSN == DialogResult.Yes)
                 {
                     cls.EliminarRegistroMaterial(id);
-                    dgvCatalogo.DataSource = cls.CatalogoActualizar(_dgvStatus, dtpEntreFecha1.Value, dtpEntreFecha2.Value);
+                    MostrarCatalogo(cls.CatalogoActualizar(_dgvStatus, dtpEntreFecha1.Value, dtpEntreFecha2.Value));
                 }
                 else if (EliminarSN == DialogResult.No)
                 {
@@ -115,22 +117,27 @@ namespace SisUvex.Catalogos.RegistroMaterial
 
         private void btnEntradas_Click(object sender, EventArgs e)
         {
-            dgvCatalogo.DataSource = cls.CatalogoActualizar(_dgvStatus = "E", dtpEntreFecha1.Value, dtpEntreFecha2.Value);
+            MostrarCatalogo(cls.CatalogoActualizar(_dgvStatus = "E", dtpEntreFecha1.Value, dtpEntreFecha2.Value));
         }
 
         private void btnSalidas_Click(object sender, EventArgs e)
         {
-            dgvCatalogo.DataSource = cls.CatalogoActualizar(_dgvStatus = "S", dtpEntreFecha1.Value, dtpEntreFecha2.Value);
+            MostrarCatalogo(cls.CatalogoActualizar(_dgvStatus = "S", dtpEntreFecha1.Value, dtpEntreFecha2.Value));
         }
 
         private void btnTodo_Click(object sender, EventArgs e)
         {
-            dgvCatalogo.DataSource = cls.CatalogoActualizar(_dgvStatus = "T", dtpEntreFecha1.Value, dtpEntreFecha2.Value);
+            MostrarCatalogo(cls.CatalogoActualizar(_dgvStatus = "T", dtpEntreFecha1.Value, dtpEntreFecha2.Value));
         }
 
         private void btnBuscar_Click(object sender, EventArgs e)
         {
-            dgvCatalogo.DataSource = cls.CatalogoActivosFechas(_dgvStatus, dtpEntreFecha1.Value, dtpEntreFecha2.Value);
+            MostrarCatalogo(cls.CatalogoActivosFechas(_dgvStatus, dtpEntreFecha1.Value, dtpEntreFecha2.Value));
+        }
+
+        private void MostrarCatalogo(DataTable datos)
+        {
+            ClsGridLayoutDgv.SetDataSource(dgvCatalogo, datos, "archivo.materialRecord");
         }
 
 

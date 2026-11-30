@@ -48,14 +48,13 @@ namespace SisUvex.Nomina.Prices.PricesGtin
             dtCatalogGtin = ClsQuerysDB.GetDataTable(GetQueryDgvGtinCatalog());
             dtCatalogSize = ClsQuerysDB.GetDataTable(GetQueryDgvSizeCatalog() + "WHERE pps.id_price is not null ");
 
-            _frmCat.dgvCatalogGtin.DataSource = dtCatalogGtin;
-            _frmCat.dgvCatalogPrices.DataSource = dtCatalogPrices;
-            _frmCat.dgvCatalogSize.DataSource = dtCatalogSize;
-            //Ocultar columnas ID
-            HideIdColumnsGtin(_frmCat.dgvCatalogGtin);
-            HideIdColumnsGtin(_frmCat.dgvCatalogSize);
-
-            Catalogos.Metods.DataGridViews.ClsDGVCatalog.DgvApplyCellFormattingEvent(_frmCat.dgvCatalogGtin);
+            ClsGridLayoutDgv.SetDataSource(_frmCat.dgvCatalogGtin, dtCatalogGtin, "nomina.priceGtin.gtin", () =>
+            {
+                HideIdColumnsGtin(_frmCat.dgvCatalogGtin);
+                ClsDGVCatalog.DgvApplyCellFormattingEvent(_frmCat.dgvCatalogGtin);
+            });
+            ClsGridLayoutDgv.SetDataSource(_frmCat.dgvCatalogPrices, dtCatalogPrices, "nomina.priceGtin.price");
+            ClsGridLayoutDgv.SetDataSource(_frmCat.dgvCatalogSize, dtCatalogSize, "nomina.priceGtin.size", () => HideIdColumnsGtin(_frmCat.dgvCatalogSize));
         }
 
         public void BtnSearchFilter()
@@ -117,12 +116,10 @@ namespace SisUvex.Nomina.Prices.PricesGtin
                 dtRight = ClsQuerysDB.GetDataTable(GetQueryDgvSizeCatalog() + $" WHERE pps.id_price = '{idPrice}'");
             }
 
-            // Cargar los DataGridViews
-            _frmAdd.dgvPricesLeft.DataSource = dtLeft;
-            HideIdColumnsGtin(_frmAdd.dgvPricesLeft);
+            ClsGridLayoutDgv.SetDataSource(_frmAdd.dgvPricesLeft, dtLeft, "nomina.priceGtin.left", () => HideIdColumnsGtin(_frmAdd.dgvPricesLeft));
 
-            _frmAdd.dgvPricesRight.DataSource = dtRight;
-            HideIdColumnsGtin(_frmAdd.dgvPricesRight);
+            string rightKey = CurrentPricingType == PricingType.Gtin ? "nomina.priceGtin.rightGtin" : "nomina.priceGtin.rightSize";
+            ClsGridLayoutDgv.SetDataSource(_frmAdd.dgvPricesRight, dtRight, rightKey, () => HideIdColumnsGtin(_frmAdd.dgvPricesRight));
         }
 
         private void LoadControlsAdd()

@@ -86,6 +86,7 @@ namespace SisUvex.Nomina.Cat_Departamentos
 			dgv = new ClsDGVCatalog(frm.dgvDepartamento, dtDepartamento);
 
 			EstiloGrid();
+			dgv.EnableUserLayout("catalogo.department");
 		}
 		public void ModifyRowByIdInDGVCatalog()
 		{

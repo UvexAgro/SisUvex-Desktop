@@ -2,6 +2,7 @@
 using System.Data;
 using System.IO;
 using System.Windows.Forms;
+using SisUvex.Catalogos.Metods.DataGridViews;
 using ClosedXML.Excel;
 using SisUvex.Catalogos.Nomina.LOAD;
 
@@ -72,7 +73,7 @@ namespace SisUvex.Catalogos.Nomina
 
         private void btnFiltrar_Click(object sender, EventArgs e)
         {
-            dataGridView1.DataSource = cls.TablaRepCom(dateTimePickerInicio.Value.Date, dateTimePickerFin.Value.Date);
+            ClsGridLayoutDgv.SetDataSource(dataGridView1, cls.TablaRepCom(dateTimePickerInicio.Value.Date, dateTimePickerFin.Value.Date), "catalogo.diningReport");
         }
     }
 }

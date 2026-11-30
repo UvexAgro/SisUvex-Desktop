@@ -31,6 +31,7 @@ namespace SisUvex.Material.MaterialForeignDest
 
             dtCatalog = ClsQuerysDB.GetDataTable(queryCatalogo);
             dgv = new ClsDGVCatalog(_frmCat.dgvCatalog, dtCatalog);
+            dgv.EnableUserLayout("material.foreignDest");
         }
         public void BeginFormAdd()
         {

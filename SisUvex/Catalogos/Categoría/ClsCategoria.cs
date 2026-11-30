@@ -8,6 +8,7 @@ using System.Data;
 using System.Data.SqlClient;
 using DocumentFormat.OpenXml.Office2010.CustomUI;
 using System.Media;
+using SisUvex.Catalogos.Metods.DataGridViews;
 
 namespace SisUvex.Catalogos.Categoría
 {
@@ -32,12 +33,12 @@ namespace SisUvex.Catalogos.Categoría
         {
             if (frmCat.btnEliminados.Text == "Eliminados")
             {
-                frmCat.dgvCatalogo.DataSource = ObtenerCatalogoConEliminadosCategoriaDataGridView();
+                MostrarCatalogo(frmCat.dgvCatalogo, ObtenerCatalogoConEliminadosCategoriaDataGridView());
                 frmCat.btnEliminados.Text = "Activos";
             }
             else
             {
-                frmCat.dgvCatalogo.DataSource = ObtenerCatalogoActivosCategoriaDataGridView();
+                MostrarCatalogo(frmCat.dgvCatalogo, ObtenerCatalogoActivosCategoriaDataGridView());
                 frmCat.btnEliminados.Text = "Eliminados";
             }
         }
@@ -45,16 +46,22 @@ namespace SisUvex.Catalogos.Categoría
         public void ActualizarCatalogoCategoriaSeleccionado()
         {
             if (frmCat.btnEliminados.Text == "Eliminados")
-                frmCat.dgvCatalogo.DataSource = ObtenerCatalogoActivosCategoriaDataGridView();
+                MostrarCatalogo(frmCat.dgvCatalogo, ObtenerCatalogoActivosCategoriaDataGridView());
             else
-                frmCat.dgvCatalogo.DataSource = ObtenerCatalogoConEliminadosCategoriaDataGridView();
+                MostrarCatalogo(frmCat.dgvCatalogo, ObtenerCatalogoConEliminadosCategoriaDataGridView());
         }
         public void ActualizarCatalogoCategoriaSeleccionado(DataGridView dgv, string texto)
         {
             if (texto == "Eliminados")
-                dgv.DataSource = ObtenerCatalogoActivosCategoriaDataGridView();
+                MostrarCatalogo(dgv, ObtenerCatalogoActivosCategoriaDataGridView());
             else
-                dgv.DataSource = ObtenerCatalogoConEliminadosCategoriaDataGridView();
+                MostrarCatalogo(dgv, ObtenerCatalogoConEliminadosCategoriaDataGridView());
+        }
+
+        private void MostrarCatalogo(DataGridView dgv, DataTable dt)
+        {
+            ClsGridLayoutDgv.SetDataSource(dgv, dt, "catalogo.category",
+                () => ClsDGVCatalog.DgvApplyCellFormattingEvent(dgv));
         }
         public DataTable ObtenerCatalogoActivosCategoriaDataGridView()
         {

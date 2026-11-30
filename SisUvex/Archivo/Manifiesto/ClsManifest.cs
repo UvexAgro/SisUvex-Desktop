@@ -44,7 +44,7 @@ namespace SisUvex.Archivo.Manifiesto
             "Fitosanitario",
         ];
 
-        private string queryCatalogo = $" SELECT vw.Activo, vw.Manifiesto, vw.Fecha, vw.Hora, vw.[fco Num eco] AS 'Caja R.', vw.[fco Pies] AS 'Pies', vw.Factura, vw.[Folio fiscal], vw.[Termometro caja], vw.Termografo AS [Term. Pallet], vw.[Posicion termo] AS 'Pos.', vw.Orden, vw.Booking, vw.Fitosanitario, vw.[Dis Short] AS 'Distribuidor', vw.Consignatario, vw.ProductorShortName AS 'Productor', vw.[Agencia nacional], vw.[Agencia extranjera], CONCAT(vw.[Ciudad destino],' ',vw.[ctDe Estado]) AS [Ciudad destino], CONCAT(vw.[Ciudad cruce],' ',vw.[ctCrv Estado]) AS [Ciudad cruce], vw.[Linea de transporte], vw.[tru Num eco] AS 'Troque', vw.[tru Placas US] AS 'Placas US', vw.[tru Placas MX] AS 'Placas MX', vw.[fco Num eco] AS 'Caja', vw.[fco Placas US] AS 'Placas US', vw.[fco Placas MX] AS 'Placas MX', vw.Conductor, vw.Embarcador FROM vw_PackManifestAllDetails vw ";
+        private string queryCatalogo = $" SELECT vw.Activo, vw.Manifiesto, vw.Fecha, vw.Hora, vw.[fco Num eco] AS 'Caja R.', vw.[fco Pies] AS 'Pies', vw.Factura, vw.[Folio fiscal], vw.[Termometro caja], vw.Termografo AS [Term. Pallet], vw.[Posicion termo] AS 'Pos.', vw.Orden, vw.Booking, vw.Fitosanitario, vw.[Dis Short] AS 'Distribuidor', vw.Consignatario, vw.ProductorShortName AS 'Productor', vw.[Agencia nacional], vw.[Agencia extranjera], CONCAT(vw.[Ciudad destino],' ',vw.[ctDe Estado]) AS [Ciudad destino], CONCAT(vw.[Ciudad cruce],' ',vw.[ctCrv Estado]) AS [Ciudad cruce], vw.[Linea de transporte], vw.[tru Num eco] AS 'Troque', vw.[tru Placas US] AS 'T. Placas US', vw.[tru Placas MX] AS 'T. Placas MX', vw.[fco Num eco] AS 'Caja', vw.[fco Placas US] AS 'C. Placas US', vw.[fco Placas MX] AS 'C. Placas MX', vw.Conductor, vw.Embarcador FROM vw_PackManifestAllDetails vw ";
         private string queryCatalogOrderBy = " ORDER BY Manifiesto Desc ";
 
         private void BindDgvCatalog()
@@ -64,6 +64,8 @@ namespace SisUvex.Archivo.Manifiesto
                 dgv.CopyActiveValuesToHiddenColumn();
                 dgv.SetFilterActivesOnly();
             }
+
+            dgv.EnableUserLayout("archivo.manifest");
         }
 
         public void BeginFormCat()

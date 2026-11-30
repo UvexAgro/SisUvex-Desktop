@@ -44,6 +44,8 @@ internal class ClsVariety
 
         if (dgvCatalog.Columns.Contains(VarietyInfo.ColumnUseFacility))
             ClsDGVCatalog.ConvertToCheckBoxColumn(dgvCatalog, VarietyInfo.ColumnUseFacility);
+
+        dgv.EnableUserLayout("catalogo.variety");
     }
 
     private void WireCatalogFilterEvents()

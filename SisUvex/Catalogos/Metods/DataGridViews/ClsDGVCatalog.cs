@@ -2,9 +2,12 @@
 using SisUvex.Catalogos.Metods.Querys;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -44,10 +47,235 @@ namespace SisUvex.Catalogos.Metods.DataGridViews
             this.dtCatalog = dtCatalog;
             this.dgvCatalog = dgvCatalog;
             TextSearch = new CatalogDataViewTextSearch(dtCatalog);
+            PrepareGridForBinding(this.dgvCatalog);
             this.dgvCatalog.DataSource = dtCatalog;
 
             if (dtCatalog.Columns.Contains(activeColumn))
                 LoadDGVCatalogWithActiveColumn2();
+
+            ApplyOneShotAutoSize(this.dgvCatalog);
+        }
+
+        private sealed class ClickFilter
+        {
+            public Delegate? Filter;
+            public Delegate? Handlers;
+        }
+
+        private sealed class GridState
+        {
+            public readonly HashSet<string> AttachedFormatters = new();
+            public DataGridViewAutoSizeColumnMode? OneShotAutoSize;
+            public readonly ClickFilter MouseDoubleClick = new();
+            public readonly ClickFilter DoubleClick = new();
+            public readonly ClickFilter CellMouseDoubleClick = new();
+            public readonly ClickFilter CellDoubleClick = new();
+        }
+
+        private static readonly ConditionalWeakTable<DataGridView, GridState> gridStates = new();
+
+        /// <summary>
+        /// Registra un manejador de formato por grid y clave. Devuelve false si ya estaba registrado,
+        /// para no acumular manejadores <c>CellFormatting</c> cada vez que se vuelve a enlazar el catálogo.
+        /// </summary>
+        private static bool TryRegisterFormatter(DataGridView dgv, string key)
+        {
+            return gridStates.GetOrCreateValue(dgv).AttachedFormatters.Add(key);
+        }
+
+        public static void EnableDoubleBuffer(DataGridView dgv)
+        {
+            typeof(DataGridView)
+                .GetProperty("DoubleBuffered", BindingFlags.Instance | BindingFlags.NonPublic)
+                ?.SetValue(dgv, true);
+        }
+
+        /// <summary>
+        /// Los modos <c>AllCells</c> del diseñador miden todas las filas en cada enlace. Se cambian por un ajuste
+        /// único sobre las filas visibles (<see cref="ApplyOneShotAutoSize"/>). Otros modos (Fill, None...) se respetan.
+        /// </summary>
+        public static void PrepareGridForBinding(DataGridView dgv)
+        {
+            EnableDoubleBuffer(dgv);
+            IgnoreDoubleClickOutsideCells(dgv);
+            ClsGridLayoutDgv.TryGet(dgv)?.BeforeBinding();
+
+            GridState state = gridStates.GetOrCreateValue(dgv);
+            state.OneShotAutoSize ??= dgv.AutoSizeColumnsMode switch
+            {
+                DataGridViewAutoSizeColumnsMode.AllCells or DataGridViewAutoSizeColumnsMode.DisplayedCells
+                    => DataGridViewAutoSizeColumnMode.DisplayedCells,
+                DataGridViewAutoSizeColumnsMode.AllCellsExceptHeader or DataGridViewAutoSizeColumnsMode.DisplayedCellsExceptHeader
+                    => DataGridViewAutoSizeColumnMode.DisplayedCellsExceptHeader,
+                _ => DataGridViewAutoSizeColumnMode.None
+            };
+
+            if (state.OneShotAutoSize != DataGridViewAutoSizeColumnMode.None)
+                dgv.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None;
+
+            bool multiLineCells = dgv.DefaultCellStyle.WrapMode == DataGridViewTriState.True;
+            if (!multiLineCells && dgv.AutoSizeRowsMode is DataGridViewAutoSizeRowsMode.AllCells or DataGridViewAutoSizeRowsMode.AllCellsExceptHeaders)
+                dgv.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.None;
+        }
+
+        /// <summary>
+        /// El doble clic solo abre el formulario cuando cae en una celda de datos.
+        /// En el encabezado y en la línea para ajustar el ancho de la columna, el manejador del formulario no se ejecuta.
+        /// </summary>
+        private static void IgnoreDoubleClickOutsideCells(DataGridView dgv)
+        {
+            GridState state = gridStates.GetOrCreateValue(dgv);
+
+            InstallDoubleClickFilter(dgv, typeof(Control), "s_mouseDoubleClickEvent", state.MouseDoubleClick, handlers =>
+            {
+                var call = (MouseEventHandler)handlers;
+                return (MouseEventHandler)((_, e) =>
+                {
+                    if (IsDataCell(dgv, e.X, e.Y))
+                        call(dgv, e);
+                });
+            });
+
+            InstallDoubleClickFilter(dgv, typeof(Control), "s_doubleClickEvent", state.DoubleClick, handlers =>
+            {
+                var call = (EventHandler)handlers;
+                return (EventHandler)((_, _) =>
+                {
+                    Point point = dgv.PointToClient(Cursor.Position);
+                    if (IsDataCell(dgv, point.X, point.Y))
+                        call(dgv, EventArgs.Empty);
+                });
+            });
+
+            InstallDoubleClickFilter(dgv, typeof(DataGridView), "s_cellMouseDoubleClickEvent", state.CellMouseDoubleClick, handlers =>
+            {
+                var call = (DataGridViewCellMouseEventHandler)handlers;
+                return (DataGridViewCellMouseEventHandler)((_, e) =>
+                {
+                    // X/Y son relativos a la celda; el encabezado y el divisor llegan con índice negativo.
+                    if (e.RowIndex >= 0 && e.ColumnIndex >= 0)
+                        call(dgv, e);
+                });
+            });
+
+            InstallDoubleClickFilter(dgv, typeof(DataGridView), "s_cellDoubleClickEvent", state.CellDoubleClick, handlers =>
+            {
+                var call = (DataGridViewCellEventHandler)handlers;
+                return (DataGridViewCellEventHandler)((_, e) =>
+                {
+                    if (e.RowIndex >= 0 && e.ColumnIndex >= 0)
+                        call(dgv, e);
+                });
+            });
+        }
+
+        private static bool IsDataCell(DataGridView dgv, int x, int y)
+        {
+            DataGridView.HitTestInfo hit = dgv.HitTest(x, y);
+            return hit.Type == DataGridViewHitTestType.Cell && hit.RowIndex >= 0 && hit.ColumnIndex >= 0;
+        }
+
+        /// <summary>
+        /// Envuelve los manejadores ya suscritos. Se vuelve a armar en cada carga por si el formulario suscribió otro después.
+        /// </summary>
+        private static void InstallDoubleClickFilter(
+            DataGridView dgv,
+            Type declaringType,
+            string eventFieldName,
+            ClickFilter slot,
+            Func<Delegate, Delegate> createFilter)
+        {
+            object? key = declaringType
+                .GetField(eventFieldName, BindingFlags.Static | BindingFlags.NonPublic)
+                ?.GetValue(null);
+            if (key == null)
+                return;
+
+            if (typeof(Component).GetProperty("Events", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(dgv) is not EventHandlerList list)
+                return;
+
+            Delegate? chain = list[key];
+            Delegate? added = WithoutHandler(chain, slot.Filter);
+
+            // Sin manejadores nuevos: el filtro que ya está suscrito sigue sirviendo.
+            if (slot.Filter != null && added == null)
+                return;
+
+            Delegate? handlers = CombineHandlers(slot.Handlers, added);
+            if (handlers == null)
+                return;
+
+            if (chain != null)
+            {
+                foreach (Delegate handler in chain.GetInvocationList())
+                    list.RemoveHandler(key, handler);
+            }
+
+            slot.Handlers = handlers;
+            slot.Filter = createFilter(handlers);
+            list.AddHandler(key, slot.Filter);
+        }
+
+        private static Delegate? CombineHandlers(Delegate? current, Delegate? added)
+        {
+            if (added == null)
+                return current;
+
+            Delegate? result = current;
+            foreach (Delegate handler in added.GetInvocationList())
+            {
+                if (result != null && result.GetInvocationList().Contains(handler))
+                    continue;
+
+                result = result == null ? handler : Delegate.Combine(result, handler);
+            }
+
+            return result;
+        }
+
+        private static Delegate? WithoutHandler(Delegate? chain, Delegate? exclude)
+        {
+            if (chain == null)
+                return null;
+
+            Delegate? result = null;
+            foreach (Delegate handler in chain.GetInvocationList())
+            {
+                if (exclude != null && handler == exclude)
+                    continue;
+
+                result = result == null ? handler : Delegate.Combine(result, handler);
+            }
+
+            return result;
+        }
+
+        public static void ApplyOneShotAutoSize(DataGridView dgv)
+        {
+            if (gridStates.TryGetValue(dgv, out GridState? state)
+                && state.OneShotAutoSize is DataGridViewAutoSizeColumnMode mode
+                && mode != DataGridViewAutoSizeColumnMode.None)
+                AutoSizeColumnsOnce(dgv, mode);
+        }
+
+        /// <summary>
+        /// Ajusta el ancho de las columnas una sola vez (sin dejar el grid en modo automático).
+        /// Las columnas con ancho fijo (<see cref="SetColumnWidth(string, int)"/>) no se tocan.
+        /// </summary>
+        public static void AutoSizeColumnsOnce(DataGridView dgv, DataGridViewAutoSizeColumnMode mode = DataGridViewAutoSizeColumnMode.DisplayedCells)
+        {
+            if (dgv == null)
+                return;
+
+            dgv.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None;
+
+            foreach (DataGridViewColumn col in dgv.Columns)
+            {
+                if (!col.Visible || col.AutoSizeMode == DataGridViewAutoSizeColumnMode.None)
+                    continue;
+
+                col.Width = Math.Max(col.MinimumWidth, col.GetPreferredWidth(mode, true));
+            }
         }
 
         public void LoadDGVCatalogWithActiveColumn2()
@@ -98,6 +326,7 @@ namespace SisUvex.Catalogos.Metods.DataGridViews
             if (dtCatalog == null || dgvCatalog == null)
                 return;
 
+            PrepareGridForBinding(dgvCatalog);
             dgvCatalog.SuspendLayout();
             try
             {
@@ -119,6 +348,19 @@ namespace SisUvex.Catalogos.Metods.DataGridViews
             {
                 dgvCatalog.ResumeLayout(true);
             }
+
+            ApplyOneShotAutoSize(dgvCatalog);
+            ClsGridLayoutDgv.TryGet(dgvCatalog)?.Apply();
+        }
+
+        /// <summary>
+        /// Activa el acomodo de columnas por usuario (arrastrar encabezados, menú con clic derecho, guardado al cerrar).
+        /// Llamar al final del enlace, después de <see cref="HideColumnsList"/>.
+        /// </summary>
+        /// <param name="gridKey">Llave lógica, la misma en todas las plataformas (p. ej. <c>archivo.workPlan</c>, <c>catalogo.gtin</c>).</param>
+        public void EnableUserLayout(string gridKey, int version = 1)
+        {
+            ClsGridLayoutDgv.Attach(dgvCatalog, gridKey, version).Apply();
         }
 
         void ApplyPersistentHiddenColumns()
@@ -424,6 +666,8 @@ namespace SisUvex.Catalogos.Metods.DataGridViews
 
             public static CellFormat soft_inactive => SoftInactive;
 
+            private readonly ConditionalWeakTable<Font, Font> fontCache = new();
+
             public void Apply(DataGridViewCellStyle cellStyle, Font gridFont)
             {
                 if (BackColor.HasValue)
@@ -431,9 +675,16 @@ namespace SisUvex.Catalogos.Metods.DataGridViews
                 if (ForeColor.HasValue)
                     cellStyle.ForeColor = ForeColor.Value;
                 if (!KeepFont && FontStyleValue.HasValue)
-                    cellStyle.Font = new Font(gridFont, FontStyleValue.Value);
+                {
+                    System.Drawing.FontStyle style = FontStyleValue.Value;
+                    cellStyle.Font = fontCache.GetValue(gridFont, f => new Font(f, style));
+                }
             }
         }
+
+        private static readonly ConditionalWeakTable<Font, Font> boldFontCache = new();
+
+        private static Font GetBoldFont(Font baseFont) => boldFontCache.GetValue(baseFont, f => new Font(f, FontStyle.Bold));
 
         /// <summary>
         /// Aplica <paramref name="format"/> a <paramref name="targetColumnName"/> cuando el valor de
@@ -449,6 +700,8 @@ namespace SisUvex.Catalogos.Metods.DataGridViews
             if (dataGridView == null || format == null)
                 return;
             if (!dataGridView.Columns.Contains(targetColumnName) || !dataGridView.Columns.Contains(conditionColumnName))
+                return;
+            if (!TryRegisterFormatter(dataGridView, $"cell|{targetColumnName}|{conditionColumnName}|{conditionValue}|{RuntimeHelpers.GetHashCode(format)}"))
                 return;
 
             dataGridView.CellFormatting += (_, e) =>
@@ -479,6 +732,8 @@ namespace SisUvex.Catalogos.Metods.DataGridViews
             if (dataGridView == null || format == null)
                 return;
             if (!dataGridView.Columns.Contains(conditionColumnName))
+                return;
+            if (!TryRegisterFormatter(dataGridView, $"row|{conditionColumnName}|{conditionValue}|{RuntimeHelpers.GetHashCode(format)}"))
                 return;
 
             dataGridView.CellFormatting += (_, e) =>
@@ -528,8 +783,14 @@ namespace SisUvex.Catalogos.Metods.DataGridViews
 
                 dataGridView.Columns[activeColumnName].Visible = false; // Ocultar columna activos
 
+                if (!TryRegisterFormatter(dataGridView, $"active-id|{activeColumnName}|{idColumnName}"))
+                    return;
+
                 dataGridView.CellFormatting += (sender, e) =>
                 {
+                    if (e.RowIndex < 0 || e.ColumnIndex < 0 || !dataGridView.Columns.Contains(activeColumnName))
+                        return;
+
                     if (dataGridView.Columns[e.ColumnIndex].Name == idColumnName)
                     {
                         DataGridViewRow row = dataGridView.Rows[e.RowIndex];
@@ -544,29 +805,35 @@ namespace SisUvex.Catalogos.Metods.DataGridViews
                             //e.CellStyle.SelectionBackColor = isActive ? Color.LightGreen : Color.Tomato;
                             //e.CellStyle.SelectionForeColor = isActive ? Color.DarkGreen : Color.DarkRed;
 
-                            e.CellStyle.Font = new Font(dataGridView.Font, FontStyle.Bold); //Negritas/Bold
+                            e.CellStyle.Font = GetBoldFont(dataGridView.Font); //Negritas/Bold
                         }
                     }
                 };
             }
             else // SINO, MANTIENE LA COLUMNA ACTIVO DE COLORES
             {
-                dataGridView.CellFormatting += (sender, e) =>
+                if (TryRegisterFormatter(dataGridView, $"active-col|{activeColumnName}"))
                 {
-                    if (dataGridView.Columns[e.ColumnIndex].Name == activeColumnName)
+                    dataGridView.CellFormatting += (sender, e) =>
                     {
-                        bool isChecked = false;
+                        if (e.RowIndex < 0 || e.ColumnIndex < 0)
+                            return;
 
-                        if (e.Value != null && e.Value != DBNull.Value)
+                        if (dataGridView.Columns[e.ColumnIndex].Name == activeColumnName)
                         {
-                            string valueText = e.Value.ToString() ?? "0";
-                            isChecked = valueText == "1" || valueText.Equals("true", StringComparison.OrdinalIgnoreCase);
-                        }
+                            bool isChecked = false;
 
-                        e.CellStyle.BackColor = isChecked ? Color.LightGreen : Color.Tomato;
-                        e.CellStyle.ForeColor = isChecked ? Color.Green : Color.Red;
-                    }
-                };
+                            if (e.Value != null && e.Value != DBNull.Value)
+                            {
+                                string valueText = e.Value.ToString() ?? "0";
+                                isChecked = valueText == "1" || valueText.Equals("true", StringComparison.OrdinalIgnoreCase);
+                            }
+
+                            e.CellStyle.BackColor = isChecked ? Color.LightGreen : Color.Tomato;
+                            e.CellStyle.ForeColor = isChecked ? Color.Green : Color.Red;
+                        }
+                    };
+                }
 
                 // ==== COLUMNA ACTIVO CON CHECKBOX
                 ConvertToCheckBoxColumn(dataGridView, activeColumnName);
@@ -581,8 +848,14 @@ namespace SisUvex.Catalogos.Metods.DataGridViews
             {
                 dataGridView.Columns[activeColumnName].Visible = false; // Ocultar columna activos
 
+                if (!TryRegisterFormatter(dataGridView, $"soft-inactive|{activeColumnName}|{idColumnName}"))
+                    return;
+
                 dataGridView.CellFormatting += (sender, e) =>
                 {
+                    if (e.RowIndex < 0 || e.ColumnIndex < 0 || !dataGridView.Columns.Contains(activeColumnName))
+                        return;
+
                     if (dataGridView.Columns[e.ColumnIndex].Name == idColumnName)
                     {
                         DataGridViewRow row = dataGridView.Rows[e.RowIndex];

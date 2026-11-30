@@ -34,40 +34,35 @@ namespace SisUvex.Consultas.Pallets
 
             ClsComboBoxes.CboSelectIndexWithTextInValueMember(cboSeason, "08"); //<-- temporada uva 2026
 
+            ClsDGVCatalog.PrepareGridForBinding(dgvConsulta);
+
             // Cuando viene vw_PackPalletConWithShrinkage (chbRestowing=true) normalmente existe la columna "Activo".
             // Aplicamos un formato suave (casi rosa) a toda la fila para los que están inactivos (Activo=0).
             dgvConsulta.DataBindingComplete += dgvConsulta_DataBindingComplete;
+            dgvConsulta.CellFormatting += dgvConsulta_CellFormatting;
         }
+
+        private bool highlightInactiveRows;
+
+        internal bool AjustarColumnasTodasLasFilas => chbAjustarColumnas.Checked;
 
         private void dgvConsulta_DataBindingComplete(object sender, DataGridViewBindingCompleteEventArgs e)
         {
-            if (!chbRestowing.Checked)
+            highlightInactiveRows = chbRestowing.Checked && dgvConsulta.Columns.Contains(Column.active);
+        }
+
+        private void dgvConsulta_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (!highlightInactiveRows || e.RowIndex < 0 || !dgvConsulta.Columns.Contains(Column.active))
                 return;
 
-            if (!dgvConsulta.Columns.Contains(Column.active))
-                return;
+            object? v = dgvConsulta.Rows[e.RowIndex].Cells[Column.active].Value;
+            bool isInactive =
+                v != null && v != DBNull.Value &&
+                (v.ToString() == "0" || v.ToString()?.Equals("false", StringComparison.OrdinalIgnoreCase) == true);
 
-            var format = ClsDGVCatalog.CellFormat.soft_inactive;
-
-            foreach (DataGridViewRow row in dgvConsulta.Rows)
-            {
-                if (row.IsNewRow)
-                    continue;
-
-                object? v = row.Cells[Column.active].Value;
-                bool isInactive =
-                    v != null && v != DBNull.Value &&
-                    (v.ToString() == "0" || v.ToString()?.Equals("false", StringComparison.OrdinalIgnoreCase) == true);
-
-                if (!isInactive)
-                    continue;
-
-                foreach (DataGridViewCell cell in row.Cells)
-                {
-                    // Solo colores (sin tocar fuentes), para respetar estilos existentes del proyecto.
-                    format.Apply(cell.Style, dgvConsulta.Font);
-                }
-            }
+            if (isInactive)
+                ClsDGVCatalog.CellFormat.soft_inactive.Apply(e.CellStyle, dgvConsulta.Font);
         }
         private void btnBuscar_Click(object sender, EventArgs e)
         {
@@ -188,10 +183,7 @@ namespace SisUvex.Consultas.Pallets
 
         private void chbAjustarColumnas_CheckedChanged(object sender, EventArgs e)
         {
-            if (chbAjustarColumnas.Checked)
-                dgvConsulta.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCellsExceptHeader;
-            else
-                dgvConsulta.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells;
+            cls.TamañoCeldasDgv();
         }
 
         private void btnOpenMixPallet_Click(object sender, EventArgs e)

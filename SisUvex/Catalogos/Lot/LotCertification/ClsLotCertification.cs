@@ -40,6 +40,7 @@ internal class ClsLotCertification
 
         dgv.CopyActiveValuesToHiddenColumn();
         dgv.SetFilterActivesOnly();
+        dgv.EnableUserLayout("catalogo.lot.certification");
     }
 
     private void WireCatalogFilterEvents()

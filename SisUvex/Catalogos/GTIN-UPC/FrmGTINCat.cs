@@ -48,6 +48,9 @@ namespace SisUvex.Catalogos.GTIN_UPC
 
         private void dgvCatalog_MouseDoubleClick(object sender, MouseEventArgs e)
         {
+            if (dgvCatalog.HitTest(e.X, e.Y).RowIndex < 0)
+                return;
+
             cls.OpenFrmModify();
         }
 

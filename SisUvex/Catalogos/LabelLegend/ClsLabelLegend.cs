@@ -35,6 +35,8 @@ internal class ClsLabelLegend
 
         dgv.CopyActiveValuesToHiddenColumn();
         dgv.SetFilterActivesOnly();
+
+        dgv.EnableUserLayout("catalogo.labelLegend");
     }
 
     public void BeginFormCat()

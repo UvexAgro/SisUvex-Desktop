@@ -43,6 +43,7 @@ namespace SisUvex.Material.MaterialCatalog
 
             dtCatalog = ClsQuerysDB.GetDataTable(queryCatalog);
             dgv = new ClsDGVCatalog(_frmCat.dgvCatalog, dtCatalog);
+            dgv.EnableUserLayout("material.catalog");
 
             ClsComboBoxes.CboLoadActives(_frmCat.cboDistributor, ClsObject.Distributor.Cbo);
             ClsComboBoxes.CboLoadAll(_frmCat.cboMaterialType, ClsObject.MaterialType.Cbo);
@@ -437,6 +438,7 @@ namespace SisUvex.Material.MaterialCatalog
 
             dtCatalog = ClsQuerysDB.ExecuteParameterizedQuery(queryCatalog + where, parameters);
             dgv = new ClsDGVCatalog(_frmCat.dgvCatalog, dtCatalog);
+            dgv.EnableUserLayout("material.catalog");
         }
 
         public void BtnSearchMaterialWithId(string idMaterial)
@@ -449,6 +451,7 @@ namespace SisUvex.Material.MaterialCatalog
             Clipboard.SetText(queryCatalog + w);
             dtCatalog = ClsQuerysDB.ExecuteParameterizedQuery(queryCatalog + w, parameters);
             dgv = new ClsDGVCatalog(_frmCat.dgvCatalog, dtCatalog);
+            dgv.EnableUserLayout("material.catalog");
         }
 
         private bool IsImagesFolderPathValideWithMessageBox()

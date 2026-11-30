@@ -52,6 +52,7 @@ namespace SisUvex.Material.MaterialRegister.Entry
         {
             dtCatalog = SearchFilter();
             dgv = new ClsDGVCatalog(_frmCat.dgvCatalog, dtCatalog); //Para agregar las Filas
+            dgv.EnableUserLayout("material.registerEntry");
         }
 
         private DataTable SearchFilter()
@@ -132,6 +133,7 @@ namespace SisUvex.Material.MaterialRegister.Entry
 
             dtCatalog = SearchFilter();
             dgv = new ClsDGVCatalog(_frmCat.dgvCatalog, dtCatalog); //Para agregar las Filas
+            dgv.EnableUserLayout("material.registerEntry");
 
             LoadComboBoxesCatalog();
         }
@@ -355,7 +357,7 @@ namespace SisUvex.Material.MaterialRegister.Entry
 
             dtInboundMaterials.CopyDataFrom(entity.dtMaterials);
 
-            _frmAdd.dgvMaterialList.DataSource = dtInboundMaterials;
+            BindMaterialList();
         }
 
         private EMaterialRegisterEntry SetEntity()
@@ -517,14 +519,21 @@ namespace SisUvex.Material.MaterialRegister.Entry
             dtInboundMaterials.Columns.Add(Grower.ColumnId, typeof(string));
             dtInboundMaterials.Columns.Add(ClsObject.MaterialType.ColumnId, typeof(string));
 
-            _frmAdd.dgvMaterialList.DataSource = dtInboundMaterials;
+            BindMaterialList();
+        }
 
-            _frmAdd.dgvMaterialList.Columns[EMaterialRegisterEntry.cPosition].Visible = false;
-            _frmAdd.dgvMaterialList.Columns[EMaterialRegisterEntry.cIdMatInbound].Visible = false;
-            _frmAdd.dgvMaterialList.Columns[ClsObject.MaterialProvider.ColumnId].Visible = false;
-            _frmAdd.dgvMaterialList.Columns[Distributor.ColumnId].Visible = false;
-            _frmAdd.dgvMaterialList.Columns[Grower.ColumnId].Visible = false;
-            _frmAdd.dgvMaterialList.Columns[ClsObject.MaterialType.ColumnId].Visible = false;
+        private void BindMaterialList()
+        {
+            ClsGridLayoutDgv.SetDataSource(_frmAdd.dgvMaterialList, dtInboundMaterials, "material.registerEntry.lines", () =>
+            {
+                DataGridView g = _frmAdd.dgvMaterialList;
+                g.Columns[EMaterialRegisterEntry.cPosition].Visible = false;
+                g.Columns[EMaterialRegisterEntry.cIdMatInbound].Visible = false;
+                g.Columns[ClsObject.MaterialProvider.ColumnId].Visible = false;
+                g.Columns[Distributor.ColumnId].Visible = false;
+                g.Columns[Grower.ColumnId].Visible = false;
+                g.Columns[ClsObject.MaterialType.ColumnId].Visible = false;
+            });
         }
 
         public void BtnAddRowMaterialsInEntry()
