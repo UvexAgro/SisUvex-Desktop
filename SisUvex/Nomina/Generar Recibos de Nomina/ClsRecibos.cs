@@ -246,83 +246,7 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 				filtrandoLugarPago = false;
 			}
 		}
-		public void BuscarEmpleadoPorCodigo()
-		{
-			string codigo = frm.txbCodigo.Text.Trim();
-
-			if (string.IsNullOrWhiteSpace(codigo))
-			{
-				frm.txbNombre.Clear();
-				return;
-			}
-
-			SQLControl sql = new SQLControl();
-
-			try
-			{
-				sql.OpenConectionWrite();
-
-				string query = @"
-						   SELECT
-					LTRIM(RTRIM(
-						CONCAT(
-							v_lastNamePat, ' ',
-							v_lastNameMat, ' ',
-							v_name
-						)
-					)) AS NombreCompleto
-				FROM dbo.Nom_Employees
-				WHERE id_employee = @codigo; ";
-
-				using (SqlCommand cmd = new SqlCommand(query, sql.cnn))
-				{
-					cmd.Parameters.AddWithValue("@codigo", codigo);
-
-					object resultado = cmd.ExecuteScalar();
-
-					if (resultado != null && resultado != DBNull.Value)
-					{
-						frm.txbNombre.Text = resultado.ToString();
-					}
-					else
-					{
-						frm.txbNombre.Clear();
-
-						MessageBox.Show(
-							"No se encontró el empleado.",
-							"Consulta de empleado",
-							MessageBoxButtons.OK,
-							MessageBoxIcon.Information);
-
-						frm.txbCodigo.Focus();
-						frm.txbCodigo.SelectAll();
-					}
-				}
-			}
-			catch (Exception ex)
-			{
-				MessageBox.Show("Error al buscar empleado: " + ex.Message);
-			}
-			finally
-			{
-				sql.CloseConectionWrite();
-			}
-		}
-		private string ObtenerCodigoLugarPago()
-		{
-			if (frm.cboLugarPago.SelectedIndex <= 0 ||
-				frm.cboLugarPago.SelectedValue == null)
-			{
-				return "";
-			}
-
-			return frm.cboLugarPago.SelectedValue.ToString().Trim();
-		}
-
-		// ==========================================
-		// CONSULTAR EMPLEADOS POR LUGAR DE PAGO
-		// ==========================================
-
+	
 
 
 		public DataTable ObtenerRecibos()
@@ -1146,6 +1070,83 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 		private List<string> ObtenerCodigosLugaresPago()
 		{
 			return new List<string>(codigosLugaresSeleccionados);
+		}
+		public void LimpiarLugaresPago()
+		{
+			cargandoLugares = true;
+
+			try
+			{
+				// Desmarcar todos los lugares
+				if (clbLugaresPago != null)
+				{
+					for (int i = 0; i < clbLugaresPago.Items.Count; i++)
+					{
+						clbLugaresPago.SetItemChecked(i, false);
+					}
+				}
+
+				// Limpiar los códigos guardados
+				codigosLugaresSeleccionados.Clear();
+
+				// Limpiar el texto del ComboBox
+				frm.cboLugarPago.Text = "Selecciona lugares";
+				frm.cboLugarPago.SelectedIndex = -1;
+			}
+			finally
+			{
+				cargandoLugares = false;
+			}
+		}
+		public void AgregarRecibosEmpleado()
+		{
+			DataTable nuevos = ObtenerRecibos();
+
+			if (nuevos.Rows.Count == 0)
+			{
+				MessageBox.Show(
+					"No se encontraron recibos para este empleado.",
+					"Sin resultados",
+					MessageBoxButtons.OK,
+					MessageBoxIcon.Information);
+
+				return;
+			}
+
+			DataTable dtActual = frm.dgvRecibo.DataSource as DataTable;
+
+			if (dtActual == null)
+			{
+				dtActual = nuevos.Copy();
+			}
+			else
+			{
+				foreach (DataRow fila in nuevos.Rows)
+				{
+					// Evitar duplicar el mismo recibo
+					bool existe = dtActual.AsEnumerable().Any(x =>
+						x["Codigo"].ToString().Trim() ==
+						fila["Codigo"].ToString().Trim() &&
+						x["Semana"].ToString().Trim() ==
+						fila["Semana"].ToString().Trim());
+
+					if (!existe)
+						dtActual.ImportRow(fila);
+				}
+			}
+
+			frm.dgvRecibo.DataSource = null;
+			frm.dgvRecibo.DataSource = dtActual;
+
+			AplicarEstiloDgvRecibos(frm.dgvRecibo);
+			AgregarBotonQuitar();
+			ActualizarResumen(dtActual);
+
+			frm.dgvRecibo.ClearSelection();
+
+			// Preparar para agregar otro empleado
+			frm.txbCodigo.Clear();
+			frm.txbCodigo.Focus();
 		}
 	}
 }

@@ -87,13 +87,9 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 			{
 				e.SuppressKeyPress = true;
 
-				// Buscar el nombre del empleado
-				cls.BuscarEmpleadoPorCodigo();
-
-				// Si existe el empleado, consultar sus recibos
-				if (!string.IsNullOrWhiteSpace(txbNombre.Text))
+				if (!string.IsNullOrWhiteSpace(txbCodigo.Text))
 				{
-					cls.ConsultarRecibos();
+					cls.AgregarRecibosEmpleado();
 				}
 			}
 		}
@@ -111,16 +107,19 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 
 			// Limpiar datos del empleado
 			txbCodigo.Clear();
-			txbNombre.Clear();
 
-			// Limpiar lugar de pago
-			cboLugarPago.SelectedIndex = -1;
-			cboLugarPago.Text = "";
+			// Limpiar lugares de pago y sus filtros internos
+			cls.LimpiarLugaresPago();
 
-			// Quitar selección
+			// Limpiar selección
 			dgvRecibo.ClearSelection();
 
-			// Regresar el cursor al código
+			// Reiniciar resumen
+			lblEmpleados.Text = "0";
+			lblCfdi.Text = "0";
+			lblNormal.Text = "0";
+
+			// Regresar cursor al código
 			txbCodigo.Focus();
 		}
 
