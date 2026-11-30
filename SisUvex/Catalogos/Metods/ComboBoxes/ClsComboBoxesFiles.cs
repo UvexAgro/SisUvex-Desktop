@@ -18,6 +18,64 @@ namespace SisUvex.Catalogos.Metods.ComboBoxes
         private static readonly HashSet<string> tablesWithChangeTracking = new(StringComparer.OrdinalIgnoreCase);
         private static readonly HashSet<string> tablesWithoutChangeTracking = new(StringComparer.OrdinalIgnoreCase); //SIN PK O SIN PERMISOS: NO SE REINTENTA
         private static readonly Regex safeSqlName = new(@"^[A-Za-z_][A-Za-z0-9_]*$", RegexOptions.Compiled);
+        private static readonly Dictionary<string, ClsCatalog> catalogs = new(StringComparer.Ordinal);
+
+        static ClsComboBoxFiles()
+        {
+            Register(ClsObject.WorkPlan.Catalog);
+            Register(ClsObject.Grower.Catalog);
+            Register(ClsObject.Gtin.Catalog);
+            Register(ClsObject.Category.Catalog);
+            Register(ClsObject.Crop.Catalog);
+            Register(ClsObject.Color.Catalog);
+            Register(ClsObject.Contractor.Catalog);
+            Register(ClsObject.Variety.Catalog);
+            Register(ClsObject.Lot.Catalog);
+            Register(ClsObject.Presentation.Catalog);
+            Register(ClsObject.Container.Catalog);
+            Register(ClsObject.Distributor.Catalog);
+            Register(ClsObject.Pti.Catalog);
+            Register(ClsObject.Price.Catalog);
+            Register(ClsObject.Size.Catalog);
+            Register(ClsObject.WorkGroup.Catalog);
+            Register(ClsObject.ProductionLine.Catalog);
+            Register(ClsObject.PlacePayment.Catalog);
+            Register(ClsObject.DiningHall.Catalog);
+            Register(ClsObject.DinerProvider.Catalog);
+            Register(ClsObject.Season.Catalog);
+            Register(ClsObject.SeasonType.Catalog);
+            Register(ClsObject.City.Catalog);
+            Register(ClsObject.Consignee.Catalog);
+            Register(ClsObject.AgencyTradeUS.Catalog);
+            Register(ClsObject.AgencyTradeMX.Catalog);
+            Register(ClsObject.TransportLine.Catalog);
+            Register(ClsObject.Driver.Catalog);
+            Register(ClsObject.Truck.Catalog);
+            Register(ClsObject.FreightContainer.Catalog);
+            Register(ClsObject.ManifestTemplate.Catalog);
+            Register(ClsObject.Unit.Catalog);
+            Register(ClsObject.MaterialType.Catalog);
+            Register(ClsObject.MaterialProvider.Catalog);
+            Register(ClsObject.MaterialWarehouse.Catalog);
+            Register(ClsObject.MaterialCatalog.Catalog);
+            Register(ClsObject.ForeignDest.Catalog);
+            Register(ClsObject.Farm.Catalog);
+            Register(ClsObject.VehicleType.Catalog);
+            Register(ClsObject.Vehicle.Catalog);
+            Register(ClsObject.Market.Catalog);
+            Register(ClsObject.TypeBox.Catalog);
+            Register(ClsObject.LabelLegend.Catalog);
+            Register(ClsObject.Nom_WorkGroup.Catalog);
+            Register(ClsObject.Nom_AgriculturalCycle.Catalog);
+            Register(ClsObject.Payroll_AttendancePeriod.Catalog);
+            Register(ClsObject.AttendanceType.Catalog);
+        }
+
+        private static void Register(ClsCatalog catalog)
+        {
+            foreach (string key in catalog.Queries.Keys)
+                catalogs.Add(key, catalog);
+        }
 
         public static DataTable GetCboCatalogDataTable(string catalogName)
         {
@@ -172,168 +230,12 @@ namespace SisUvex.Catalogos.Metods.ComboBoxes
 
 
         private static DataTable GetDataTableForFile(string catalogName)
-        {// OBTIENE EL DATATABLE SEGUN LA QUERY SEGUN QUE OBJETO SEA
-            string queryDataTable = string.Empty;
-            switch (catalogName)
-            {
-                case ClsObject.Category.Cbo:
-                    queryDataTable = ClsObject.Category.QueryCbo;
-                    break;
-                case ClsObject.Crop.Cbo:
-                    queryDataTable = ClsObject.Crop.QueryCbo;
-                    break;
-                case ClsObject.Color.Cbo:
-                    queryDataTable = ClsObject.Color.QueryCbo;
-                    break;
-                case ClsObject.Variety.Cbo:
-                    queryDataTable = ClsObject.Variety.QueryCbo;
-                    break;
-                case ClsObject.Lot.Cbo:
-                    queryDataTable = ClsObject.Lot.QueryCbo;
-                    break;
-                case ClsObject.Lot.CboOnlyNameLot:
-                    queryDataTable = ClsObject.Lot.QueryCboOnlyNameLot;
-                    break;
-                case ClsObject.Lot.CboOnlyNameLotFacility:
-                    queryDataTable = ClsObject.Lot.QueryCboOnlyNameLotFacility;
-                    break;
-                case ClsObject.Lot.CboOnlyNameLotPlantTracking:
-                    queryDataTable = ClsObject.Lot.QueryOnlyNameLotPlantTracking;
-                    break;
-                case ClsObject.Distributor.Cbo:
-                    queryDataTable = ClsObject.Distributor.QueryCbo;
-                    break;
-                case ClsObject.Container.Cbo:
-                    queryDataTable = ClsObject.Container.QueryCbo;
-                    break;
-                case ClsObject.Presentation.Cbo:
-                    queryDataTable = ClsObject.Presentation.QueryCbo;
-                    break;
-                case ClsObject.Pti.Cbo:
-                    queryDataTable = ClsObject.Pti.QueryCbo;
-                    break;
-                case ClsObject.Price.Cbo:
-                    queryDataTable = ClsObject.Price.QueryCbo;
-                    break;
-                case ClsObject.WorkGroup.Cbo:
-                    queryDataTable = ClsObject.WorkGroup.QueryCbo;
-                    break;
-                case ClsObject.Size.Cbo:
-                    queryDataTable = ClsObject.Size.QueryCbo;
-                    break;
-                case ClsObject.Gtin.DgvForWorkPlan:
-                    queryDataTable = ClsObject.Gtin.QueryDgvForWorkPlan;
-                    break;
-                case ClsObject.WorkPlan.DgvCatalog:
-                    queryDataTable = ClsObject.WorkPlan.QueryDgvCatalog;
-                    break;
-                case ClsObject.WorkPlan.CboPresentation:
-                    queryDataTable = ClsObject.WorkPlan.QueryCboPresentation;
-                    break;
-                case ClsObject.Grower.Cbo:
-                    queryDataTable = ClsObject.Grower.QueryCbo;
-                    break;
-                case ClsObject.ProductionLine.Cbo:
-                    queryDataTable = ClsObject.ProductionLine.QueryCbo;
-                    break;
-                case ClsObject.Contractor.Cbo:
-                    queryDataTable = ClsObject.Contractor.QueryCbo;
-                    break;
-                case ClsObject.Season.Cbo:
-                    queryDataTable = ClsObject.Season.QueryCbo;
-                    break;
-                case ClsObject.Season.CboWithDates:
-                    queryDataTable = ClsObject.Season.QueryCboWithDates;
-                    break;
-                case ClsObject.SeasonType.Cbo:
-                    queryDataTable = ClsObject.SeasonType.QueryCbo;
-                    break;
-                case ClsObject.PlacePayment.Cbo:
-                    queryDataTable = ClsObject.PlacePayment.QueryCbo;
-                    break;
-                case ClsObject.Payroll_AttendancePeriod.Cbo:
-                    queryDataTable = ClsObject.Payroll_AttendancePeriod.QueryCbo;
-                    break;
-                case ClsObject.City.Cbo:
-                    queryDataTable = ClsObject.City.QueryCbo;
-                    break;
-                case ClsObject.Consignee.Cbo:
-                    queryDataTable = ClsObject.Consignee.QueryCbo;
-                    break;
-                case ClsObject.AgencyTradeMX.Cbo:
-                    queryDataTable = ClsObject.AgencyTradeMX.QueryCbo;
-                    break;
-                case ClsObject.AgencyTradeUS.Cbo:
-                    queryDataTable = ClsObject.AgencyTradeUS.QueryCbo;
-                    break;
-                case ClsObject.Truck.Cbo:
-                    queryDataTable = ClsObject.Truck.QueryCbo;
-                    break;
-                case ClsObject.Driver.Cbo:
-                    queryDataTable = ClsObject.Driver.QueryCbo;
-                    break;
-                case ClsObject.TransportLine.Cbo:
-                    queryDataTable = ClsObject.TransportLine.QueryCbo;
-                    break;
-                case ClsObject.FreightContainer.Cbo:
-                    queryDataTable = ClsObject.FreightContainer.QueryCbo;
-                    break;
-                case ClsObject.FreightContainer.CboTypeContainer:
-                    queryDataTable = ClsObject.FreightContainer.QueryCboTypeContainer;
-                    break;
-                case ClsObject.ManifestTemplate.Cbo:
-                    queryDataTable = ClsObject.ManifestTemplate.QueryCbo;
-                    break;
-                case ClsObject.Unit.Cbo:
-                    queryDataTable = ClsObject.Unit.QueryCbo;
-                    break;
-                case ClsObject.MaterialType.Cbo:
-                    queryDataTable = ClsObject.MaterialType.QueryCbo;
-                    break;
-                case ClsObject.MaterialProvider.Cbo:
-                    queryDataTable = ClsObject.MaterialProvider.QueryCbo;
-                    break;
-                case ClsObject.MaterialWarehouse.Cbo:
-                    queryDataTable = ClsObject.MaterialWarehouse.QueryCbo;
-                    break;
-                case ClsObject.MaterialCatalog.Cbo:
-                    queryDataTable = ClsObject.MaterialCatalog.QueryCbo;
-                    break;
-                case ClsObject.ForeignDest.Cbo:
-                    queryDataTable = ClsObject.ForeignDest.QueryCbo;
-                    break;
-                case ClsObject.Farm.Cbo:
-                    queryDataTable = ClsObject.Farm.QueryCbo;
-                    break;
-                case ClsObject.VehicleType.Cbo:
-                    queryDataTable = ClsObject.VehicleType.QueryCbo;
-                    break;
-                case ClsObject.Vehicle.Cbo:
-                    queryDataTable = ClsObject.Vehicle.QueryCbo;
-                    break;
-                case ClsObject.Market.Cbo:
-                    queryDataTable = ClsObject.Market.QueryCbo;
-                    break;
-                case ClsObject.TypeBox.Cbo:
-                    queryDataTable = ClsObject.TypeBox.QueryCbo;
-                    break;
-                case ClsObject.LabelLegend.Cbo:
-                    queryDataTable = ClsObject.LabelLegend.QueryCbo;
-                    break;
-                case ClsObject.AttendanceType.Cbo:
-                    queryDataTable = ClsObject.AttendanceType.QueryCbo;
-                    break;
-                case ClsObject.Nom_WorkGroup.Cbo:
-                    queryDataTable = ClsObject.Nom_WorkGroup.QueryCbo;
-                    break;
-                case ClsObject.Nom_AgriculturalCycle.Cbo:
-                    queryDataTable = ClsObject.Nom_AgriculturalCycle.QueryCbo;
-                    break;
-                default:
-                    // Handle unknown table names
-                    break;
-            }
-            return ClsQuerysDB.GetDataTable(queryDataTable);
+        {
+            if (catalogs.TryGetValue(catalogName, out ClsCatalog? catalog)
+                && catalog.Queries.TryGetValue(catalogName, out string? query))
+                return ClsQuerysDB.GetDataTable(query);
+
+            return ClsQuerysDB.GetDataTable(string.Empty);
         }
 
         /// <summary>
@@ -395,169 +297,27 @@ namespace SisUvex.Catalogos.Metods.ComboBoxes
 
         /// <summary>
         /// LISTA DE TABLAS CUYOS CAMBIOS INVALIDAN EL CACHE DEL CATALOGO.
-        /// SI EL CATALOGO DEPENDE DE JOINS/COMBOS RELACIONADOS, SE PONEN VARIAS.
+        /// SI EL CATALOGO DEPENDE DE JOINS, CacheTables TRAE EL GRUPO; SI NO, SOLO TableName.
         /// </summary>
         private static List<string> GetCatalogTables(string catalogName)
         {
-            switch (catalogName) //SI ES UNO DE LOS QUE DEPENDEN DE VARIAS TABLAS, DEVUELVE EL GRUPO
-            {
-                case ClsObject.Variety.Cbo:
-                    return new List<string> { "Pack_Variety", "Pack_Crop" };
-                case ClsObject.Lot.Cbo:
-                case ClsObject.Lot.CboOnlyNameLot:
-                case ClsObject.Lot.CboOnlyNameLotPlantTracking:
-                case ClsObject.Lot.CboOnlyNameLotFacility:
-                    return new List<string> { "Pack_Variety", "Pack_Crop", "Pack_Lot", "Grow_Farm" };
-                case ClsObject.Presentation.Cbo:
-                    return new List<string> { "Pack_Category", "Pack_Presentation" };
-                case ClsObject.WorkGroup.Cbo:
-                    return new List<string> { "Pack_Contractor", "Pack_WorkGroup", "Pack_Season", "Pack_SeasonType" };
-                case ClsObject.Gtin.DgvCatalog:
-                case ClsObject.Gtin.DgvForWorkPlan:
-                    return new List<string> { "Pack_GTIN", "Pack_Variety", "Pack_Container", "Pack_Distributor", "Pack_Price", "Pack_PtiType", "Pack_Presentation" };
-                case ClsObject.WorkPlan.DgvCatalog:
-                case ClsObject.WorkPlan.CboPresentation:
-                    return new List<string>
-                    {
-                        "Pack_WorkPlan", "Pack_GTIN", "Pack_Variety", "Pack_Container", "Pack_Distributor",
-                        "Pack_PtiType", "Pack_Size", "Pack_WorkGroup", "Pack_Contractor", "Pack_Lot",
-                        "Pack_Presentation", "Pack_Crop", "Pack_TypeBox", "Pack_LabelLegend"
-                    };
-                case ClsObject.ProductionLine.Cbo:
-                    return new List<string> { "Nom_ProductionLine", "Pack_WorkGroup" };
-                case ClsObject.Season.Cbo:
-                case ClsObject.Season.CboWithDates:
-                    return new List<string> { "Pack_Season", "Pack_Crop", "Pack_SeasonType" };
-                case ClsObject.PlacePayment.Cbo:
-                    return new List<string> { "Nom_PlacePayment", "Pack_Grower", "Pack_Contractor", "Pack_WorkGroup" };
-                //case ClsObject.Payroll_AttendancePeriod.Cbo:
-                //    return new List<string> { "Payroll_AttendancePeriod" };
-                case ClsObject.Consignee.Cbo:
-                    return new List<string> { "Pack_Consignee", "Pack_Distributor" };
-                case ClsObject.Driver.Cbo:
-                    return new List<string> { "Pack_TransportLine", "Pack_Driver" };
-                case ClsObject.Truck.Cbo:
-                    return new List<string> { "Pack_TransportLine", "Pack_Truck" };
-                case ClsObject.FreightContainer.Cbo:
-                case ClsObject.FreightContainer.CboTypeContainer:
-                    return new List<string> { "Pack_TransportLine", "Pack_FreightContainer" };
-                case ClsObject.ManifestTemplate.Cbo:
-                    return new List<string> { "Pack_ManifestTemplates", "Pack_Distributor", "Pack_Grower", "Pack_Consignee", "Pack_AgencyTrade", "Pack_City" };
-                case ClsObject.MaterialCatalog.Cbo:
-                    return new List<string> { "Pack_MaterialCatalog", "Pack_MaterialType", "Pack_Distributor", "Pack_Color", "Pack_Unit", "Pack_Category" };
-                case ClsObject.MaterialType.Cbo:
-                    return new List<string> { "Pack_MaterialType", "Pack_MaterialCatalog" };
-                default: //SI NO ES NINGUNO DE ESOS, BUSCA EL NOMBRE DE LA TABLA PARA QUE SEA ESA SOLAMENTE
-                    string tableName = GetTableName(catalogName);
-                    return string.IsNullOrEmpty(tableName)
-                        ? new List<string>()
-                        : new List<string> { tableName };
-            }
+            if (!catalogs.TryGetValue(catalogName, out ClsCatalog? catalog))
+                return new List<string>();
+
+            if (catalog.CacheTables.Count > 0)
+                return catalog.CacheTables.ToList();
+
+            string tableName = GetTableName(catalogName);
+            return string.IsNullOrEmpty(tableName)
+                ? new List<string>()
+                : new List<string> { tableName };
         }
 
         private static string GetTableName(string catalogName)
         {
-            switch (catalogName)
-            {
-                case ClsObject.Category.Cbo:
-                    return ClsObject.Category.TableName;
-                case ClsObject.Crop.Cbo:
-                    return ClsObject.Crop.TableName;
-                case ClsObject.Color.Cbo:
-                    return ClsObject.Color.TableName;
-                case ClsObject.Variety.Cbo:
-                    return ClsObject.Variety.TableName;
-                case ClsObject.Lot.Cbo:
-                case ClsObject.Lot.CboOnlyNameLot:
-                case ClsObject.Lot.CboOnlyNameLotPlantTracking:
-                case ClsObject.Lot.CboOnlyNameLotFacility:
-                    return ClsObject.Lot.TableName;
-                case ClsObject.Distributor.Cbo:
-                    return ClsObject.Distributor.TableName;
-                case ClsObject.Container.Cbo:
-                    return ClsObject.Container.TableName;
-                case ClsObject.Presentation.Cbo:
-                    return ClsObject.Presentation.TableName;
-                case ClsObject.Pti.Cbo:
-                    return ClsObject.Pti.TableName;
-                case ClsObject.Price.Cbo:
-                    return ClsObject.Price.TableName;
-                case ClsObject.WorkGroup.Cbo:
-                    return ClsObject.WorkGroup.TableName;
-                case ClsObject.Size.Cbo:
-                    return ClsObject.Size.TableName;
-                case ClsObject.Gtin.DgvForWorkPlan:
-                    return ClsObject.Gtin.TableName;
-                case ClsObject.WorkPlan.DgvCatalog:
-                case ClsObject.WorkPlan.CboPresentation:
-                    return ClsObject.WorkPlan.TableName;
-                case ClsObject.Grower.Cbo:
-                    return ClsObject.Grower.TableName;
-                case ClsObject.ProductionLine.Cbo:
-                    return ClsObject.ProductionLine.TableName;
-                case ClsObject.Contractor.Cbo:
-                    return ClsObject.Contractor.TableName;
-                case ClsObject.Season.Cbo:
-                case ClsObject.Season.CboWithDates:
-                    return ClsObject.Season.TableName;
-                case ClsObject.SeasonType.Cbo:
-                    return ClsObject.SeasonType.TableName;
-                case ClsObject.PlacePayment.Cbo:
-                    return ClsObject.PlacePayment.TableName;
-                case ClsObject.Payroll_AttendancePeriod.Cbo:
-                    return ClsObject.Payroll_AttendancePeriod.TableName;
-                case ClsObject.City.Cbo:
-                    return ClsObject.City.TableName;
-                case ClsObject.Consignee.Cbo:
-                    return ClsObject.Consignee.TableName;
-                case ClsObject.AgencyTradeMX.Cbo:
-                    return ClsObject.AgencyTradeMX.TableName;
-                case ClsObject.AgencyTradeUS.Cbo:
-                    return ClsObject.AgencyTradeUS.TableName;
-                case ClsObject.TransportLine.Cbo:
-                    return ClsObject.TransportLine.TableName;
-                case ClsObject.Driver.Cbo:
-                    return ClsObject.Driver.TableName;
-                case ClsObject.Truck.Cbo:
-                    return ClsObject.Truck.TableName;
-                case ClsObject.FreightContainer.Cbo:
-                case ClsObject.FreightContainer.CboTypeContainer:
-                    return ClsObject.FreightContainer.TableName;
-                case ClsObject.ManifestTemplate.Cbo:
-                    return ClsObject.ManifestTemplate.TableName;
-                case ClsObject.Unit.Cbo:
-                    return ClsObject.Unit.TableName;
-                case ClsObject.MaterialType.Cbo:
-                    return ClsObject.MaterialType.TableName;
-                case ClsObject.MaterialProvider.Cbo:
-                    return ClsObject.MaterialProvider.TableName;
-                case ClsObject.MaterialWarehouse.Cbo:
-                    return ClsObject.MaterialWarehouse.TableName;
-                case ClsObject.MaterialCatalog.Cbo:
-                    return ClsObject.MaterialCatalog.TableName;
-                case ClsObject.ForeignDest.Cbo:
-                    return ClsObject.ForeignDest.TableName;
-                case ClsObject.Farm.Cbo:
-                    return ClsObject.Farm.TableName;
-                case ClsObject.VehicleType.Cbo:
-                    return ClsObject.VehicleType.TableName;
-                case ClsObject.Vehicle.Cbo:
-                    return ClsObject.Vehicle.TableName;
-                case ClsObject.Market.Cbo:
-                    return ClsObject.Market.TableName;
-                case ClsObject.TypeBox.Cbo:
-                    return ClsObject.TypeBox.TableName;
-                case ClsObject.LabelLegend.Cbo:
-                    return ClsObject.LabelLegend.TableName;
-                case ClsObject.AttendanceType.Cbo:
-                    return ClsObject.AttendanceType.TableName;
-                case ClsObject.Nom_WorkGroup.TableName:
-                    return ClsObject.Nom_WorkGroup.Cbo;
-                case ClsObject.Nom_AgriculturalCycle.TableName:
-                    return ClsObject.Nom_AgriculturalCycle.Cbo;
-                default:
-                    return string.Empty;// Handle unknown table names
-            }
+            return catalogs.TryGetValue(catalogName, out ClsCatalog? catalog)
+                ? catalog.TableName
+                : string.Empty;
         }
 
         /// <summary>
