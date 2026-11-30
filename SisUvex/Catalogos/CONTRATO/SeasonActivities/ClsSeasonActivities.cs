@@ -33,6 +33,7 @@ internal class ClsSeasonActivities
         dgv.AddHideColumn(SeasonType.ColumnId);
         dgv.AddHideColumn(Unit.ColumnId);
         dgv.HideColumnsList();
+        dgv.EnableUserLayout("catalogo.seasonActivity");
     }
 
     private void WireCatalogFilterEvents()

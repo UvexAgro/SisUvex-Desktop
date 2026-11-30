@@ -1,4 +1,6 @@
 ﻿
+using SisUvex.Catalogos.Metods.DataGridViews;
+
 namespace SisUvex.Catalogos.Contratista
 {
     public partial class FrmContratistaCat : Form
@@ -15,7 +17,7 @@ namespace SisUvex.Catalogos.Contratista
 
         private void CatalogoActualizarHijo(object sender, FrmContratistaAñadir.UpdateEventArgs args)
         {
-            dgvCatalogo.DataSource = cls.CatalogoActualizar(_dgvStatus);
+            CargarCatalogo();
         }
 
         private void btnAñadir_Click(object sender, EventArgs e)
@@ -42,7 +44,7 @@ namespace SisUvex.Catalogos.Contratista
         private void btnEliminados_Click(object sender, EventArgs e)
         {
             _dgvStatus = false;
-            dgvCatalogo.DataSource = cls.CatalogoActualizar(_dgvStatus);
+            CargarCatalogo();
         }
 
         private void btnEliminar_Click(object sender, EventArgs e)
@@ -51,7 +53,7 @@ namespace SisUvex.Catalogos.Contratista
             {
                 cls.EliminarContratista(dgvCatalogo.SelectedRows[0].Cells[1].Value.ToString());
 
-                dgvCatalogo.DataSource = cls.CatalogoActualizar(_dgvStatus);
+                CargarCatalogo();
             }
         }
 
@@ -61,15 +63,19 @@ namespace SisUvex.Catalogos.Contratista
             {
                 cls.RecuperarContratista(dgvCatalogo.SelectedRows[0].Cells[1].Value.ToString());
 
-                dgvCatalogo.DataSource = cls.CatalogoActualizar(_dgvStatus);
+                CargarCatalogo();
             }
         }
 
         public void FrmContratistaCat_Load(object sender, EventArgs e)
         {
-            dgvCatalogo.DataSource = cls.CatalogoActualizar(_dgvStatus);
+            CargarCatalogo();
+        }
 
-            Metods.DataGridViews.ClsDGVCatalog.DgvApplyCellFormattingEvent(dgvCatalogo);
+        private void CargarCatalogo()
+        {
+            ClsGridLayoutDgv.SetDataSource(dgvCatalogo, cls.CatalogoActualizar(_dgvStatus), "catalogo.contractor",
+                () => ClsDGVCatalog.DgvApplyCellFormattingEvent(dgvCatalogo));
         }
 
         private void CatalogoModificar()

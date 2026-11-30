@@ -92,6 +92,7 @@ namespace SisUvex.Nomina.NomTabulador
 					dtCatalog);
 
 			ConfigurarCheckboxCampoEmpaque();
+			dgv.EnableUserLayout("catalogo.tabulator");
 		}
 		public void CargarDatos(string id)
 		{
@@ -176,7 +177,10 @@ namespace SisUvex.Nomina.NomTabulador
 			}
 
 			dtCatalog = ClsQuerysDB.GetDataTable(query);
+			ClsDGVCatalog.PrepareGridForBinding(frm.dgvCatalog);
 			frm.dgvCatalog.DataSource = dtCatalog;
+			ConfigurarCheckboxCampoEmpaque();
+			ClsGridLayoutDgv.Attach(frm.dgvCatalog, "catalogo.tabulator").Apply();
 		}
 		public void DiseñarDgvTabulador()
 		{

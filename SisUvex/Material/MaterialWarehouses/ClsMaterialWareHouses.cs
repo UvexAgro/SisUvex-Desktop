@@ -37,6 +37,7 @@ namespace SisUvex.Material.MaterialWarehouses
 
             dtCatalog = ClsQuerysDB.GetDataTable(queryCatalogo);
             dgv = new ClsDGVCatalog(_frmCat.dgvCatalog, dtCatalog);
+            dgv.EnableUserLayout("material.warehouse");
         }
         public void BeginFormAdd()
         {

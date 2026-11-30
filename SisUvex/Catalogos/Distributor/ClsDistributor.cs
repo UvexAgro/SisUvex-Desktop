@@ -40,6 +40,8 @@ internal class ClsDistributor
 
         dgv.CopyActiveValuesToHiddenColumn();
         dgv.SetFilterActivesOnly();
+
+        dgv.EnableUserLayout("catalogo.distributor");
     }
 
     public void BeginFormCat()

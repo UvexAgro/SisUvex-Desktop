@@ -51,6 +51,35 @@ namespace SisUvex.Catalogos.Metods.DataGridViews
             return attached.TryGetValue(dgv, out ClsGridLayoutDgv? adapter) ? adapter : null;
         }
 
+        /// <summary>
+        /// Asigna el origen de datos y aplica el acomodo. <paramref name="configure"/> corre después de enlazar
+        /// y antes del acomodo: ahí se ocultan las columnas técnicas.
+        /// </summary>
+        public static void SetDataSource(DataGridView dgv, object? dataSource, string gridKey, Action? configure = null, int version = 1)
+        {
+            ClsDGVCatalog.PrepareGridForBinding(dgv);
+            dgv.DataSource = dataSource;
+            configure?.Invoke();
+            ClsDGVCatalog.ApplyOneShotAutoSize(dgv);
+            Attach(dgv, gridKey, version).Apply();
+        }
+
+        /// <summary>Vuelve a aplicar el acomodo si el grid ya lo tiene. Para recargas hechas por una clase compartida.</summary>
+        public static void RebindIfAttached(DataGridView dgv, object? dataSource)
+        {
+            ClsGridLayoutDgv? layout = TryGet(dgv);
+            if (layout != null)
+                ClsDGVCatalog.PrepareGridForBinding(dgv);
+
+            dgv.DataSource = dataSource;
+
+            if (layout != null)
+            {
+                ClsDGVCatalog.ApplyOneShotAutoSize(dgv);
+                layout.Apply();
+            }
+        }
+
         /// <summary>Aplica el acomodo a las columnas actuales. Llamar después de enlazar y de ocultar columnas por código.</summary>
         public void Apply()
         {

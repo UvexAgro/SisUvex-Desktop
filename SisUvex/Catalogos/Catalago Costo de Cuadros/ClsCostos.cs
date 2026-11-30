@@ -53,6 +53,7 @@ namespace SisUvex.Nomina.Catalago_Costo_de_Cuadros
 			);
 
 			EstiloGrid();
+			dgv.EnableUserLayout("catalogo.plotCost");
 		}
 
 		public void OpenFrmAdd()

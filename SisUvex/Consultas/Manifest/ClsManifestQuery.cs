@@ -1,4 +1,5 @@
 ﻿using SisUvex.Catalogos.Metods;
+using SisUvex.Catalogos.Metods.DataGridViews;
 using SisUvex.Catalogos.Metods.ComboBoxes;
 using SisUvex.Catalogos.Metods.Querys;
 using System;
@@ -45,7 +46,7 @@ namespace SisUvex.Consultas.Manifest
                 where += " AND [var].id_variety = " + frm.cboVariety.SelectedValue;
 
             dtManifests = ClsQuerysDB.GetDataTable(qryPresentationPerDay + where + gpbPresentationPerDay);
-            frm.dgvQuery.DataSource = dtManifests;
+            ClsGridLayoutDgv.SetDataSource(frm.dgvQuery, dtManifests, "consulta.manifest");
         }
 
         private string GetDay1()
@@ -78,7 +79,7 @@ namespace SisUvex.Consultas.Manifest
             string where = " WHERE pal.id_manifest = '" + frm.txbManifest.Text;
 
             dtManifests = ClsQuerysDB.GetDataTable(qryPresentationPerDay + where + "' "+ gpbPresentationPerDay);
-            frm.dgvQuery.DataSource = dtManifests;
+            ClsGridLayoutDgv.SetDataSource(frm.dgvQuery, dtManifests, "consulta.manifest");
         }
     }
 }
