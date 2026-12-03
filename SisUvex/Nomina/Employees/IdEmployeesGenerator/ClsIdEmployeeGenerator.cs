@@ -22,12 +22,44 @@ namespace SisUvex.Nomina.Employees.IdEmployeesGenerator
         }
 
         /// <summary>
-        /// Genera un listado de códigos de empleado disponibles de 6 caracteres a partir del código de referencia:
-        /// - Empleados internos (solo dígitos): 5 dígitos consecutivos + 1 dígito verificador Luhn, omitiendo prefijos de 5 dígitos ya registrados.
+        /// Calcula el siguiente código interno de 6 dígitos (prefijo de 5 dígitos + 1 + dígito verificador Luhn)
+        /// a partir de un código de empleado anterior (ej. "310391" -> "310409").
+        /// </summary>
+        public string GetNextEmployeeId(string lastIdEmployee)
+        {
+            if (string.IsNullOrWhiteSpace(lastIdEmployee))
+                return string.Empty;
+
+            string trimmed = lastIdEmployee.Trim().ToUpperInvariant();
+
+            if (!IsInternalEmployeeId(trimmed))
+                return trimmed;
+
+            int prefix = ParseInitialPrefix(trimmed);
+            int nextPrefix = prefix < MaxPrefix ? prefix + 1 : MaxPrefix;
+            string nextPrefixStr = nextPrefix.ToString($"D{PrefixLength}");
+            int luhnDigit = CalculateLuhnCheckDigit(nextPrefixStr);
+
+            return $"{nextPrefixStr}{luhnDigit}";
+        }
+
+        public static bool IsInternalEmployeeId(string? employeeId)
+        {
+            if (string.IsNullOrWhiteSpace(employeeId))
+                return false;
+
+            string trimmed = employeeId.Trim();
+            return trimmed.Length <= EmployeeIdLength && trimmed.All(char.IsAsciiDigit);
+        }
+
+        /// <summary>
+        /// Genera un listado de códigos de empleado disponibles de 6 caracteres a partir del código indicado:
+        /// - Empleados internos (solo dígitos): comienza desde el prefijo de 5 dígitos indicado (inclusive) + dígito verificador Luhn,
+        ///   omitiendo cualquier prefijo de 5 dígitos ya registrado en Nom_Employees.
         /// - Empleados externos (inician con prefijo alfabético, ej. "MC0001" o "MCPR01"): busca el máximo numérico existente para ese prefijo
         ///   y genera consecutivos a partir de máximo + 1 sin superar los 6 caracteres.
         /// </summary>
-        /// <param name="idEmployeeBegin">Código de empleado de referencia (numérico de hasta 6 dígitos o prefijo alfabético + secuencia, ej. "155515", "MC0001", "MCPR01").</param>
+        /// <param name="idEmployeeBegin">Código de empleado inicial (numérico de hasta 6 dígitos o prefijo alfabético + secuencia, ej. "310409", "MC0001", "MCPR01").</param>
         /// <param name="cantIdGenerate">Cantidad de códigos disponibles a generar.</param>
         /// <returns>Lista de códigos de empleado disponibles de 6 caracteres ordenados de menor a mayor.</returns>
         public List<string> ListGenerateIdAvailable(string idEmployeeBegin, int cantIdGenerate)
@@ -53,7 +85,7 @@ namespace SisUvex.Nomina.Employees.IdEmployeesGenerator
             }
 
             throw new ArgumentException(
-                "El código de empleado inicial debe ser numérico (ej. 155515) o iniciar con letras seguidas opcionalmente de dígitos (ej. MC0001).",
+                "El código de empleado inicial debe ser numérico (ej. 310409) o iniciar con letras seguidas opcionalmente de dígitos (ej. MC0001).",
                 nameof(idEmployeeBegin));
         }
 
@@ -61,8 +93,7 @@ namespace SisUvex.Nomina.Employees.IdEmployeesGenerator
         {
             List<string> availableIds = new List<string>();
 
-            int initialPrefix = ParseInitialPrefix(numericIdBegin);
-            int startPrefix = initialPrefix + 1;
+            int startPrefix = ParseInitialPrefix(numericIdBegin);
 
             if (startPrefix > MaxPrefix)
                 return availableIds;

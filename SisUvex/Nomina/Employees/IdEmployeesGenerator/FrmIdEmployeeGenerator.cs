@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SisUvex.Configuracion.Parameters;
+using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
 
@@ -6,6 +7,9 @@ namespace SisUvex.Nomina.Employees.IdEmployeesGenerator
 {
     public partial class FrmIdEmployeeGenerator : Form
     {
+        private const string ParamIdLastEmployee = "022";
+        private const string ParamTypeLastEmployee = "01";
+
         private readonly ClsIdEmployeeGenerator _cls = new ClsIdEmployeeGenerator();
         private readonly ClsIdEmployeeGeneratorReport _report = new ClsIdEmployeeGeneratorReport();
 
@@ -16,7 +20,12 @@ namespace SisUvex.Nomina.Employees.IdEmployeesGenerator
 
         private void FrmIdEmployeeGenerator_Load(object sender, EventArgs e)
         {
-            txbIdEmployee.Text = _cls.LastIdEmployee();
+            string lastId = ClsParameters.GetParameterValue(ParamIdLastEmployee, ParamTypeLastEmployee)?.Trim() ?? string.Empty;
+
+            if (string.IsNullOrWhiteSpace(lastId))
+                lastId = _cls.LastIdEmployee();
+
+            txbIdEmployee.Text = _cls.GetNextEmployeeId(lastId);
         }
 
         private void btnLoad_Click(object sender, EventArgs e)
@@ -121,6 +130,15 @@ namespace SisUvex.Nomina.Employees.IdEmployeesGenerator
                 finally
                 {
                     dgvReport.ResumeLayout();
+                }
+
+                if (availableIds.Count > 0)
+                {
+                    string lastShownId = availableIds[availableIds.Count - 1];
+                    if (ClsIdEmployeeGenerator.IsInternalEmployeeId(lastShownId))
+                    {
+                        ClsParameters.UpdateParameterValue(ParamIdLastEmployee, ParamTypeLastEmployee, lastShownId);
+                    }
                 }
 
                 if (availableIds.Count == 0)
