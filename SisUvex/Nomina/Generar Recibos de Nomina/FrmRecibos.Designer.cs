@@ -60,7 +60,6 @@
 			panel6 = new Panel();
 			btnBuscar = new Button();
 			cboLugarPago = new ComboBox();
-			txbNombre = new TextBox();
 			label12 = new Label();
 			txbCodigo = new TextBox();
 			label11 = new Label();
@@ -418,7 +417,6 @@
 			panel6.BackColor = Color.FromArgb(242, 245, 249);
 			panel6.Controls.Add(btnBuscar);
 			panel6.Controls.Add(cboLugarPago);
-			panel6.Controls.Add(txbNombre);
 			panel6.Controls.Add(label12);
 			panel6.Controls.Add(txbCodigo);
 			panel6.Controls.Add(label11);
@@ -448,14 +446,6 @@
 			cboLugarPago.Name = "cboLugarPago";
 			cboLugarPago.Size = new Size(334, 23);
 			cboLugarPago.TabIndex = 16;
-			// 
-			// txbNombre
-			// 
-			txbNombre.Enabled = false;
-			txbNombre.Location = new Point(211, 120);
-			txbNombre.Name = "txbNombre";
-			txbNombre.Size = new Size(286, 23);
-			txbNombre.TabIndex = 15;
 			// 
 			// label12
 			// 
@@ -1021,7 +1011,6 @@
 		public DateTimePicker dtpFechaFinal;
 		public ComboBox cboSemana;
 		public DateTimePicker dtpFechaInicial;
-		public TextBox txbNombre;
 		public TextBox txbCodigo;
 		private Label label17;
 		private Label label19;

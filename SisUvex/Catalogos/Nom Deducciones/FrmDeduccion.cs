@@ -27,47 +27,40 @@ namespace SisUvex.Catalogos.Nom_Deducciones
 		}
 		private void HasEditCatalogsPermission() //metodo para dar permisos al usuario 
 		{
-			
+
 			if (User.HasEditCatalogsPermission())
 				return;
 
-			
+
 		}
 
-		private void btnAdd_Click(object sender, EventArgs e)
+		private void btnAceptar_Click(object sender, EventArgs e)
 		{
 			cls.OpenFrmDia();
-			if (cls.IsAddUpdate)
-				cls.AddNewRowByIdInDGVCatalog();
 		}
 
-		private void btnModify_Click(object sender, EventArgs e)
+		private void btnModificar_Click(object sender, EventArgs e)
 		{
-
-			if (dgvCatalog.SelectedRows.Count == 0)
+			if (dgvCatalog.CurrentRow == null)
 			{
-				System.Media.SystemSounds.Exclamation.Play();
-				MessageBox.Show("Selecciona una Fecha");
+				MessageBox.Show("Seleccione una deducción.");
 				return;
 			}
 
-			string id = dgvCatalog.SelectedRows[0].Cells["Código"].Value.ToString();
+			string id = dgvCatalog.CurrentRow.Cells["Código"].Value.ToString().Trim();
 
 			cls.OpenFrmModify(id);
-			if (cls.IsModifyUpdate)
-				cls.ModifyRowByIdInDGVCatalog();
 		}
 
-		private void btnRemove_Click(object sender, EventArgs e)
+		private void btnEliminar_Click(object sender, EventArgs e)
 		{
-			if (dgvCatalog.SelectedRows.Count == 0)
+			if (dgvCatalog.CurrentRow == null)
 			{
-				System.Media.SystemSounds.Exclamation.Play();
-				MessageBox.Show("Selecciona una fecha");
+				MessageBox.Show("Seleccione una deducción.");
 				return;
 			}
 
-			string id = dgvCatalog.Rows[dgvCatalog.SelectedRows[0].Index].Cells["Código"].Value.ToString();
+			string id = dgvCatalog.CurrentRow.Cells["Código"].Value.ToString().Trim();
 
 			cls.BtnDelete(id);
 		}

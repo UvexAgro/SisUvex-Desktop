@@ -31,10 +31,6 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 		{
 			try
 			{
-				// =========================================
-				// OBTENER RECIBOS
-				// =========================================
-
 				var filas = frm.dgvRecibo.Rows
 					.Cast<DataGridViewRow>()
 					.Where(f =>
@@ -58,42 +54,20 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 					return;
 				}
 
-				// =========================================
-				// VALIDAR TIPO DE RECIBO
-				// =========================================
-
 				if (!frm.rbCfdi.Checked && !frm.rbNormal.Checked)
 				{
-					MessageBox.Show(
-						"Selecciona el tipo de recibo.",
-						"Recibos",
-						MessageBoxButtons.OK,
-						MessageBoxIcon.Warning);
+					MessageBox.Show("Selecciona el tipo de recibo.");
 					return;
 				}
 
-				// =========================================
-				// VALIDAR MÉTODO DE IMPRESIÓN
-				// =========================================
-
-				if (!frm.rbContinuo.Checked &&
-					!frm.rbEntrecruzado.Checked)
+				if (!frm.rbContinuo.Checked && !frm.rbEntrecruzado.Checked)
 				{
-					MessageBox.Show(
-						"Selecciona el método de impresión.",
-						"Recibos",
-						MessageBoxButtons.OK,
-						MessageBoxIcon.Warning);
+					MessageBox.Show("Selecciona el método de impresión.");
 					return;
 				}
 
 				bool esCfdi = frm.rbCfdi.Checked;
-
 				bool esContinuo = frm.rbContinuo.Checked;
-
-				// =========================================
-				// GUARDAR PDF
-				// =========================================
 
 				using (SaveFileDialog guardar = new SaveFileDialog())
 				{
@@ -110,172 +84,12 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 					if (guardar.ShowDialog() != DialogResult.OK)
 						return;
 
-					using (PdfWriter writer = new PdfWriter(guardar.FileName))
-					using (PdfDocument pdf = new PdfDocument(writer))
-					using (Document documento = new Document(pdf, PageSize.LETTER))
-					{
-						documento.SetMargins(0, 0, 0, 0);
-
-						float alturaRecibo = esCfdi ? 391 : 380;
-
-						PdfFont bold = PdfFontFactory.CreateFont(
-							StandardFonts.HELVETICA_BOLD);
-
-						bool primeraHoja = true;
-
-						// =========================================
-						// AGRUPAR POR LUGAR DE PAGO
-						// =========================================
-
-						var grupos = filas
-							.GroupBy(f =>
-								f.Cells["CodigoLugarPago"].Value?
-									.ToString().Trim() ?? "")
-							.ToList();
-
-						// =========================================
-						// PROCESAR CADA LUGAR DE PAGO
-						// =========================================
-
-						foreach (var grupo in grupos)
-						{
-							List<DataGridViewRow> recibos = grupo.ToList();
-
-							int totalRecibos = recibos.Count;
-
-							// Cantidad de recibos de la parte superior
-							int mitadSuperior = (totalRecibos + 1) / 2;
-
-							// Total de hojas de este lugar de pago
-							int totalHojas = mitadSuperior;
-
-							string codigoLugar = grupo.Key;
-
-							string nombreLugar = Valor(
-								recibos[0], "LugarPago");
-
-							// =====================================
-							// GENERAR HOJAS
-							// =====================================
-
-							for (int hoja = 0; hoja < totalHojas; hoja++)
-							{
-								// Nueva página
-								if (!primeraHoja)
-								{
-									documento.Add(
-										new AreaBreak(AreaBreakType.NEXT_PAGE));
-								}
-
-								primeraHoja = false;
-
-								int indiceArriba;
-								int indiceAbajo;
-
-								// =================================
-								// DISTRIBUCIÓN CONTINUA
-								// =================================
-
-								if (esContinuo)
-								{
-									indiceArriba = hoja;
-
-									indiceAbajo = hoja + mitadSuperior;
-								}
-								// =================================
-								// DISTRIBUCIÓN ENTRECRUZADA
-								// =================================
-								else
-								{
-									indiceArriba = hoja * 2;
-
-									indiceAbajo = indiceArriba + 1;
-								}
-
-								// =================================
-								// RECIBO SUPERIOR
-								// =================================
-
-								if (indiceArriba < totalRecibos)
-								{
-									Div reciboArriba = new Div()
-										.SetWidth(UnitValue.CreatePercentValue(100))
-										.SetHeight(alturaRecibo)
-										.SetMinHeight(alturaRecibo)
-										.SetMaxHeight(alturaRecibo)
-										.SetMargin(0)
-										.SetPadding(esCfdi ? 2 : 3)
-										.SetBorder(new SolidBorder(
-											new DeviceRgb(65, 65, 65), 0.5f));
-
-									if (esCfdi)
-										CrearReciboCFDI(
-											reciboArriba,
-											recibos[indiceArriba]);
-									else
-										CrearReciboNormal(
-											reciboArriba,
-											recibos[indiceArriba]);
-
-									documento.Add(reciboArriba);
-								}
-
-								// =================================
-								// RECIBO INFERIOR
-								// =================================
-
-								if (indiceAbajo < totalRecibos)
-								{
-									Div reciboAbajo = new Div()
-										.SetWidth(UnitValue.CreatePercentValue(100))
-										.SetHeight(alturaRecibo)
-										.SetMinHeight(alturaRecibo)
-										.SetMaxHeight(alturaRecibo)
-										.SetMargin(0)
-										.SetPadding(esCfdi ? 2 : 3)
-										.SetBorder(new SolidBorder(
-											new DeviceRgb(65, 65, 65), 0.5f));
-
-									if (esCfdi)
-										CrearReciboCFDI(
-											reciboAbajo,
-											recibos[indiceAbajo]);
-									else
-										CrearReciboNormal(
-											reciboAbajo,
-											recibos[indiceAbajo]);
-
-									documento.Add(reciboAbajo);
-								}
-
-								// =================================
-								// NUMERACIÓN POR LUGAR DE PAGO
-								// =================================
-
-								int paginaPdf = pdf.GetNumberOfPages();
-
-								Paragraph numeroHoja = new Paragraph(
-									$"Lugar: {codigoLugar} - {nombreLugar}    " +
-									$"Hoja {hoja + 1} de {totalHojas}")
-									.SetFont(bold)
-									.SetFontSize(6)
-									.SetTextAlignment(TextAlignment.RIGHT)
-									.SetMargin(0);
-
-								numeroHoja.SetFixedPosition(
-									paginaPdf,
-									350,
-									1,
-									240);
-
-								documento.Add(numeroHoja);
-							}
-						}
-					}
-
-					// =========================================
-					// ABRIR PDF
-					// =========================================
+					GenerarDocumentoRecibos(
+						filas,
+						guardar.FileName,
+						esCfdi,
+						esContinuo
+					);
 
 					Process.Start(new ProcessStartInfo
 					{
@@ -295,7 +109,195 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 		}
 
 
+		private void GenerarDocumentoRecibos(
+	List<DataGridViewRow> filas,
+	string ruta,
+	bool esCfdi,
+	bool esContinuo)
+		{
+			using (PdfWriter writer = new PdfWriter(ruta))
+			using (PdfDocument pdf = new PdfDocument(writer))
+			using (Document documento = new Document(pdf, PageSize.LETTER))
+			{
+				documento.SetMargins(0, 0, 0, 0);
 
+				PdfFont bold = PdfFontFactory.CreateFont(
+					StandardFonts.HELVETICA_BOLD);
+
+				// Tamaño de hoja carta
+				float anchoHoja = 612f;
+				float alturaMitad = 396f;
+
+				// Agrupar por lugar de pago
+				var grupos = filas
+					.GroupBy(f =>
+						f.Cells["CodigoLugarPago"].Value?
+							.ToString().Trim() ?? "")
+					.ToList();
+
+				foreach (var grupo in grupos)
+				{
+					List<DataGridViewRow> recibos = grupo.ToList();
+
+					int totalRecibos = recibos.Count;
+
+					// Cantidad de recibos de la mitad superior
+					int mitadSuperior = (totalRecibos + 1) / 2;
+
+					// Total de hojas del lugar de pago
+					int totalHojas = mitadSuperior;
+
+					string codigoLugar = grupo.Key;
+
+					string nombreLugar = Valor(
+						recibos[0],
+						"LugarPago");
+
+					for (int hoja = 0; hoja < totalHojas; hoja++)
+					{
+						// Crear una hoja carta nueva
+						pdf.AddNewPage(PageSize.LETTER);
+
+						int pagina = pdf.GetNumberOfPages();
+
+						int indiceArriba;
+						int indiceAbajo;
+
+						// =====================================
+						// DISTRIBUCIÓN CONTINUA
+						// =====================================
+
+						if (esContinuo)
+						{
+							indiceArriba = hoja;
+
+							indiceAbajo = hoja + mitadSuperior;
+						}
+						// =====================================
+						// DISTRIBUCIÓN ENTRECRUZADA
+						// =====================================
+						else
+						{
+							indiceArriba = hoja * 2;
+
+							indiceAbajo = indiceArriba + 1;
+						}
+
+						// =====================================
+						// RECIBO SUPERIOR
+						// =====================================
+
+						if (indiceArriba < totalRecibos)
+						{
+							Div reciboArriba = CrearDivRecibo(
+								recibos[indiceArriba],
+								esCfdi,
+								alturaMitad,
+								pagina,
+								alturaMitad
+							);
+
+							documento.Add(reciboArriba);
+						}
+
+						// =====================================
+						// RECIBO INFERIOR
+						// =====================================
+
+						if (indiceAbajo < totalRecibos)
+						{
+							Div reciboAbajo = CrearDivRecibo(
+								recibos[indiceAbajo],
+								esCfdi,
+								alturaMitad,
+								pagina,
+								0
+							);
+
+							documento.Add(reciboAbajo);
+						}
+						// Dibujar únicamente la división central
+						AgregarLineaDivision(pdf, pagina);
+
+						// =====================================
+						// NUMERACIÓN DE HOJA
+						// =====================================
+
+						AgregarNumeroHoja(
+							pdf,
+							pagina,
+							codigoLugar,
+							nombreLugar,
+							hoja + 1,
+							totalHojas,
+							bold
+						);
+					}
+				}
+			}
+		}
+		private Div CrearDivRecibo(
+	DataGridViewRow fila,
+	bool esCfdi,
+	float altura,
+	int pagina,
+	float posicionY)
+		{
+			Div recibo = new Div()
+				.SetWidth(612f)
+				.SetHeight(altura)
+				.SetMinHeight(altura)
+				.SetMaxHeight(altura)
+				.SetFixedPosition(
+					pagina,
+					0,
+					posicionY,
+					612f)
+				.SetMargin(0)
+				.SetPadding(esCfdi ? 2 : 3)
+				.SetBorder(Border.NO_BORDER);
+
+			if (esCfdi)
+			{
+				CrearReciboCFDI(recibo, fila);
+			}
+			else
+			{
+				CrearReciboNormal(recibo, fila);
+			}
+
+			return recibo;
+		}
+		private void AgregarNumeroHoja(
+	PdfDocument pdf,
+	int pagina,
+	string codigoLugar,
+	string nombreLugar,
+	int numeroHoja,
+	int totalHojas,
+	PdfFont bold)
+		{
+			string texto =
+				$"Lugar: {codigoLugar} - {nombreLugar}    " +
+				$"Hoja {numeroHoja} de {totalHojas}";
+
+			var paginaPdf = pdf.GetPage(pagina);
+
+			var lienzo = new iText.Kernel.Pdf.Canvas.PdfCanvas(
+				paginaPdf.NewContentStreamAfter(),
+				paginaPdf.GetResources(),
+				pdf);
+
+			float tamano = 5;
+			float anchoTexto = bold.GetWidth(texto, tamano);
+			float posicionX = 612 - anchoTexto - 8;
+
+			lienzo.BeginText()
+				.SetFontAndSize(bold, tamano)
+				.MoveText(posicionX, 5)
+				.ShowText(texto)
+				.EndText();
+		}
 
 		private string ObtenerNombreArchivo(List<DataGridViewRow> filas)
 		{
@@ -333,7 +335,27 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 			return "Recibos_Varios_Lugares";
 		}
 
+		private void AgregarLineaDivision(PdfDocument pdf, int pagina)
+		{
+			var paginaPdf = pdf.GetPage(pagina);
 
+			var lienzo = new iText.Kernel.Pdf.Canvas.PdfCanvas(
+				paginaPdf.NewContentStreamAfter(),
+				paginaPdf.GetResources(),
+				pdf);
+
+			lienzo.SaveState();
+
+			lienzo.SetStrokeColor(new DeviceRgb(80, 80, 80));
+			lienzo.SetLineWidth(0.7f);
+
+			// Línea exactamente a la mitad de la hoja carta
+			lienzo.MoveTo(0, 396);
+			lienzo.LineTo(612, 396);
+			lienzo.Stroke();
+
+			lienzo.RestoreState();
+		}
 		private iText.Layout.Element.Image CrearFranjaCurva()
 		{
 			using (System.Drawing.Bitmap bitmap =
@@ -359,16 +381,16 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 						new System.Drawing.Drawing2D.GraphicsPath())
 					{
 						curva.AddBezier(
-							0, 15,
-							250, 80,
+							0, 0,
+							250, 35,
 							350, 0,
-							600, 35);
+							600, 18);
 
 						curva.AddBezier(
-							600, 35,
-							850, 70,
+							600, 18,
+							850, 35,
 							1000, 0,
-							1200, 15);
+							1200, 0);
 
 						curva.AddLine(1200, 100, 0, 100);
 						curva.CloseFigure();
@@ -379,14 +401,14 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 
 				using (System.Drawing.Pen linea =
 					new System.Drawing.Pen(
-						System.Drawing.Color.FromArgb(100, 100, 100), 3))
+						System.Drawing.Color.FromArgb(100, 100, 100), 2))
 				{
 					g.DrawBezier(
 						linea,
-						0, 70,
-						250, 100,
-						400, 10,
-						650, 35);
+						0, 40,
+						250, 65,
+						400, 5,
+						650, 18);
 				}
 
 				bitmap.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
@@ -408,8 +430,8 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 
 		private void AgregarEncabezado(Div contenedor,PdfFont bold,DeviceRgb negro,DeviceRgb grisOscuro,bool esNormal = false)
 		{
-			float alturaLogo = esNormal ? 60 : 55;
-			float alturaFranja = esNormal ? 12 : 12;
+			float alturaLogo = esNormal ? 43 : 43;
+			float alturaFranja = 18;
 
 			Table encabezado = new Table(
 				UnitValue.CreatePercentArray(new float[] { 16, 84 }))
@@ -433,10 +455,10 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 			contenedor.Add(encabezado);
 
 			contenedor.Add(
-				CrearFranjaCurva()
-					.SetHeight(alturaFranja)
-					.SetMarginTop(0)
-					.SetMarginBottom(1));
+			CrearFranjaCurva()
+				.SetHeight(alturaFranja)
+				.SetMarginTop(-2)
+				.SetMarginBottom(1));
 		}
 
 
@@ -473,36 +495,44 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 			// =========================================
 
 			Table datos = new Table(
-				UnitValue.CreatePercentArray(
-					new float[] { 20, 30, 20, 30 }))
-				.UseAllAvailableWidth();
+	UnitValue.CreatePercentArray(
+		new float[] { 20, 30, 20, 30 }))
+	.UseAllAvailableWidth()
+	.SetMarginTop(3)
+	.SetMarginBottom(3);
 
+			// FILA 1
 			AgregarDato(datos, "Registro Patronal:",
 				Valor(fila, "RegistroPatronal"), bold, regular);
+
+			AgregarDato(datos, "Lugar de Pago:",
+				$"{Valor(fila, "CodigoLugarPago")} - {Valor(fila, "LugarPago")}",
+				bold, regular);
+
+			// FILA 2
+			AgregarDato(datos, "No. Afiliación al IMSS:",
+				Valor(fila, "NumeroIMSS"), bold, regular);
 
 			AgregarDato(datos, "Semana:",
 				Valor(fila, "Semana"), bold, regular);
 
+			// FILA 3
 			AgregarDato(datos, "Código:",
 				Valor(fila, "Codigo"), bold, regular);
 
-			AgregarDato(datos, "Del:",
+			AgregarDato(datos, "Desde:",
 				ObtenerFecha(frm.dtpFechaInicial.Value), bold, regular);
 
+			// FILA 4
 			AgregarDato(datos, "Empleado:",
 				Valor(fila, "NombreCompleto"), bold, regular);
 
-			string codigoLugar = Valor(fila, "CodigoLugarPago");
-			string nombreLugar = Valor(fila, "LugarPago");
-
-			AgregarDato(datos, "Lugar de Pago:",
-				$"{codigoLugar} - {nombreLugar}", bold, regular);
-
-			AgregarDato(datos, "al:",
+			AgregarDato(datos, "Hasta:",
 				ObtenerFecha(frm.dtpFechaFinal.Value), bold, regular);
 
-			AgregarDato(datos, "Días de Salario:",
-				Valor(fila, "DiasTrabajados"), bold, regular);
+			// FILA 5
+			AgregarDato(datos, "RFC:",
+				Valor(fila, "RFC"), bold, regular);
 
 			AgregarCeldaVacia(datos);
 			AgregarCeldaVacia(datos);
@@ -809,43 +839,49 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 			// =========================================
 
 			Table datos = new Table(
-				UnitValue.CreatePercentArray(
-					new float[] { 20, 30, 20, 30 }))
-				.UseAllAvailableWidth()
-				.SetMarginTop(3)
-				.SetMarginBottom(3);
+			UnitValue.CreatePercentArray(
+				new float[] { 20, 30, 20, 30 }))
+			.UseAllAvailableWidth()
+			.SetMarginTop(3)
+			.SetMarginBottom(3);
 
+			// FILA 1
 			AgregarDato(datos, "Registro Patronal:",
 				Valor(fila, "RegistroPatronal"), bold, regular);
+
+			AgregarDato(datos, "Lugar de Pago:",
+				$"{Valor(fila, "CodigoLugarPago")} - {Valor(fila, "LugarPago")}",
+				bold, regular);
+
+			// FILA 2
+			AgregarDato(datos, "No. Afiliación al IMSS:",
+				Valor(fila, "NumeroIMSS"), bold, regular);
 
 			AgregarDato(datos, "Semana:",
 				Valor(fila, "Semana"), bold, regular);
 
-			AgregarDato(datos, "Empleado:",
-				Valor(fila, "NombreCompleto"), bold, regular);
+			// FILA 3
+			AgregarDato(datos, "Código:",
+				Valor(fila, "Codigo"), bold, regular);
 
 			AgregarDato(datos, "Desde:",
 				ObtenerFecha(frm.dtpFechaInicial.Value), bold, regular);
 
-			string codigoLugar = Valor(fila, "CodigoLugarPago");
-			string nombreLugar = Valor(fila, "LugarPago");
-
-			string lugarPago = $"{codigoLugar} - {nombreLugar}";
-
-			AgregarDato(datos, "Lugar de Pago:",
-				lugarPago, bold, regular);
+			// FILA 4
+			AgregarDato(datos, "Empleado:",
+				Valor(fila, "NombreCompleto"), bold, regular);
 
 			AgregarDato(datos, "Hasta:",
 				ObtenerFecha(frm.dtpFechaFinal.Value), bold, regular);
 
-			AgregarDato(datos, "No. Afiliación al IMSS:",
-				Valor(fila, "NumeroIMSS"), bold, regular);
+			// FILA 5
+			AgregarDato(datos, "RFC:",
+				Valor(fila, "RFC"), bold, regular);
 
 			AgregarCeldaVacia(datos);
 			AgregarCeldaVacia(datos);
 
 			contenedor.Add(datos);
-
 			AgregarLinea(contenedor, negro, 1, 5);
 
 			// =========================================
@@ -1293,7 +1329,7 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 
 			using (MemoryStream ms = new MemoryStream())
 			{
-				Properties.Resources.logo.Save(
+				Properties.Resources.Logotipo_UVEX_en_blanco_y_negro.Save(
 					ms, ImageFormat.Png);
 
 				imagenBytes = ms.ToArray();
@@ -1367,10 +1403,6 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 		{
 			try
 			{
-				// =========================================
-				// OBTENER RECIBOS
-				// =========================================
-
 				var filas = frm.dgvRecibo.Rows
 					.Cast<DataGridViewRow>()
 					.Where(f =>
@@ -1394,45 +1426,24 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 					return;
 				}
 
-				// =========================================
-				// VALIDACIONES
-				// =========================================
-
 				if (!frm.rbCfdi.Checked && !frm.rbNormal.Checked)
 				{
 					MessageBox.Show("Selecciona el tipo de recibo.");
 					return;
 				}
 
-				if (!frm.rbContinuo.Checked &&
-					!frm.rbEntrecruzado.Checked)
+				if (!frm.rbContinuo.Checked && !frm.rbEntrecruzado.Checked)
 				{
-					MessageBox.Show(
-						"Selecciona el método de impresión.");
+					MessageBox.Show("Selecciona el método de impresión.");
 					return;
 				}
 
 				bool esCfdi = frm.rbCfdi.Checked;
-
 				bool esContinuo = frm.rbContinuo.Checked;
 
-				// =========================================
-				// AGRUPAR POR LUGAR DE PAGO
-				// =========================================
-
-				var grupos = filas
-					.GroupBy(f =>
-						f.Cells["CodigoLugarPago"].Value?
-							.ToString().Trim() ?? "")
-					.ToList();
-
-				// =========================================
-				// PREPARAR PDF
-				// =========================================
-
 				string carpeta = System.IO.Path.Combine(
-					System.IO.Path.GetTempPath(),
-					"SisUvex_Impresiones");
+				System.IO.Path.GetTempPath(),
+				"SisUvex_Impresiones");
 
 				System.IO.Directory.CreateDirectory(carpeta);
 
@@ -1440,140 +1451,12 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 
 				string ruta = System.IO.Path.Combine(carpeta, nombre);
 
-				using (PdfWriter writer = new PdfWriter(ruta))
-				using (PdfDocument pdf = new PdfDocument(writer))
-				using (Document documento = new Document(pdf, PageSize.LETTER))
-				{
-					documento.SetMargins(0, 0, 0, 0);
-
-					float altura = esCfdi ? 391 : 380;
-
-					PdfFont bold = PdfFontFactory.CreateFont(
-						StandardFonts.HELVETICA_BOLD);
-
-					bool primeraHoja = true;
-
-					// =========================================
-					// PROCESAR CADA LUGAR DE PAGO
-					// =========================================
-
-					foreach (var grupo in grupos)
-					{
-						List<DataGridViewRow> recibos = grupo.ToList();
-
-						int totalRecibos = recibos.Count;
-
-						// Cantidad de recibos en la parte superior
-						int mitad = (totalRecibos + 1) / 2;
-
-						// Total de hojas para este lugar de pago
-						int totalHojas = mitad;
-
-						string codigoLugar = grupo.Key;
-
-						string nombreLugar = Valor(
-							recibos[0], "LugarPago");
-
-						// =========================================
-						// GENERAR CADA HOJA
-						// =========================================
-
-						for (int hoja = 0; hoja < totalHojas; hoja++)
-						{
-							if (!primeraHoja)
-							{
-								documento.Add(
-									new AreaBreak(AreaBreakType.NEXT_PAGE));
-							}
-
-							primeraHoja = false;
-
-							int indiceArriba;
-							int indiceAbajo;
-
-							if (esContinuo)
-							{
-								// CONTINUO
-								//
-								// Arriba: 1, 2, 3...
-								// Abajo:  16, 17, 18...
-
-								indiceArriba = hoja;
-
-								indiceAbajo = hoja + mitad;
-							}
-							else
-							{
-								// ENTRECRUZADO
-								//
-								// Hoja 1: 1 y 2
-								// Hoja 2: 3 y 4
-								// Hoja 3: 5 y 6
-
-								indiceArriba = hoja * 2;
-
-								indiceAbajo = indiceArriba + 1;
-							}
-
-							// =====================================
-							// RECIBO SUPERIOR
-							// =====================================
-
-							if (indiceArriba < totalRecibos)
-							{
-								Div reciboArriba = CrearDivRecibo(
-									recibos[indiceArriba],
-									esCfdi,
-									altura);
-
-								documento.Add(reciboArriba);
-							}
-
-							// =====================================
-							// RECIBO INFERIOR
-							// =====================================
-
-							if (indiceAbajo < totalRecibos)
-							{
-								Div reciboAbajo = CrearDivRecibo(
-									recibos[indiceAbajo],
-									esCfdi,
-									altura);
-
-								documento.Add(reciboAbajo);
-							}
-
-							// =====================================
-							// NUMERACIÓN POR LUGAR DE PAGO
-							// =====================================
-
-							int paginaPdf = pdf.GetNumberOfPages();
-
-							Paragraph numeroHoja = new Paragraph(
-								$"Lugar: {codigoLugar} - {nombreLugar}    " +
-								$"Hoja {hoja + 1} de {totalHojas}")
-								.SetFont(bold)
-								.SetFontSize(6)
-								.SetTextAlignment(TextAlignment.RIGHT)
-								.SetMargin(0);
-
-							// Se coloca en el espacio inferior
-							// sin modificar el diseño del recibo.
-
-							numeroHoja.SetFixedPosition(
-								paginaPdf,
-								350,
-								1,
-								240);
-
-							documento.Add(numeroHoja);
-						}
-					}
-				}
-
-				// =========================================
-				// ABRIR PDF
-				// =========================================
+				GenerarDocumentoRecibos(
+					filas,
+					ruta,
+					esCfdi,
+					esContinuo
+				);
 
 				Process.Start(new ProcessStartInfo
 				{
@@ -1590,7 +1473,6 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 					MessageBoxIcon.Error);
 			}
 		}
-
 
 		private Div CrearDivRecibo(
 			DataGridViewRow fila,

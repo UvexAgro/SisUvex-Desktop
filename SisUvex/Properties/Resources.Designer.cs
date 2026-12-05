@@ -513,6 +513,16 @@ namespace SisUvex.Properties {
         /// <summary>
         ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap imgPantallaCarga {
+            get {
+                object obj = ResourceManager.GetObject("imgPantallaCarga", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap impresora {
             get {
                 object obj = ResourceManager.GetObject("impresora", resourceCulture);
@@ -593,6 +603,16 @@ namespace SisUvex.Properties {
         /// <summary>
         ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap Logotipo_UVEX_en_blanco_y_negro {
+            get {
+                object obj = ResourceManager.GetObject("Logotipo UVEX en blanco y negro", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap logoUvex {
             get {
                 object obj = ResourceManager.GetObject("logoUvex", resourceCulture);
@@ -646,16 +666,6 @@ namespace SisUvex.Properties {
         internal static System.Drawing.Bitmap pallet16 {
             get {
                 object obj = ResourceManager.GetObject("pallet16", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Busca un recurso adaptado de tipo System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap imgPantallaCarga {
-            get {
-                object obj = ResourceManager.GetObject("imgPantallaCarga", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }

@@ -25,6 +25,7 @@ namespace SisUvex.Catalogos.Nom_Deducciones
 
 		private void FrmAddDeducciones_Load(object sender, EventArgs e)
 		{
+			this.StartPosition = FormStartPosition.CenterScreen;
 			cls.BeginFormAdd();
 		}
 
@@ -32,5 +33,17 @@ namespace SisUvex.Catalogos.Nom_Deducciones
 		{
 			cls.BtnAccept();
 		}
+
+		private void btnBuscar_Click(object sender, EventArgs e)
+		{
+			using (FrmCuentaContable frm = new FrmCuentaContable())
+			{
+				if (frm.ShowDialog() == DialogResult.OK)
+				{
+					txbCuenta.Text = frm.CodigoSeleccionado;
+				}
+			}
+		}
+
 	}
 }
