@@ -32,6 +32,7 @@ namespace SisUvex.Catalogos.TransportLine
 
             dtCatalog = ClsQuerysDB.GetDataTable(queryCatalog);
             dgv = new ClsDGVCatalog(_frmCat.dgvCatalog, dtCatalog);
+            dgv.EnableUserLayout("catalogo.transportLine");
         }
 
         public void BeginFormAdd()

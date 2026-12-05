@@ -30,6 +30,8 @@ namespace SisUvex.Catalogos.Lot
         {
             _dvCatalogo = new DataView(ClsQuerysDB.GetDataTable(QueryCatalogo));
             _dvCatalogo.RowFilter = $"{_columnActive2} = '1'";
+
+            ClsDGVCatalog.PrepareGridForBinding(_frmCat.dgvCatalog);
             _frmCat.dgvCatalog.DataSource = _dvCatalogo;
             _frmCat.dgvCatalog.Columns[_columnActive2].Visible = false;
             _frmCat.dgvCatalog.Columns[_columnVariety].Visible = false;
@@ -38,6 +40,9 @@ namespace SisUvex.Catalogos.Lot
                 _frmCat.dgvCatalog.Columns[Farm.ColumnId].Visible = false;
 
             ClsDGVCatalog.DgvApplyCellFormattingEvent(_frmCat.dgvCatalog);
+
+            ClsDGVCatalog.ApplyOneShotAutoSize(_frmCat.dgvCatalog);
+            ClsGridLayoutDgv.Attach(_frmCat.dgvCatalog, "catalogo.lot").Apply();
 
             ClsComboBoxes.CboLoadActives(_frmCat.cboVariety, ClsObject.Variety.Cbo);
             ClsComboBoxes.CboApplyClickEvent(_frmCat.cboVariety, _frmCat.chbRemovedVariety);

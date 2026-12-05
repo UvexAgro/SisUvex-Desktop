@@ -41,6 +41,8 @@ internal class ClsWorkGroup
 
         if (dgvCatalog.Columns.Contains(Metods.ClsObject.WorkGroup.ColumnPayroll))
             ClsDGVCatalog.ConvertToCheckBoxColumn(dgvCatalog, Metods.ClsObject.WorkGroup.ColumnPayroll);
+
+        dgv.EnableUserLayout("catalogo.workGroup");
     }
 
     private void SetFilterCatalog()

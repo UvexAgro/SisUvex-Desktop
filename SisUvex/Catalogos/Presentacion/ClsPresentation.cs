@@ -55,9 +55,8 @@ namespace SisUvex.Catalogos.Presentacion
 
             dgv.LoadDataTableCatalog();
 
-            _frmCat.dgvCatalog.DataSource = dgv.GetDataTableCatalogActives();
-
-            ClsDGVCatalog.DgvApplyCellFormattingEvent(_frmCat.dgvCatalog);
+            ClsGridLayoutDgv.SetDataSource(_frmCat.dgvCatalog, dgv.GetDataTableCatalogActives(), "catalogo.presentation",
+                () => ClsDGVCatalog.DgvApplyCellFormattingEvent(_frmCat.dgvCatalog));
         }
 
         private void AddControlsToList()

@@ -131,6 +131,7 @@ namespace SisUvex.Material.MaterialRegister.Exit
             dtCatalog = SearchFilter();
             dgv = new ClsDGVCatalog(_frmCat.dgvCatalog, dtCatalog); //Para agregar las Filas
             DgvHideColumnsToExitCatalog();
+            dgv.EnableUserLayout("material.registerExit");
         }
         private void DgvHideColumnsToExitCatalog()
         {
@@ -386,7 +387,7 @@ namespace SisUvex.Material.MaterialRegister.Exit
 
             dtInboundMaterials.CopyDataFrom(entity.dtMaterials);
 
-            _frmAdd.dgvMaterialList.DataSource = dtInboundMaterials;
+            BindMaterialList();
         }
 
         private EMaterialRegisterExit SetEntity()
@@ -502,14 +503,20 @@ namespace SisUvex.Material.MaterialRegister.Exit
             dtInboundMaterials.Columns.Add(Grower.ColumnId, typeof(string));
             dtInboundMaterials.Columns.Add(ClsObject.MaterialType.ColumnId, typeof(string));
 
-            _frmAdd.dgvMaterialList.DataSource = dtInboundMaterials;
+            BindMaterialList();
+        }
 
-            _frmAdd.dgvMaterialList.Columns[EMaterialRegisterExit.cPosition].Visible = false;
-            _frmAdd.dgvMaterialList.Columns[EMaterialRegisterExit.cIdMatOutbound].Visible = false;
-            _frmAdd.dgvMaterialList.Columns[Distributor.ColumnId].Visible = false;
-            _frmAdd.dgvMaterialList.Columns[Grower.ColumnId].Visible = false;
-            _frmAdd.dgvMaterialList.Columns[ClsObject.MaterialType.ColumnId].Visible = false;
-
+        private void BindMaterialList()
+        {
+            ClsGridLayoutDgv.SetDataSource(_frmAdd.dgvMaterialList, dtInboundMaterials, "material.registerExit.lines", () =>
+            {
+                DataGridView g = _frmAdd.dgvMaterialList;
+                g.Columns[EMaterialRegisterExit.cPosition].Visible = false;
+                g.Columns[EMaterialRegisterExit.cIdMatOutbound].Visible = false;
+                g.Columns[Distributor.ColumnId].Visible = false;
+                g.Columns[Grower.ColumnId].Visible = false;
+                g.Columns[ClsObject.MaterialType.ColumnId].Visible = false;
+            });
         }
 
         public void BtnAddRowMaterialsInExit()

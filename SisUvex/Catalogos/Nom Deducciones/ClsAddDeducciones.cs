@@ -41,7 +41,11 @@ namespace SisUvex.Catalogos.Nom_Deducciones
 
 			dtCatalog = ClsQuerysDB.GetDataTable(queryCatalog);
 			dgv = new ClsDGVCatalog(frm.dgvCatalog, dtCatalog);
+<<<<<<< HEAD
 			EstilizarGrid();
+=======
+			dgv.EnableUserLayout("catalogo.deduction");
+>>>>>>> origin
 		}
 
 		public void OpenFrmDia()
@@ -271,6 +275,7 @@ namespace SisUvex.Catalogos.Nom_Deducciones
 		public void RefreshGrid()
 		{
 			dtCatalog = ClsQuerysDB.GetDataTable(queryCatalog);
+<<<<<<< HEAD
 
 			frm.dgvCatalog.DataSource = null;
 			frm.dgvCatalog.DataSource = dtCatalog;
@@ -423,6 +428,9 @@ namespace SisUvex.Catalogos.Nom_Deducciones
 			}
 
 			return true;
+=======
+			ClsGridLayoutDgv.SetDataSource(frm.dgvCatalog, dtCatalog, "catalogo.deduction");
+>>>>>>> origin
 		}
 	}
 }

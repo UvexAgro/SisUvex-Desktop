@@ -64,6 +64,8 @@ namespace SisUvex.Configuracion.Parameters
             if (_frmCat.dgvCatalog.Columns.Contains(queryColumnIdTypeParameter)) //OCULTAR Columna id_typeParameter
                 _frmCat.dgvCatalog.Columns[queryColumnIdTypeParameter].Visible = false;
 
+            dgv.EnableUserLayout("configuracion.parameter");
+
             DataTable cboDt = ClsQuerysDB.GetDataTable(EParameters.queryTypeParameters);
             ClsComboBoxes.LoadComboBoxDataSource(_frmCat.cboType, cboDt);
         }
@@ -559,6 +561,30 @@ namespace SisUvex.Configuracion.Parameters
                     _currentInputControl!.Text = rawValue ?? string.Empty;
                     break;
             }
+        }
+
+        public static string GetParameterValue(string idParameter, string idTypeParameter)
+        {
+            return EParameters.GetValue(idParameter, idTypeParameter);
+        }
+
+        public static bool UpdateParameterValue(string idParameter, string idTypeParameter, string? newValue)
+        {
+            if (string.IsNullOrWhiteSpace(idParameter) || string.IsNullOrWhiteSpace(idTypeParameter))
+                return false;
+
+            EParameters param = new EParameters();
+            param.GetParameter(idParameter.Trim(), idTypeParameter.Trim());
+
+            if (string.IsNullOrWhiteSpace(param.idParameter) || string.IsNullOrWhiteSpace(param.idTypeParameter))
+                return false;
+
+            param.idOriginalParameter = param.idParameter;
+            param.idOriginalTypeParameter = param.idTypeParameter;
+            param.valueParameters = newValue;
+
+            var result = param.ModifyProcedure();
+            return result.Item1;
         }
     }
 }

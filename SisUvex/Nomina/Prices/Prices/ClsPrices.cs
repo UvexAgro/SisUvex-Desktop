@@ -30,7 +30,7 @@ namespace SisUvex.Nomina.Prices.Prices
         {
             dtCatalogo = ClsQuerysDB.GetDataTable(queryCatalogo);
 
-            _frmCat.dgvCatalog.DataSource = dtCatalogo;
+            ClsGridLayoutDgv.SetDataSource(_frmCat.dgvCatalog, dtCatalogo, "nomina.price");
         }
         public void OpenFrmAdd()
         {

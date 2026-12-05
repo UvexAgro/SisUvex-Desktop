@@ -1,6 +1,7 @@
 ﻿using SisUvex.Catalogos.Metods;
 using System.Data;
 using SisUvex.Catalogos.Metods.ComboBoxes;
+using SisUvex.Catalogos.Metods.DataGridViews;
 using SisUvex.Catalogos.Metods.Querys;
 using static SisUvex.Catalogos.Metods.ClsObject;
 using static SisUvex.Catalogos.Metods.Extentions.ComboBoxExtensions;
@@ -214,6 +215,7 @@ namespace SisUvex.Archivo.WorkPlan
         }
         private static void LoadDataGridView(DataGridView dataGridView, DataTable dt)
         {
+            ClsDGVCatalog.PrepareGridForBinding(dataGridView);
             dataGridView.DataSource = dt;
 
             List<string> hiddenColumns = new List<string>()
@@ -235,6 +237,8 @@ namespace SisUvex.Archivo.WorkPlan
                     dataGridView.Columns[column].Visible = false;
                 }
             }
+
+            ClsDGVCatalog.ApplyOneShotAutoSize(dataGridView);
         }
 
         ////// cargar catalogo de plan de trabajo

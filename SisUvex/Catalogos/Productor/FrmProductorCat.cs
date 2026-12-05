@@ -1,4 +1,5 @@
 ﻿
+using SisUvex.Catalogos.Metods.DataGridViews;
 using SisUvex.Catalogos.Metods.Querys;
 using System.Data;
 
@@ -18,7 +19,7 @@ namespace SisUvex.Catalogos.Productor
 
         private void CatalogoActualizarHijo(object sender, FrmProductorAñadir.UpdateEventArgs args)
         {
-            dgvCatalogo.DataSource = cls.CatalogoActualizar(_dgvStatus);
+            CargarCatalogo();
         }
 
         private void btnAñadir_Click(object sender, EventArgs e)
@@ -43,7 +44,7 @@ namespace SisUvex.Catalogos.Productor
         {
             _dgvStatus = !_dgvStatus;
 
-            dgvCatalogo.DataSource = cls.CatalogoActualizar(_dgvStatus);
+            CargarCatalogo();
         }
 
         private void btnEliminar_Click(object sender, EventArgs e)
@@ -52,7 +53,7 @@ namespace SisUvex.Catalogos.Productor
             {
                 cls.EliminarProductor(dgvCatalogo.SelectedRows[0].Cells[1].Value.ToString());
 
-                dgvCatalogo.DataSource = cls.CatalogoActualizar(_dgvStatus);
+                CargarCatalogo();
             }
         }
 
@@ -62,15 +63,19 @@ namespace SisUvex.Catalogos.Productor
             {
                 cls.RecuperarProductor(dgvCatalogo.SelectedRows[0].Cells[1].Value.ToString());
 
-                dgvCatalogo.DataSource = cls.CatalogoActualizar(_dgvStatus);
+                CargarCatalogo();
             }
         }
 
         public void FrmProductorCat_Load(object sender, EventArgs e)
         {
-            dgvCatalogo.DataSource = cls.CatalogoActualizar(_dgvStatus);
+            CargarCatalogo();
+        }
 
-            Metods.DataGridViews.ClsDGVCatalog.DgvApplyCellFormattingEvent(dgvCatalogo);
+        private void CargarCatalogo()
+        {
+            ClsGridLayoutDgv.SetDataSource(dgvCatalogo, cls.CatalogoActualizar(_dgvStatus), "catalogo.grower",
+                () => ClsDGVCatalog.DgvApplyCellFormattingEvent(dgvCatalogo));
         }
 
         private void dgvCatalogo_MouseDoubleClick(object sender, MouseEventArgs e)

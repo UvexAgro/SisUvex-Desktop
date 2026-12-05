@@ -103,6 +103,17 @@ namespace SisUvex.Catalogos.Metods
                                                         LEFT JOIN dbo.Grow_Farm AS farm ON farm.id_farm = lot.id_farm
                                                         LEFT JOIN dbo.Pack_TypeBox AS box ON box.id_typeBox = wpl.id_typeBox
                                                         LEFT JOIN dbo.Pack_LabelLegend AS leg ON leg.id_labelLegend = wpl.id_labelLegend";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(
+                TableName,
+                new Dictionary<string, string>
+                {
+                    [DgvCatalog] = QueryDgvCatalog,
+                    [CboPresentation] = QueryCboPresentation,
+                },
+                TableName, Gtin.TableName, Variety.TableName, Container.TableName, Distributor.TableName,
+                Pti.TableName, Size.TableName, WorkGroup.TableName, Contractor.TableName, Lot.TableName,
+                Presentation.TableName, Crop.TableName, TypeBox.TableName, LabelLegend.TableName);
         }
 
         /// <summary>
@@ -218,6 +229,8 @@ namespace SisUvex.Catalogos.Metods
             public const string DgvCatalog = "DgvCatalogGrower";
             public const string QueryCbo = $" SELECT id_grower AS [{Column.id}], CONCAT(v_nameGrower, ' | ', id_grower, ' | (',c_active,')') AS [{Column.name}], c_active AS [{Column.active}], v_regPat AS [{ColumnRegPat}], v_nameGrower AS [{ColumnName}], v_shortName AS [{ColumnShortName}] FROM Pack_Grower ORDER BY [{Column.name}] ";
             public const string QueryDgvCatalog = "queryGrower";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
         public static class Gtin
@@ -238,6 +251,16 @@ namespace SisUvex.Catalogos.Metods
             public const string QueryCbo = "queryGtin";
             public const string QueryDgvCatalog = "queryGtin";
             public const string QueryDgvForWorkPlan = $" SELECT gtnC.Código, gtnC.Variedad, gtnC.Distribuidor, gtnC.Presentación, gtnC.Libras, gtnC.[Pre etiqueta], gtnC.[Post etiqueta], gtnC.Contenedor, gtnC.[Cajas por pallet], gtnC.PTI, gtnC.GTIN, gtnC.PLU, gtnC.UPC, gtn.c_active AS [{ColumnActive}], gtn.id_GTIN AS [{ColumnId}], gtn.id_variety AS [{Variety.ColumnId}], gtn.id_presentation AS [{Presentation.ColumnId}], gtn.id_container AS [{Container.ColumnId}], id_price AS [{Price.ColumnId}], gtn.id_pti AS [{Pti.ColumnId}], gtn.id_distributor AS [{Distributor.ColumnId}]  from vw_PackGTINCat gtnC JOIN Pack_GTIN gtn ON gtn.id_GTIN = gtnC.Código ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(
+                TableName,
+                new Dictionary<string, string>
+                {
+                    [DgvForWorkPlan] = QueryDgvForWorkPlan,
+                    [DgvCatalog] = QueryDgvCatalog,
+                },
+                TableName, Variety.TableName, Container.TableName, Distributor.TableName,
+                Price.TableName, Pti.TableName, Presentation.TableName);
         }
 
         public static class Category
@@ -250,6 +273,8 @@ namespace SisUvex.Catalogos.Metods
             public const string DgvCatalog = "DgvCatalogCategory";
             public const string QueryCbo = $" SELECT id_category AS [{Column.id}], CONCAT(v_nameCategory, ' | ', id_category,' | (',c_active,')') AS [{Column.name}], c_active AS [{Column.active}], v_nameCategory AS [{ColumnName}] FROM Pack_Category ORDER BY [{Column.name}] ";
             public const string QueryDgvCatalog = "queryCategory ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
         public static class Crop
@@ -262,6 +287,8 @@ namespace SisUvex.Catalogos.Metods
             public const string DgvCatalog = "DgvCatalogCrop";
             public const string QueryCbo = $" SELECT id_crop AS [{Column.id}], CONCAT(v_nameCrop, ' | ', id_crop) AS [{Column.name}], '1' AS [{Column.active}], v_nameCrop AS [{ColumnName}] FROM Pack_Crop ORDER BY [{Column.name}] ";
             public const string QueryDgvCatalog = "queryCrop";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
         public static class Color
@@ -277,6 +304,8 @@ namespace SisUvex.Catalogos.Metods
             public const string DgvCatalog = "DgvCatalogColor";
             public const string QueryCbo = $" SELECT id_color AS [{Column.id}], CONCAT(v_nameColor, ' | ', id_color) AS [{Column.name}], '1' AS [{Column.active}], v_nameColor AS [{ColumnName}] FROM Pack_Color ";
             public const string QueryDgvCatalog = "queryColor";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
         public static class Contractor
@@ -289,6 +318,8 @@ namespace SisUvex.Catalogos.Metods
             public const string DgvCatalog = "DgvCatalogContractor";
             public const string QueryCbo = $" SELECT id_contractor AS [{Column.id}], CONCAT(v_nameContractor, ' | ', id_contractor, ' | (', c_active, ')') AS [{Column.name}], c_active AS [{Column.active}], v_nameContractor AS [{ColumnName}] FROM Pack_Contractor ORDER BY [{Column.name}] ";
             public const string QueryDgvCatalog = "queryContractor";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
         public static class Variety
@@ -307,6 +338,9 @@ namespace SisUvex.Catalogos.Metods
             public const string ColumnUseFacility = "Emp. Central";
             public const string QueryCbo = $" SELECT id_variety AS [{Column.id}], CONCAT(v_nameComercial, ' | ', id_variety, ' (', c_active, ') ', v_nameScientis) AS [{Column.name}], c_active AS [{Column.active}], id_color AS [{Color.ColumnId}], id_crop AS [{Crop.ColumnId}], id_grower AS [{Grower.ColumnId}], c_useFacility AS [{ColumnUseFacility}], v_nameComercial AS [{ColumnName}], v_nameScientis AS [{ColumnScientis}], v_shortName AS [{ColumnShortName}], v_patentLegend AS [Leyenda patente], v_trademark AS [Marca registrada] FROM Pack_Variety ORDER BY [{Column.name}] ";
             public const string QueryDgvCatalog = "queryVariety";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(
+                TableName, Cbo, QueryCbo, TableName, Crop.TableName);
         }
 
         public static class Lot
@@ -325,6 +359,17 @@ namespace SisUvex.Catalogos.Metods
             public const string QueryOnlyNameLotPlantTracking = $" SELECT lot.id_lot AS [{Column.id}], CONCAT_WS(' ', lot.v_nameLot, '|', lot.id_lot) AS [{Column.name}], MAX(lot.c_active) AS [{Column.active}], v_nameLot AS [{ColumnName}], lot.id_farm AS [{Farm.ColumnId}] FROM Pack_Lot lot JOIN Pack_Variety var ON var.id_variety = lot.id_variety WHERE lot.c_plantTracking = '1' GROUP BY lot.id_lot, lot.v_nameLot, lot.id_farm  ORDER BY [{Column.name}] ";
             public const string QueryCboOnlyNameLotFacility = $" SELECT lot.id_lot AS [{Column.id}], CONCAT_WS(' ', lot.v_nameLot, '|', lot.id_lot) AS [{Column.name}], MAX(lot.c_active) AS [{Column.active}], v_nameLot AS [{ColumnName}], lot.id_farm AS [{Farm.ColumnId}] FROM Pack_Lot lot JOIN Pack_Variety var ON var.id_variety = lot.id_variety WHERE lot.c_UseFacility = '1' GROUP BY lot.id_lot, lot.v_nameLot, lot.id_farm  ORDER BY [{Column.name}] ";
             public const string QueryDgvCatalog = "queryLot";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(
+                TableName,
+                new Dictionary<string, string>
+                {
+                    [Cbo] = QueryCbo,
+                    [CboOnlyNameLot] = QueryCboOnlyNameLot,
+                    [CboOnlyNameLotPlantTracking] = QueryOnlyNameLotPlantTracking,
+                    [CboOnlyNameLotFacility] = QueryCboOnlyNameLotFacility,
+                },
+                Variety.TableName, Crop.TableName, TableName, Farm.TableName);
         }
 
         public static class Presentation
@@ -337,6 +382,9 @@ namespace SisUvex.Catalogos.Metods
             public const string DgvCatalog = "DgvCatalogPresentation";
             public const string QueryCbo = $" SELECT id_presentation AS [{Column.id}], CONCAT(v_namePresentation, ' | ', id_presentation, ' | (', c_active, ')') AS [{Column.name}], c_active AS [{Column.active}], v_namePresentation AS [{ColumnName}] FROM Pack_Presentation ORDER BY [{Column.name}] ";
             public const string QueryDgvCatalog = "queryPresentation";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(
+                TableName, Cbo, QueryCbo, Category.TableName, TableName);
         }
 
         public static class Container
@@ -349,6 +397,8 @@ namespace SisUvex.Catalogos.Metods
             public const string DgvCatalog = "DgvCatalogContainer";
             public const string QueryCbo = $" SELECT id_container AS [{Column.id}], CONCAT(v_nameContainer, ' | ', id_container, ' | (', c_active, ')') AS [{Column.name}], c_active AS [{Column.active}], v_nameContainer AS [{ColumnName}] FROM Pack_Container ORDER BY [{Column.name}] ";
             public const string QueryDgvCatalog = "queryContainer";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
         public static class Distributor
@@ -364,6 +414,8 @@ namespace SisUvex.Catalogos.Metods
             public const string DgvCatalog = "DgvCatalogDistributor";
             public const string QueryCbo = $"  SELECT id_distributor AS [{Column.id}], CONCAT(v_nameDistributor, ' | ', id_distributor, ' | (',c_active,')') AS [{Column.name}], c_active AS [{Column.active}], v_nameDistributor AS [{ColumnName}], v_nameDistShort AS [{ColumnShortName}] FROM Pack_Distributor ORDER BY [{Column.name}] ";
             public const string QueryDgvCatalog = "queryDistributor";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
         public static class Pti
@@ -376,6 +428,8 @@ namespace SisUvex.Catalogos.Metods
             public const string DgvCatalog = "DgvCatalogPti";
             public const string QueryCbo = $"SELECT id_pti AS [{Column.id}], CONCAT(v_namePti, ' | ', id_pti) AS [{Column.name}], '1' AS [{Column.active}], v_namePti AS [{ColumnName}] FROM Pack_PtiType";
             public const string QueryDgvCatalog = "queryPti";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
         public static class Price
@@ -388,6 +442,8 @@ namespace SisUvex.Catalogos.Metods
             public const string DgvCatalog = "DgvCatalogPrice";
             public const string QueryCbo = $" SELECT id_price AS [{Column.id}], CONCAT(v_descriptionPrice, ' | ', id_price) AS [{Column.name}], '1' AS [{Column.active}], v_descriptionPrice AS [{ColumnName}] FROM Pack_Price ";
             public const string QueryDgvCatalog = "queryPrice";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
         public static class Size
         {
@@ -399,6 +455,8 @@ namespace SisUvex.Catalogos.Metods
             public const string DgvCatalog = "DgvCatalogSize";
             public const string QueryCbo = $" SELECT id_size AS [{Column.id}], CONCAT(v_sizeValue,' | ',id_size,' | (',c_active,')') AS [{Column.name}] , c_active AS [{Column.active}] ,  v_sizeValue AS [{ColumnName}] FROM Pack_Size ORDER BY [{Column.name}] ";
             public const string QueryDgvCatalog = "querySize";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
         public static class WorkGroup
@@ -412,6 +470,10 @@ namespace SisUvex.Catalogos.Metods
             public const string DgvCatalog = "DgvCatalogWorkGroup";
             public const string QueryCbo = $" SELECT id_workGroup AS [{Column.id}], CONCAT_WS(' ', v_nameWorkGroup,COALESCE('('+con.v_nameContractor+')',NULL), '|', id_workGroup) [{Column.name}], wgp.id_contractor AS [{Contractor.ColumnId}], con.v_nameContractor AS [{Contractor.ColumnName}], wgp.c_active AS [{Column.active}], wgp.v_nameWorkGroup AS [{ColumnName}], wgp.id_season AS [{Season.ColumnId}] FROM Pack_WorkGroup wgp LEFT JOIN Pack_Contractor con ON con.id_contractor = wgp.id_contractor ORDER BY wgp.v_nameWorkGroup ";
             public const string QueryDgvCatalog = " SELECT cat.* FROM vw_PackWorkGroupCat cat ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(
+                TableName, Cbo, QueryCbo,
+                Contractor.TableName, TableName, Season.TableName, SeasonType.TableName);
         }
 
         public static class ProductionLine
@@ -423,6 +485,9 @@ namespace SisUvex.Catalogos.Metods
             public const string Cbo = "CboProductionLine";
             public const string DgvCatalog = "DgvCatalogProductionLine";
             public const string QueryCbo = $" SELECT id_productionLine AS [{Column.id}], CONCAT(v_pLName, ' | ', id_productionLine, ' | (', c_active, ')') AS [{Column.name}], c_active AS [{Column.active}], v_pLName AS [{ColumnName}] FROM Nom_ProductionLine ORDER BY [{Column.name}] ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(
+                TableName, Cbo, QueryCbo, TableName, WorkGroup.TableName);
         }
 
         public static class PlacePayment
@@ -434,6 +499,10 @@ namespace SisUvex.Catalogos.Metods
             public const string Cbo = "CboPlacePayment";
             public const string DgvCatalog = "DgvCatalogPlacePayment";
             public const string QueryCbo = $" SELECT id_placePayment AS [{Column.id}], CONCAT_WS(' ',id_placePayment, '|', v_namePlace, IIF(c_activePlace <> '1', '| (0)', ''))  AS [{Column.name}], c_activePlace AS [{Column.active}], v_namePlace AS [{ColumnName}] FROM Nom_PlacePayment ORDER BY i_orderList desc ,[{Column.id}]  ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(
+                TableName, Cbo, QueryCbo,
+                TableName, Grower.TableName, Contractor.TableName, WorkGroup.TableName);
         }
 
         public static class DiningHall
@@ -446,6 +515,9 @@ namespace SisUvex.Catalogos.Metods
             public const string Cbo = "CboDiningHall";
             public const string DgvCatalog = "DgvCatalogDiningHall";
             public const string QueryCbo = $" SELECT dhl.id_dinningHall AS [{Column.id}], CONCAT(dhl.v_nameDiningHall, ' | ', dhl.id_dinningHall, ' | ', dpr.v_nameDinerProvider, ' | (', dhl.c_active, ')') AS [{Column.name}], dhl.c_active AS [{Column.active}], dhl.id_dinerProvider AS [{ColumnDinerProvider}], v_nameDiningHall AS [{ColumnName}] FROM Nom_DiningHall dhl LEFT JOIN Nom_DinerProvider dpr ON dpr.id_dinerProvider = dhl.id_dinerProvider ORDER BY [{Column.name}] ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(
+                TableName, Cbo, QueryCbo, TableName, DinerProvider.TableName);
         }
 
         public static class DinerProvider
@@ -457,6 +529,8 @@ namespace SisUvex.Catalogos.Metods
             public const string Cbo = "CboDinerProvider";
             public const string DgvCatalog = "DgvCatalogDinerProvider";
             public const string QueryCbo = $" SELECT id_dinerProvider AS [{Column.id}], CONCAT(v_nameDinerProvider, ' | ', id_dinerProvider, ' | (', c_active, ')') AS [{Column.name}], c_active AS [{Column.active}], v_nameDinerProvider AS [{ColumnName}] FROM Nom_DinerProvider ORDER BY [{Column.name}] ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
         public static class Season
@@ -472,6 +546,15 @@ namespace SisUvex.Catalogos.Metods
             public const string DgvCatalog = "DgvCatalogSeason";
             public const string QueryCbo = $" SELECT id_season AS [{Column.id}], CONCAT(v_nameSeason, ' | ', id_season, ' | (', c_active, ')') AS [{Column.name}], c_active AS [{Column.active}], v_nameSeason AS [{ColumnName}] FROM Pack_Season ORDER BY [{Column.name}] ";
             public const string QueryCboWithDates = $" SELECT  id_season AS [{Column.id}], CONCAT(v_nameSeason, ' | ', id_season, ' | (', c_active, ')') AS [{Column.name}], c_active AS [{Column.active}], v_nameSeason AS [{ColumnName}], d_seasonBegins AS [{ColumnStartDate}], d_seasonEnds AS [{ColumnEndDate}] FROM Pack_Season ORDER BY [{Column.name}] ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(
+                TableName,
+                new Dictionary<string, string>
+                {
+                    [Cbo] = QueryCbo,
+                    [CboWithDates] = QueryCboWithDates,
+                },
+                TableName, Crop.TableName, SeasonType.TableName);
         }
 
         public static class SeasonType
@@ -481,6 +564,8 @@ namespace SisUvex.Catalogos.Metods
             public const string ColumnId = "idSeasonType";
             public const string Cbo = "CboSeasonType";
             public const string QueryCbo = $" SELECT id_seasonType AS [{Column.id}], CONCAT(v_nameSeasonType, ' | ', id_seasonType) AS [{Column.name}], v_nameSeasonType AS [{ColumnName}] FROM Pack_SeasonType ORDER BY [{Column.name}] ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
         public static class City
@@ -497,6 +582,8 @@ namespace SisUvex.Catalogos.Metods
             public const string ColumnIdCrossPoint = "idCityCrossPoint";
             public const string ColumnNameDestiny = "Ciudad de destino";
             public const string ColumnIdDestiny = "idCityDestiny";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
         public static class Consignee
@@ -508,6 +595,9 @@ namespace SisUvex.Catalogos.Metods
             public const string Cbo = "CboConsignee";
             public const string DgvCatalog = "DgvCatalogConsignee";
             public const string QueryCbo = $" SELECT id_consignee AS [{Column.id}], CONCAT(v_nameConsignee, ' | ', id_consignee, ' | (', c_active, ')') AS [{Column.name}], c_active AS [{Column.active}], v_nameConsignee AS [{ColumnName}], id_distributor AS [{Distributor.ColumnId}] FROM Pack_Consignee ORDER BY [{Column.name}] ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(
+                TableName, Cbo, QueryCbo, TableName, Distributor.TableName);
         }
 
         public static class AgencyTradeUS
@@ -520,6 +610,8 @@ namespace SisUvex.Catalogos.Metods
             public const string Cbo = "CboAgencyTradeUS";
             public const string DgvCatalog = "DgvCatalogAgencyTradeUS";
             public const string QueryCbo = $" SELECT id_agencyTrade AS [{Column.id}], CONCAT(v_nameAgency, ' | ', id_agencyTrade, ' | (', c_active, ')') AS [{Column.name}], c_active AS [{Column.active}], v_nameAgency AS [{ColumnName}], c_country AS [{ColumnCountry}] FROM Pack_AgencyTrade WHERE c_country = 'US' ORDER BY [{Column.name}]";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
         public static class AgencyTradeMX
@@ -532,6 +624,8 @@ namespace SisUvex.Catalogos.Metods
             public const string Cbo = "CboAgencyTradeMX";
             public const string DgvCatalog = "DgvCatalogAgencyTradeMX";
             public const string QueryCbo = $" SELECT id_agencyTrade AS [{Column.id}], CONCAT(v_nameAgency, ' | ', id_agencyTrade, ' | (', c_active, ')') AS [{Column.name}], c_active AS [{Column.active}], v_nameAgency AS [{ColumnName}], c_country AS [{ColumnCountry}] FROM Pack_AgencyTrade WHERE c_country = 'MX' ORDER BY [{Column.name}] ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
         public static class TransportLine
@@ -543,6 +637,8 @@ namespace SisUvex.Catalogos.Metods
             public const string Cbo = "CboTransportLine";
             public const string DgvCatalog = "DgvCatalogTransportLine";
             public const string QueryCbo = $" SELECT id_transportLine AS [{Column.id}], CONCAT(v_nameTransportLine, ' | ', id_transportLine, ' | (', c_active, ')') AS [{Column.name}], c_active AS [{Column.active}], v_nameTransportLine AS [{ColumnName}] FROM Pack_TransportLine ORDER BY [{Column.name}] ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
         public static class Driver
@@ -554,6 +650,9 @@ namespace SisUvex.Catalogos.Metods
             public const string Cbo = "CboDriver";
             public const string DgvCatalog = "DgvCatalogDriver";
             public const string QueryCbo = $" SELECT id_driver AS [{Column.id}], CONCAT(v_lastNameDriver, ' ',v_nameDriver, ' | ', id_driver, ' | (', c_active, ')') AS [{Column.name}], c_active AS [{Column.active}], id_transportLine AS [{TransportLine.ColumnId}] FROM Pack_Driver ORDER BY [{Column.name}] ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(
+                TableName, Cbo, QueryCbo, TransportLine.TableName, TableName);
         }
 
         public static class Truck
@@ -565,6 +664,9 @@ namespace SisUvex.Catalogos.Metods
             public const string Cbo = "CboTruck";
             public const string DgvCatalog = "DgvCatalogTruck";
             public const string QueryCbo = $" SELECT id_truck AS [{Column.id}], CONCAT_WS(' | ', v_ecoNumber, v_plateUS, v_plateMX, '(' + id_truck + ')', '(' + c_active + ')' ) AS [{Column.name}], c_active AS [{Column.active}], id_transportLine AS [{TransportLine.ColumnId}] FROM Pack_Truck ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(
+                TableName, Cbo, QueryCbo, TransportLine.TableName, TableName);
         }
 
         public static class FreightContainer
@@ -580,6 +682,15 @@ namespace SisUvex.Catalogos.Metods
             public const string CboTypeContainer = "CboTypeContainer";
             public const string QueryCboTypeContainer = $"  SELECT DISTINCT '1' AS [{Column.id}], v_typeContainer AS [{Column.name}] FROM Pack_FreightContainer frc WHERE v_typeContainer IS NOT NULL ";
 
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(
+                TableName,
+                new Dictionary<string, string>
+                {
+                    [Cbo] = QueryCbo,
+                    [CboTypeContainer] = QueryCboTypeContainer,
+                },
+                TransportLine.TableName, TableName);
         }
 
         public static class ManifestTemplate
@@ -596,6 +707,11 @@ namespace SisUvex.Catalogos.Metods
             public const string Cbo = "CboManifestTemplate";
             public const string DgvCatalog = "DgvCatalogManifestTemplate";
             public const string QueryCbo = $" SELECT id_template AS [{Column.id}], v_nameTemplate AS [{Column.name}], c_active AS [{Column.active}], v_nameTemplate AS [{ColumnName}], id_distributor AS [{Distributor.ColumnId}], id_grower AS [{Grower.ColumnId}], id_USAgencyTrade AS [{AgencyTradeUS.ColumnId}], id_MXAgencyTrade AS [{AgencyTradeMX.ColumnId}], id_cityCrossPoint AS [{City.ColumnIdCrossPoint}], id_cityDestiny AS [{City.ColumnIdDestiny}], id_consignee AS [{Consignee.ColumnId}], id_crop AS [{Crop.ColumnId}], c_printShowSize AS [{ColumnPrintShowSize}], c_printManifest AS [{ColumnPrintManifest}], c_printManifestPerField AS [{ColumnPrintManifestPerField}], c_printMaping AS [{ColumnPrintMaping}], c_printExcelLayout AS [{ColumnPrintExcelLayout}], c_printPackingList AS [{ColumnPrintPackingList}]  FROM Pack_ManifestTemplates ORDER BY [{Column.name}] ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(
+                TableName, Cbo, QueryCbo,
+                TableName, Distributor.TableName, Grower.TableName, Consignee.TableName,
+                AgencyTradeUS.TableName, City.TableName);
         }
 
         public static class Unit
@@ -607,9 +723,11 @@ namespace SisUvex.Catalogos.Metods
             public const string Cbo = "CboUnit";
             public const string DgvCatalog = "DgvCatalogUnit";
             public const string QueryCbo = $" SELECT id_unit AS [{Column.id}], CONCAT(v_nameUnit, ' | ', id_unit) AS [{Column.name}], v_nameUnit AS [{ColumnName}] FROM Pack_Unit ORDER BY [{Column.name}] ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
-        public static class MaterialType //AGREGARLA AL LISTADO DONDE ESTAN LOS CLSCOMBOBOXES
+        public static class MaterialType
         {
             public const string TableName = "Pack_MaterialType";
             public const string ColumnName = "Tipo de material";
@@ -618,6 +736,9 @@ namespace SisUvex.Catalogos.Metods
             public const string Cbo = "CboMaterialType";
             public const string DgvCatalog = "DgvCatalogMaterialType";
             public const string QueryCbo = $" SELECT [id_matType] AS [{Column.id}], CONCAT([v_nameMatType], ' | ', [id_matType]) AS [{Column.name}], v_nameMatType AS [{ColumnName}] FROM [Pack_MaterialType] ORDER BY [{Column.name}] ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(
+                TableName, Cbo, QueryCbo, TableName, MaterialCatalog.TableName);
         }
 
         public static class MaterialProvider
@@ -630,6 +751,8 @@ namespace SisUvex.Catalogos.Metods
             public const string Cbo = "CboMaterialProvider";
             public const string DgvCatalog = "DgvCatalogMaterialProvider";
             public const string QueryCbo = $" SELECT id_provider AS [{Column.id}], CONCAT(v_nameProvider, ' | ', id_provider, ' | (', c_active, ')') AS [{Column.name}], c_active AS [{Column.active}], v_nameProvider AS [{ColumnName}], v_shortName AS [{ColumnShortName}] FROM [Pack_Provider] ORDER BY [{Column.name}] ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
         public static class MaterialWarehouse
@@ -641,6 +764,8 @@ namespace SisUvex.Catalogos.Metods
             public const string Cbo = "CboMatWarehouse";
             public const string DgvCatalog = "DgvCatalogMatWarehouse";
             public const string QueryCbo = $" SELECT id_warehouses AS [{Column.id}], CONCAT(v_namewarehouses, ' | ', id_warehouses, ' | (', c_active, ')') AS [{Column.name}], c_active AS [{Column.active}] ,v_namewarehouses AS [{ColumnName}] FROM Pack_Warehouses ORDER BY [{Column.name}] ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
         public static class MaterialCatalog
@@ -652,6 +777,11 @@ namespace SisUvex.Catalogos.Metods
             public const string Cbo = "CboMaterialCatalog";
             public const string DgvCatalog = "DgvCatalogMaterialCatalog";
             public const string QueryCbo = $" SELECT CAST(id_matCatalog AS varchar(20)) AS [{Column.id}], CONCAT(v_nameMat, ' | ', id_matCatalog, ' | (', c_active, ')') AS [{Column.name}], c_active AS [{Column.active}] ,v_nameMat AS [{ColumnName}], id_matType AS [{MaterialType.ColumnId}], id_color AS [{Color.ColumnId}], id_category AS [{Category.ColumnId}], id_unit AS [{Unit.ColumnId}], id_distributor AS [{Distributor.ColumnId}] FROM Pack_MaterialCatalog ORDER BY [{Column.name}] ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(
+                TableName, Cbo, QueryCbo,
+                TableName, MaterialType.TableName, Distributor.TableName, Color.TableName,
+                Unit.TableName, Category.TableName);
         }
 
         public static class ForeignDest
@@ -666,6 +796,8 @@ namespace SisUvex.Catalogos.Metods
             public const string Cbo = "CboForeignDest";
             public const string DgvCatalog = "DgvCatalogForeignDest";
             public const string QueryCbo = $" SELECT id_foreignDest AS [{Column.id}], CONCAT_WS(' | ',v_address,'('+id_foreignDest+')', v_city, v_state) AS [{Column.name}], v_address AS [{ColumnAddress}], v_city AS [{ColumnCity}], v_state AS [{ColumnState}], c_codigoPost AS [{ColumnCp}] FROM Pack_ForeignDest ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
         public static class Farm
@@ -677,6 +809,8 @@ namespace SisUvex.Catalogos.Metods
             public const string Cbo = "CboFarm";
             public const string DgvCatalog = "DgvCatalogFarm";
             public const string QueryCbo = $" SELECT id_farm AS [{Column.id}], CONCAT(v_farmName,' | ',id_farm) AS [{Column.name}], v_farmName AS [{ColumnName}], c_active AS [{Column.active}] FROM Grow_Farm ORDER BY [{Column.name}] ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
         public static class VehicleType
@@ -689,6 +823,8 @@ namespace SisUvex.Catalogos.Metods
             public const string Cbo = "CboVehicleType";
             public const string DgvCatalog = "DgvCatalogVehicleType";
             public const string QueryCbo = $" SELECT CAST(id_vehicleType AS VARCHAR(20)) AS [{Column.id}], CONCAT_WS(' | ', v_prefix, v_nameVehicleType, v_implements, id_vehicleType) AS [{Column.name}], COALESCE(NULLIF(v_nameVehicleType, ''), v_implements) AS [{ColumnName}], c_active AS [{Column.active}], v_prefix AS [{ColumnPrefix}] FROM Ast_VehicleType ORDER BY [{Column.name}] ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
         public static class Vehicle
@@ -700,6 +836,8 @@ namespace SisUvex.Catalogos.Metods
             public const string Cbo = "CboVehicle";
             public const string DgvCatalog = "DgvCatalogVehicle";
             public const string QueryCbo = $" SELECT veh.c_active AS [{Column.active}], CAST(veh.id_vehicle AS VARCHAR(20)) AS [{Column.id}], CONCAT_WS(' | ', veh.v_ecoNumber, veh.id_vehicle, '('+veh.c_active+')') AS [{Column.name}], veh.v_ecoNumber AS [{ColumnName}], CAST(veh.id_vehicleType AS VARCHAR(20)) AS [{VehicleType.ColumnId}] FROM Ast_Vehicle veh LEFT JOIN Ast_VehicleType typ ON typ.id_vehicleType = veh.id_vehicleType ORDER BY [{Column.name}] ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
         public static class Market
@@ -712,6 +850,8 @@ namespace SisUvex.Catalogos.Metods
             public const string Cbo = "CboMarket";
             public const string DgvCatalog = "DgvCatalogMarket";
             public const string QueryCbo = $" SELECT id_market AS [{Column.id}], CONCAT_WS(' | ',v_nameMarket, v_marketPrefix, id_market, '(' + c_active + ')') AS [{Column.name}], c_active AS [{Column.active}], v_nameMarket AS [{ColumnName}], v_marketPrefix AS [{ColumnPrefix}] FROM Pack_Market ORDER BY [{Column.name}] ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
         public static class TypeBox
@@ -724,6 +864,8 @@ namespace SisUvex.Catalogos.Metods
             public const string Cbo = "CboTypeBox";
             public const string DgvCatalog = "DgvCatalogTypeBox";
             public const string QueryCbo = $" SELECT id_typeBox AS [{Column.id}], CONCAT_WS(' | ', v_nameTypeBox, v_shortNameTypeBox, id_typeBox) AS [{Column.name}], v_nameTypeBox AS [{ColumnName}], v_shortNameTypeBox AS [{ColumnShortName}] FROM Pack_TypeBox ORDER BY [{Column.name}] ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
         public static class SeasonActivities
@@ -744,6 +886,8 @@ namespace SisUvex.Catalogos.Metods
             public const string DgvCatalog = "DgvCatalogLabelLegend";
             public const string QueryDgvCatalog = " SELECT cat.* FROM vw_PackLabelLegendCat cat ";
             public const string QueryCbo = $" SELECT id_labelLegend AS [{Column.id}], c_active AS [{Column.active}], v_labelLegend AS [{Column.name}], v_labelLegend2 AS [{ColumnLegend2}], v_description AS [{ColumnDescription}] FROM Pack_LabelLegend ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
         public static class Nom_WorkGroup
@@ -757,6 +901,8 @@ namespace SisUvex.Catalogos.Metods
             public const string Cbo = "CboNomWorkGroup";
             public const string DgvCatalog = "DgvCatalogWorkGroup";
             public const string QueryCbo = $" SELECT id_workGroup AS [{Column.id}], CASE WHEN c_order IS NULL OR c_order = '' THEN '1' ELSE c_order END AS [{ColumnOrder}], CONCAT_WS(' | ', v_nameWorkGroup, id_workGroup) AS [{Column.name}], c_active AS [{Column.active}], id_department AS [{ColumnDepartment}] FROM Nom_WorkGroup ORDER BY c_order, v_nameWorkGroup ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
         public static class Nom_AgriculturalCycle
@@ -770,6 +916,8 @@ namespace SisUvex.Catalogos.Metods
             public const string Cbo = "CboAgriculturalCycle";
             public const string DgvCatalog = "DgvCatalogAgriculturalCycle";
             public const string QueryCbo = $" SELECT c_codigo_tem AS [{Column.id}], v_nombre_tem AS [{Column.name}], d_inicio_tem  AS [{ColumnStartDate}], d_fin_tem AS [{ColumnEndDate}], c_activo_tem AS [{Column.active}] FROM Nom_AgriculturalCycle ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
         public static class Payroll_AttendancePeriod
@@ -794,6 +942,8 @@ namespace SisUvex.Catalogos.Metods
                                             d_endDate_per AS [{ColumnEndDate}]
                                             FROM Payroll_AttendancePeriod ORDER BY id_period, c_sequence_per ";
             public const string QueryDgvCatalog = $" SELECT id_period AS [{ColumnId}], c_sequence_per AS [{ColumnSequence}], d_startDate_per AS [{ColumnStartDate}], d_endDate_per AS [{ColumnEndDate}], v_name_per AS [{ColumnName}], c_active AS [{ColumnActive}], d_created AS [{ColumnCreated}], d_updated AS [{ColumnUpdated}] FROM Payroll_AttendancePeriod ORDER BY id_period, c_sequence_per ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
         public static class AttendanceType
@@ -821,6 +971,8 @@ namespace SisUvex.Catalogos.Metods
                                             n_fontStyle AS [{ColumnFontStyle}],
                                             c_active AS [{Column.active}] 
                                         FROM Nom_AttendanceType ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
         public static class Employee
