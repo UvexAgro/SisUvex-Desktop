@@ -54,8 +54,8 @@ namespace SisUvex.Nomina.Ingresos_Diversos
                     ON mi.id_attendence = lst.id_attendence
                 LEFT JOIN Nom_concept con 
                     ON con.id_concept = mi.id_concept
-                LEFT JOIN Nom_Deductions ded 
-                    ON ded.id_Deductions = mi.id_Deductions ";
+               LEFT JOIN [SisUvex].[dbo].[Nom_Deduccion] ded
+					ON ded.id_deduccion = mi.id_Deductions ";
 
 		string queryOrder = "ORDER BY emp.v_lastNamePat, emp.v_lastNameMat, emp.v_name ";
 		public void ObtenerAsistenciaEmpaqueDia()
@@ -230,8 +230,8 @@ namespace SisUvex.Nomina.Ingresos_Diversos
 		LEFT JOIN Nom_concept con
 			ON con.id_concept = mi.id_concept
 
-		LEFT JOIN Nom_Deductions ded
-			ON ded.id_Deductions = mi.id_Deductions
+		LEFT JOIN dbo.Nom_Deduccion ded
+			 ON ded.id_deduccion = mi.id_Deductions
 
 		WHERE
 			'{fecha}' BETWEEN wg.d_startDate_per AND wg.d_endDate_per
