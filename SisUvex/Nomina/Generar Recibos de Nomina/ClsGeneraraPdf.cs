@@ -907,15 +907,15 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 
 			string[] dias =
 			{
-		"Miércoles", "Jueves", "Viernes",
-		"Sábado", "Domingo", "Lunes", "Martes"
-	};
+				"Viernes", "Sábado", "Domingo",
+				"Lunes", "Martes", "Miércoles", "Jueves"
+			};
 
 			string[] columnas =
 			{
-		"Miercoles", "Jueves", "Viernes",
-		"Sabado", "Domingo", "Lunes", "Martes"
-	};
+				"Viernes", "Sabado", "Domingo",
+				"Lunes", "Martes", "Miercoles", "Jueves"
+			};
 
 			for (int i = 0; i < dias.Length; i++)
 			{
