@@ -88,16 +88,17 @@ namespace SisUvex.Nomina.NomCampoAgregarListados
 			SQLControl sql = new SQLControl();
 
 			string query = @"
-			SELECT
-				id_period,
-				c_sequence_per,
-				d_startDate_per,
-				d_endDate_per,
-				v_name_per
-			FROM dbo.Payroll_AttendancePeriod
-			WHERE c_active = '1'
-			  AND id_period = @id_period
-			ORDER BY d_startDate_per DESC";
+    SELECT
+        id_period,
+        c_sequence_per,
+        d_startDate_per,
+        d_endDate_per,
+        v_name_per
+    FROM dbo.Payroll_AttendancePeriod
+    WHERE c_active = '1'
+      AND id_period = @id_period
+      AND CAST(d_startDate_per AS DATE) <= CAST(GETDATE() AS DATE)
+    ORDER BY d_startDate_per DESC";
 
 			DataTable dt = new DataTable();
 
@@ -112,8 +113,7 @@ namespace SisUvex.Nomina.NomCampoAgregarListados
 						SqlDbType.Char,
 						2).Value = idPeriodo;
 
-					using (SqlDataAdapter da =
-						new SqlDataAdapter(cmd))
+					using (SqlDataAdapter da = new SqlDataAdapter(cmd))
 					{
 						da.Fill(dt);
 					}
@@ -138,20 +138,16 @@ namespace SisUvex.Nomina.NomCampoAgregarListados
 
 			if (!dt.Columns.Contains("SemanaMostrar"))
 			{
-				dt.Columns.Add(
-					"SemanaMostrar",
-					typeof(string));
+				dt.Columns.Add("SemanaMostrar", typeof(string));
 			}
 
 			foreach (DataRow row in dt.Rows)
 			{
 				DateTime fechaInicio =
-					Convert.ToDateTime(
-						row["d_startDate_per"]).Date;
+					Convert.ToDateTime(row["d_startDate_per"]).Date;
 
 				DateTime fechaFin =
-					Convert.ToDateTime(
-						row["d_endDate_per"]).Date;
+					Convert.ToDateTime(row["d_endDate_per"]).Date;
 
 				row["SemanaMostrar"] =
 					"Semana " +
@@ -168,21 +164,19 @@ namespace SisUvex.Nomina.NomCampoAgregarListados
 
 			frm.cboSemana.DataSource = null;
 
-			frm.cboSemana.DisplayMember =
-				"SemanaMostrar";
-
-			frm.cboSemana.ValueMember =
-				"c_sequence_per";
-
+			frm.cboSemana.DisplayMember = "SemanaMostrar";
+			frm.cboSemana.ValueMember = "c_sequence_per";
 			frm.cboSemana.DataSource = dt;
 
 			// ==========================================
 			// SELECCIONAR SEMANA ACTUAL
 			// ==========================================
 
-			SeleccionarSemanaActual(dt);
+			if (dt.Rows.Count > 0)
+				SeleccionarSemanaActual(dt);
+			else
+				frm.cboSemana.SelectedIndex = -1;
 		}
-
 		private void SeleccionarSemanaActual(DataTable dt)
 		{
 			DateTime fechaActual = DateTime.Today;
