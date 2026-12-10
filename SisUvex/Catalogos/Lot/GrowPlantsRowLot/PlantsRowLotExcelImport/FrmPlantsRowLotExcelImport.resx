@@ -117,8 +117,8 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="btnOpenFrmAttendanceType.IconSvg" xml:space="preserve">
-    <value>&lt;svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"&gt;&lt;path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/&gt;&lt;/svg&gt;</value>
+  <data name="btnTemplate.IconSvg" xml:space="preserve">
+    <value>&lt;svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#7a2ca6"&gt;&lt;path d="M12,16L7,11L8.4,9.55l2.6,2.6V4h2v8.15l2.6-2.6L17,11l-5,5ZM6,20q-0.82,0-1.41-0.59T4,18V15H6v3H18V15h2v3q0,0.82-0.59,1.41T18,20H6Z"/&gt;&lt;/svg&gt;</value>
   </data>
   <metadata name="n_lotLine.UserAddedColumn" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
     <value>True</value>
@@ -135,6 +135,9 @@
   <metadata name="n_formationStagePlants.UserAddedColumn" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
     <value>True</value>
   </metadata>
+  <data name="btnSavePlants.IconSvg" xml:space="preserve">
+    <value>&lt;svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#7a2ca6"&gt;&lt;path d="M5,21q-0.83,0-1.41-0.59T3,19V5Q3,4.17 3.59,3.59T5,3H17l4,4v5.3q-0.47-0.2-0.99-0.26T19,12.05V7.82L16.18,5H5V19h6v0.1V21H5ZM5,5V7.82v4.22q0,0.08 0,0.31t0,0.61V19V5Zm8,18V19.93l5.53-5.5q0.22-0.22 0.5-0.32T19.58,14q0.3,0 0.57,0.11q0.27,0.11 0.5,0.34l0.93,0.93q0.2,0.22 0.31,0.5T22,16.43t-0.1,0.56q-0.1,0.29-0.32,0.51L16.08,23H13Zm7.5-6.57L19.58,15.5l0.92,0.93Zm-6,5.07h0.95l3.03-3.05l-0.45-0.47l-0.48-0.45L14.5,20.55V21.5Zm3.53-3.52l-0.48-0.45l0.93,0.93l-0.45-0.47ZM6,10h9V6H6v4Zm6,8q0.03,0 0.05,0t0.05,0L15,15.13q0-0.05 0-0.06T15,15q0-1.25-0.88-2.13T12,12T9.88,12.88T9,15t0.88,2.13T12,18Z"/&gt;&lt;/svg&gt;</value>
+  </data>
   <data name="btnSearchExcel.IconSvg" xml:space="preserve">
     <value>&lt;svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#7a2ca6"&gt;&lt;path d="M16,8V5H8V8H6V3H18V8H16ZM4,10q0,0 0.29,0T5,10H19q0.43,0 0.71,0T20,10H18H6H4Zm14,2.5q0.43,0 0.71-0.29Q19,11.93 19,11.5t-0.29-0.71T18,10.5t-0.71,0.29T17,11.5t0.29,0.71T18,12.5ZM16,19V15H8v4h8Zm2,2H6V17H2V11Q2,9.73 2.88,8.86T5,8H19q1.28,0 2.14,0.86Q22,9.73 22,11v6H18v4Zm2-6V11q0-0.43-0.29-0.71T19,10H5q-0.42,0-0.71,0.29T4,11v4H6V13H18v2h2Z"/&gt;&lt;/svg&gt;</value>
   </data>
