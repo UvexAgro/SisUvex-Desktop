@@ -33,14 +33,15 @@ namespace SisUvex.Nomina.Generar_Recibos_de_Nomina
 			DataTable dt = new DataTable();
 
 			string query = @"
-        SELECT
-            c_sequence_per,
-            d_startDate_per,
-            d_endDate_per
-        FROM dbo.Payroll_AttendancePeriod
-        WHERE c_active = '1'
-          AND id_period = @Periodo
-        ORDER BY d_startDate_per DESC";
+			SELECT
+				c_sequence_per,
+				d_startDate_per,
+				d_endDate_per
+			FROM dbo.Payroll_AttendancePeriod
+			WHERE c_active = '1'
+			  AND id_period = @Periodo
+			  AND CAST(d_startDate_per AS DATE) <= CAST(GETDATE() AS DATE)
+			ORDER BY d_startDate_per DESC";
 
 			try
 			{
