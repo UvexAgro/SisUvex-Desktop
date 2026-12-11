@@ -29,16 +29,16 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            DataGridViewCellStyle dataGridViewCellStyle21 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle24 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle25 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle30 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle26 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle27 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle28 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle29 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle22 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle23 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle4 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle5 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle10 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle6 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle7 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle8 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle9 = new DataGridViewCellStyle();
             pnlHeader = new AntdUI.Panel();
             lblTitle = new AntdUI.Label();
             pnlLotInfo = new AntdUI.Panel();
@@ -46,6 +46,8 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             lblLotCaption = new Label();
             pnlNewSection = new AntdUI.Panel();
             dgvNew = new DataGridView();
+            colNewDesc = new DataGridViewTextBoxColumn();
+            colNewTotal = new DataGridViewTextBoxColumn();
             lblNewSurcosInfo = new Label();
             lblNewHeader = new Label();
             pnlModifySection = new AntdUI.Panel();
@@ -62,8 +64,6 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             btnCancel = new AntdUI.Button();
             lblQuestion = new Label();
             toolTip = new ToolTip(components);
-            colNewDesc = new DataGridViewTextBoxColumn();
-            colNewTotal = new DataGridViewTextBoxColumn();
             pnlHeader.SuspendLayout();
             pnlLotInfo.SuspendLayout();
             pnlNewSection.SuspendLayout();
@@ -81,7 +81,7 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             pnlHeader.Location = new Point(12, 12);
             pnlHeader.Name = "pnlHeader";
             pnlHeader.Radius = 8;
-            pnlHeader.Size = new Size(545, 40);
+            pnlHeader.Size = new Size(616, 40);
             pnlHeader.TabIndex = 0;
             // 
             // lblTitle
@@ -106,7 +106,7 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             pnlLotInfo.Location = new Point(12, 60);
             pnlLotInfo.Name = "pnlLotInfo";
             pnlLotInfo.Radius = 8;
-            pnlLotInfo.Size = new Size(545, 36);
+            pnlLotInfo.Size = new Size(616, 36);
             pnlLotInfo.TabIndex = 1;
             // 
             // lblLotName
@@ -118,7 +118,7 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             lblLotName.ForeColor = Color.FromArgb(30, 41, 59);
             lblLotName.Location = new Point(58, 8);
             lblLotName.Name = "lblLotName";
-            lblLotName.Size = new Size(475, 20);
+            lblLotName.Size = new Size(546, 20);
             lblLotName.TabIndex = 1;
             lblLotName.Text = "-";
             lblLotName.TextAlign = ContentAlignment.MiddleLeft;
@@ -137,6 +137,7 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             // 
             // pnlNewSection
             // 
+            pnlNewSection.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             pnlNewSection.Back = Color.White;
             pnlNewSection.BorderColor = Color.FromArgb(134, 239, 172);
             pnlNewSection.BorderWidth = 1F;
@@ -146,7 +147,7 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             pnlNewSection.Location = new Point(12, 104);
             pnlNewSection.Name = "pnlNewSection";
             pnlNewSection.Radius = 8;
-            pnlNewSection.Size = new Size(190, 198);
+            pnlNewSection.Size = new Size(616, 198);
             pnlNewSection.TabIndex = 2;
             // 
             // dgvNew
@@ -155,28 +156,29 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             dgvNew.AllowUserToDeleteRows = false;
             dgvNew.AllowUserToResizeColumns = false;
             dgvNew.AllowUserToResizeRows = false;
+            dgvNew.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             dgvNew.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvNew.BackgroundColor = Color.White;
             dgvNew.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
-            dataGridViewCellStyle21.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle21.BackColor = Color.FromArgb(240, 253, 244);
-            dataGridViewCellStyle21.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
-            dataGridViewCellStyle21.ForeColor = Color.FromArgb(22, 101, 52);
-            dataGridViewCellStyle21.SelectionBackColor = Color.FromArgb(240, 253, 244);
-            dataGridViewCellStyle21.SelectionForeColor = Color.FromArgb(22, 101, 52);
-            dataGridViewCellStyle21.WrapMode = DataGridViewTriState.True;
-            dgvNew.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle21;
+            dataGridViewCellStyle1.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle1.BackColor = Color.FromArgb(240, 253, 244);
+            dataGridViewCellStyle1.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
+            dataGridViewCellStyle1.ForeColor = Color.FromArgb(22, 101, 52);
+            dataGridViewCellStyle1.SelectionBackColor = Color.FromArgb(240, 253, 244);
+            dataGridViewCellStyle1.SelectionForeColor = Color.FromArgb(22, 101, 52);
+            dataGridViewCellStyle1.WrapMode = DataGridViewTriState.True;
+            dgvNew.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             dgvNew.ColumnHeadersHeight = 28;
             dgvNew.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             dgvNew.Columns.AddRange(new DataGridViewColumn[] { colNewDesc, colNewTotal });
-            dataGridViewCellStyle24.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle24.BackColor = Color.White;
-            dataGridViewCellStyle24.Font = new Font("Segoe UI", 9.5F);
-            dataGridViewCellStyle24.ForeColor = Color.FromArgb(30, 41, 59);
-            dataGridViewCellStyle24.SelectionBackColor = Color.FromArgb(240, 253, 244);
-            dataGridViewCellStyle24.SelectionForeColor = Color.FromArgb(30, 41, 59);
-            dataGridViewCellStyle24.WrapMode = DataGridViewTriState.False;
-            dgvNew.DefaultCellStyle = dataGridViewCellStyle24;
+            dataGridViewCellStyle4.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle4.BackColor = Color.White;
+            dataGridViewCellStyle4.Font = new Font("Segoe UI", 9.5F);
+            dataGridViewCellStyle4.ForeColor = Color.FromArgb(30, 41, 59);
+            dataGridViewCellStyle4.SelectionBackColor = Color.FromArgb(240, 253, 244);
+            dataGridViewCellStyle4.SelectionForeColor = Color.FromArgb(30, 41, 59);
+            dataGridViewCellStyle4.WrapMode = DataGridViewTriState.False;
+            dgvNew.DefaultCellStyle = dataGridViewCellStyle4;
             dgvNew.EnableHeadersVisualStyles = false;
             dgvNew.GridColor = Color.FromArgb(220, 232, 224);
             dgvNew.Location = new Point(12, 54);
@@ -186,9 +188,30 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             dgvNew.RowHeadersVisible = false;
             dgvNew.ScrollBars = ScrollBars.None;
             dgvNew.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvNew.Size = new Size(166, 132);
+            dgvNew.Size = new Size(308, 132);
             dgvNew.TabIndex = 2;
             dgvNew.TabStop = false;
+            // 
+            // colNewDesc
+            // 
+            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle2.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            colNewDesc.DefaultCellStyle = dataGridViewCellStyle2;
+            colNewDesc.FillWeight = 45F;
+            colNewDesc.HeaderText = "Descripción";
+            colNewDesc.Name = "colNewDesc";
+            colNewDesc.ReadOnly = true;
+            colNewDesc.SortMode = DataGridViewColumnSortMode.NotSortable;
+            // 
+            // colNewTotal
+            // 
+            dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            colNewTotal.DefaultCellStyle = dataGridViewCellStyle3;
+            colNewTotal.FillWeight = 55F;
+            colNewTotal.HeaderText = "Nuevo";
+            colNewTotal.Name = "colNewTotal";
+            colNewTotal.ReadOnly = true;
+            colNewTotal.SortMode = DataGridViewColumnSortMode.NotSortable;
             // 
             // lblNewSurcosInfo
             // 
@@ -199,7 +222,7 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             lblNewSurcosInfo.ForeColor = Color.FromArgb(51, 65, 85);
             lblNewSurcosInfo.Location = new Point(12, 30);
             lblNewSurcosInfo.Name = "lblNewSurcosInfo";
-            lblNewSurcosInfo.Size = new Size(166, 20);
+            lblNewSurcosInfo.Size = new Size(592, 20);
             lblNewSurcosInfo.TabIndex = 1;
             lblNewSurcosInfo.Text = "Surcos: 0   |   Rangos: ()";
             lblNewSurcosInfo.TextAlign = ContentAlignment.MiddleLeft;
@@ -211,23 +234,24 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             lblNewHeader.ForeColor = Color.FromArgb(22, 101, 52);
             lblNewHeader.Location = new Point(12, 8);
             lblNewHeader.Name = "lblNewHeader";
-            lblNewHeader.Size = new Size(166, 22);
+            lblNewHeader.Size = new Size(320, 22);
             lblNewHeader.TabIndex = 0;
             lblNewHeader.Text = "Surcos nuevos a añadir";
             lblNewHeader.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // pnlModifySection
             // 
+            pnlModifySection.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             pnlModifySection.Back = Color.White;
             pnlModifySection.BorderColor = Color.FromArgb(201, 184, 225);
             pnlModifySection.BorderWidth = 1F;
             pnlModifySection.Controls.Add(dgvModify);
             pnlModifySection.Controls.Add(lblModifySurcosInfo);
             pnlModifySection.Controls.Add(lblModifyHeader);
-            pnlModifySection.Location = new Point(212, 104);
+            pnlModifySection.Location = new Point(12, 310);
             pnlModifySection.Name = "pnlModifySection";
             pnlModifySection.Radius = 8;
-            pnlModifySection.Size = new Size(344, 198);
+            pnlModifySection.Size = new Size(616, 198);
             pnlModifySection.TabIndex = 3;
             // 
             // dgvModify
@@ -236,28 +260,29 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             dgvModify.AllowUserToDeleteRows = false;
             dgvModify.AllowUserToResizeColumns = false;
             dgvModify.AllowUserToResizeRows = false;
+            dgvModify.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             dgvModify.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvModify.BackgroundColor = Color.White;
             dgvModify.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
-            dataGridViewCellStyle25.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle25.BackColor = Color.FromArgb(237, 228, 248);
-            dataGridViewCellStyle25.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
-            dataGridViewCellStyle25.ForeColor = Color.FromArgb(48, 20, 78);
-            dataGridViewCellStyle25.SelectionBackColor = Color.FromArgb(237, 228, 248);
-            dataGridViewCellStyle25.SelectionForeColor = Color.FromArgb(48, 20, 78);
-            dataGridViewCellStyle25.WrapMode = DataGridViewTriState.True;
-            dgvModify.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle25;
+            dataGridViewCellStyle5.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle5.BackColor = Color.FromArgb(237, 228, 248);
+            dataGridViewCellStyle5.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
+            dataGridViewCellStyle5.ForeColor = Color.FromArgb(48, 20, 78);
+            dataGridViewCellStyle5.SelectionBackColor = Color.FromArgb(237, 228, 248);
+            dataGridViewCellStyle5.SelectionForeColor = Color.FromArgb(48, 20, 78);
+            dataGridViewCellStyle5.WrapMode = DataGridViewTriState.True;
+            dgvModify.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle5;
             dgvModify.ColumnHeadersHeight = 28;
             dgvModify.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             dgvModify.Columns.AddRange(new DataGridViewColumn[] { colModDesc, colModOld, colModNew, colModDiff });
-            dataGridViewCellStyle30.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle30.BackColor = Color.White;
-            dataGridViewCellStyle30.Font = new Font("Segoe UI", 9.5F);
-            dataGridViewCellStyle30.ForeColor = Color.FromArgb(30, 41, 59);
-            dataGridViewCellStyle30.SelectionBackColor = Color.FromArgb(245, 240, 252);
-            dataGridViewCellStyle30.SelectionForeColor = Color.FromArgb(30, 41, 59);
-            dataGridViewCellStyle30.WrapMode = DataGridViewTriState.False;
-            dgvModify.DefaultCellStyle = dataGridViewCellStyle30;
+            dataGridViewCellStyle10.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle10.BackColor = Color.White;
+            dataGridViewCellStyle10.Font = new Font("Segoe UI", 9.5F);
+            dataGridViewCellStyle10.ForeColor = Color.FromArgb(30, 41, 59);
+            dataGridViewCellStyle10.SelectionBackColor = Color.FromArgb(245, 240, 252);
+            dataGridViewCellStyle10.SelectionForeColor = Color.FromArgb(30, 41, 59);
+            dataGridViewCellStyle10.WrapMode = DataGridViewTriState.False;
+            dgvModify.DefaultCellStyle = dataGridViewCellStyle10;
             dgvModify.EnableHeadersVisualStyles = false;
             dgvModify.GridColor = Color.FromArgb(214, 218, 230);
             dgvModify.Location = new Point(12, 54);
@@ -267,16 +292,15 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             dgvModify.RowHeadersVisible = false;
             dgvModify.ScrollBars = ScrollBars.None;
             dgvModify.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvModify.Size = new Size(320, 132);
+            dgvModify.Size = new Size(592, 132);
             dgvModify.TabIndex = 2;
             dgvModify.TabStop = false;
             // 
             // colModDesc
             // 
-            dataGridViewCellStyle26.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle26.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            dataGridViewCellStyle26.Padding = new Padding(8, 0, 0, 0);
-            colModDesc.DefaultCellStyle = dataGridViewCellStyle26;
+            dataGridViewCellStyle6.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle6.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            colModDesc.DefaultCellStyle = dataGridViewCellStyle6;
             colModDesc.FillWeight = 31F;
             colModDesc.HeaderText = "Descripción";
             colModDesc.Name = "colModDesc";
@@ -285,9 +309,8 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             // 
             // colModOld
             // 
-            dataGridViewCellStyle27.Alignment = DataGridViewContentAlignment.MiddleRight;
-            dataGridViewCellStyle27.Padding = new Padding(0, 0, 10, 0);
-            colModOld.DefaultCellStyle = dataGridViewCellStyle27;
+            dataGridViewCellStyle7.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            colModOld.DefaultCellStyle = dataGridViewCellStyle7;
             colModOld.FillWeight = 23F;
             colModOld.HeaderText = "Viejo";
             colModOld.Name = "colModOld";
@@ -296,9 +319,8 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             // 
             // colModNew
             // 
-            dataGridViewCellStyle28.Alignment = DataGridViewContentAlignment.MiddleRight;
-            dataGridViewCellStyle28.Padding = new Padding(0, 0, 10, 0);
-            colModNew.DefaultCellStyle = dataGridViewCellStyle28;
+            dataGridViewCellStyle8.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            colModNew.DefaultCellStyle = dataGridViewCellStyle8;
             colModNew.FillWeight = 23F;
             colModNew.HeaderText = "Nuevo";
             colModNew.Name = "colModNew";
@@ -307,10 +329,9 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             // 
             // colModDiff
             // 
-            dataGridViewCellStyle29.Alignment = DataGridViewContentAlignment.MiddleRight;
-            dataGridViewCellStyle29.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            dataGridViewCellStyle29.Padding = new Padding(0, 0, 10, 0);
-            colModDiff.DefaultCellStyle = dataGridViewCellStyle29;
+            dataGridViewCellStyle9.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle9.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            colModDiff.DefaultCellStyle = dataGridViewCellStyle9;
             colModDiff.FillWeight = 23F;
             colModDiff.HeaderText = "Diferencia";
             colModDiff.Name = "colModDiff";
@@ -326,7 +347,7 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             lblModifySurcosInfo.ForeColor = Color.FromArgb(51, 65, 85);
             lblModifySurcosInfo.Location = new Point(12, 30);
             lblModifySurcosInfo.Name = "lblModifySurcosInfo";
-            lblModifySurcosInfo.Size = new Size(320, 20);
+            lblModifySurcosInfo.Size = new Size(592, 20);
             lblModifySurcosInfo.TabIndex = 1;
             lblModifySurcosInfo.Text = "Surcos: 0   |   Rangos: ()";
             lblModifySurcosInfo.TextAlign = ContentAlignment.MiddleLeft;
@@ -338,7 +359,7 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             lblModifyHeader.ForeColor = Color.FromArgb(122, 44, 166);
             lblModifyHeader.Location = new Point(12, 8);
             lblModifyHeader.Name = "lblModifyHeader";
-            lblModifyHeader.Size = new Size(320, 22);
+            lblModifyHeader.Size = new Size(340, 22);
             lblModifyHeader.TabIndex = 0;
             lblModifyHeader.Text = "Surcos existentes a modificar";
             lblModifyHeader.TextAlign = ContentAlignment.MiddleLeft;
@@ -351,9 +372,9 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             pnlActions.Controls.Add(btnInsertOnly);
             pnlActions.Controls.Add(btnCancel);
             pnlActions.Controls.Add(lblQuestion);
-            pnlActions.Location = new Point(12, 308);
+            pnlActions.Location = new Point(12, 516);
             pnlActions.Name = "pnlActions";
-            pnlActions.Size = new Size(545, 71);
+            pnlActions.Size = new Size(616, 40);
             pnlActions.TabIndex = 4;
             // 
             // btnConfirm
@@ -365,7 +386,7 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             btnConfirm.Cursor = Cursors.Hand;
             btnConfirm.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             btnConfirm.ForeColor = Color.White;
-            btnConfirm.Location = new Point(387, 31);
+            btnConfirm.Location = new Point(456, 3);
             btnConfirm.Name = "btnConfirm";
             btnConfirm.Radius = 8;
             btnConfirm.Size = new Size(160, 34);
@@ -385,7 +406,7 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             btnInsertOnly.DefaultBorderColor = Color.FromArgb(122, 44, 166);
             btnInsertOnly.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             btnInsertOnly.ForeColor = Color.FromArgb(122, 44, 166);
-            btnInsertOnly.Location = new Point(227, 31);
+            btnInsertOnly.Location = new Point(296, 3);
             btnInsertOnly.Name = "btnInsertOnly";
             btnInsertOnly.Radius = 8;
             btnInsertOnly.Size = new Size(152, 34);
@@ -404,7 +425,7 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             btnCancel.DefaultBorderColor = Color.FromArgb(148, 163, 184);
             btnCancel.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             btnCancel.ForeColor = Color.FromArgb(71, 85, 105);
-            btnCancel.Location = new Point(127, 31);
+            btnCancel.Location = new Point(196, 3);
             btnCancel.Name = "btnCancel";
             btnCancel.Radius = 8;
             btnCancel.Size = new Size(92, 34);
@@ -424,35 +445,12 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             lblQuestion.Text = "¿Confirmar guardado?";
             lblQuestion.TextAlign = ContentAlignment.MiddleLeft;
             // 
-            // colNewDesc
-            // 
-            dataGridViewCellStyle22.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle22.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            dataGridViewCellStyle22.Padding = new Padding(8, 0, 0, 0);
-            colNewDesc.DefaultCellStyle = dataGridViewCellStyle22;
-            colNewDesc.FillWeight = 59.39086F;
-            colNewDesc.HeaderText = "Descripción";
-            colNewDesc.Name = "colNewDesc";
-            colNewDesc.ReadOnly = true;
-            colNewDesc.SortMode = DataGridViewColumnSortMode.NotSortable;
-            // 
-            // colNewTotal
-            // 
-            dataGridViewCellStyle23.Alignment = DataGridViewContentAlignment.MiddleRight;
-            dataGridViewCellStyle23.Padding = new Padding(0, 0, 12, 0);
-            colNewTotal.DefaultCellStyle = dataGridViewCellStyle23;
-            colNewTotal.FillWeight = 40.60914F;
-            colNewTotal.HeaderText = "Nuevo";
-            colNewTotal.Name = "colNewTotal";
-            colNewTotal.ReadOnly = true;
-            colNewTotal.SortMode = DataGridViewColumnSortMode.NotSortable;
-            // 
             // FrmPlantsRowLotSaveConfirm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.White;
-            ClientSize = new Size(569, 379);
+            ClientSize = new Size(640, 568);
             Controls.Add(pnlActions);
             Controls.Add(pnlModifySection);
             Controls.Add(pnlNewSection);
