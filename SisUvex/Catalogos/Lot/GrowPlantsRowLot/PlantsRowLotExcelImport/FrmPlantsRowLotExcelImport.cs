@@ -44,7 +44,7 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             if (_errorsLayoutCaptured) return;
             _errorsLayoutCaptured = true;
 
-            _errorsGap = Math.Max(0, btnSavePlants.Top - pnlErrors.Bottom);
+            _errorsGap = Math.Max(0, lblFarm.Top - pnlErrors.Bottom);
             _currentErrorsOccupied = pnlErrors.Height + _errorsGap;
         }
 
@@ -87,6 +87,8 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
 
                 if (delta != 0)
                 {
+                    lblFarm.Top += delta;
+                    cboFarm.Top += delta;
                     lblVariety.Top += delta;
                     cboVariety.Top += delta;
                     lblLot.Top += delta;
@@ -138,6 +140,19 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
         private void dgvPlants_SelectionChanged(object sender, EventArgs e)
         {
             cls.DgvPlantsSelectionChanged();
+        }
+
+        private void btnSavePlants_Click(object sender, EventArgs e)
+        {
+            btnSavePlants.Enabled = false;
+            try
+            {
+                cls.BtnSavePlants();
+            }
+            finally
+            {
+                btnSavePlants.Enabled = true;
+            }
         }
     }
 }

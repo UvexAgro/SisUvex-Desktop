@@ -1,8 +1,14 @@
 ﻿using ClosedXML.Excel;
 using NPOI.HSSF.UserModel;
 using NPOI.SS.UserModel;
+using SisUvex.Catalogos.Metods;
+using SisUvex.Catalogos.Metods.ComboBoxes;
+using SisUvex.Catalogos.Metods.Extentions;
+using SisUvex.Nomina.Conceptos_Ingresos_Diversos;
 using System;
 using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
 using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
@@ -19,19 +25,29 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
 
         private const string MsgTitle = "Registro de plantas de lote por excel";
         private const string MissingColumnsMessage =
-            "ℹ La hoja debe contener las columnas: SURCOS, OBJETIVO, REALES, FALLAS y FORMACION";
+            "ℹ La hoja debe contener al menos las columnas obligatorias: SURCO y OBJETIVO (opcionales: REALES, FALLAS y FORMACION)";
 
         private static readonly Color ColorInfoError = Color.FromArgb(220, 38, 38);
+        private static readonly Color ColorPanelErrorBack = Color.FromArgb(254, 242, 242);
+        private static readonly Color ColorPanelErrorBorder = Color.FromArgb(248, 180, 180);
+        private static readonly Color ColorPanelErrorFore = Color.FromArgb(153, 27, 27);
+        private static readonly Color ColorPanelSuccessBack = Color.FromArgb(240, 253, 244);
+        private static readonly Color ColorPanelSuccessBorder = Color.FromArgb(134, 239, 172);
+        private static readonly Color ColorPanelSuccessFore = Color.FromArgb(22, 101, 52);
         private static readonly Color ColorCellErrorBack = Color.FromArgb(254, 226, 226);
         private static readonly Color ColorCellErrorFore = Color.FromArgb(153, 27, 27);
+        private static readonly Color ColorCellErrorSelectionBack = Color.FromArgb(252, 165, 165);
+        private static readonly Color ColorCellErrorSelectionFore = Color.FromArgb(127, 29, 29);
         private static readonly Color ColorCellMismatchBack = Color.FromArgb(254, 243, 199);
         private static readonly Color ColorCellMismatchFore = Color.FromArgb(146, 64, 14);
+        private static readonly Color ColorCellMismatchSelectionBack = Color.FromArgb(252, 211, 77);
+        private static readonly Color ColorCellMismatchSelectionFore = Color.FromArgb(120, 53, 15);
 
         private static CultureInfo CultureEs => CultureInfo.GetCultureInfo("es-MX");
 
         internal static class ExcelColumns
         {
-            public const string Surcos = "SURCOS";
+            public const string Surco = "SURCO";
             public const string Objetivo = "OBJETIVO";
             public const string Reales = "REALES";
             public const string Fallas = "FALLAS";
@@ -39,7 +55,7 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
 
             public static readonly string[] Required =
             {
-                Surcos,
+                Surco,
                 Objetivo,
                 Reales,
                 Fallas,
@@ -49,7 +65,7 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
 
         internal static class GridColumns
         {
-            public const string Surcos = "n_lotLine";
+            public const string Surco = "n_lotLine";
             public const string Objetivo = "n_plannedPlants";
             public const string Reales = "n_actualPlants";
             public const string Fallas = "n_failedPlants";
@@ -59,6 +75,7 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
         private string? _excelFilePath;
         private bool _isLoadingSheets;
         private bool _isPopulatingGrid;
+        private List<ParsedPlantRow> _loadedRows = new();
 
         public bool HasValidationErrors { get; private set; }
 
@@ -71,6 +88,24 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             ClearSheetInfo();
             HideErrorsPanel();
             ClearGridAndTotals();
+            LoadControls();
+        }
+
+        private void LoadControls()
+        {
+            if (frm == null) return;
+
+            ClsComboBoxes.CboLoadActives(frm.cboFarm, ClsObject.Farm.Cbo);
+            ClsComboBoxes.CboLoadActives(frm.cboVariety, ClsObject.Variety.Cbo);
+            ClsComboBoxes.CboLoadActives(frm.cboLot, ClsObject.Lot.Cbo);
+
+            var lotFilterDependents = new List<(ComboBox Cbo, string IdColumnFilter)>
+            {
+                (frm.cboVariety, ClsObject.Variety.ColumnId),
+                (frm.cboFarm, ClsObject.Farm.ColumnId)
+            };
+
+            ClsComboBoxes.Events.CboApplyEventFilterAllForOne(frm.cboLot, null, lotFilterDependents);
         }
 
         public void BtnSearchExcel()
@@ -290,6 +325,7 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
 
             ValidationReport report = ValidateRows(readResult.Rows);
             HasValidationErrors = report.HasErrors;
+            _loadedRows = readResult.Rows;
 
             PopulateGrid(readResult.Rows, report);
             UpdateColumnSummaries(readResult.Rows);
@@ -298,6 +334,374 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
                 ShowErrorsPanel(report.Sections);
             else
                 HideErrorsPanel();
+        }
+
+        public void BtnSavePlants()
+        {
+            if (frm == null) return;
+
+            if (_loadedRows.Count == 0 || frm.dgvPlants.Rows.Count == 0)
+            {
+                MessageBox.Show(
+                    "No hay registros cargados del archivo de Excel para guardar.",
+                    MsgTitle,
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (HasValidationErrors)
+            {
+                MessageBox.Show(
+                    "No se pueden guardar los registros porque existen errores de validación en las columnas.\n\nCorrija el archivo de Excel y vuelva a cargarlo.",
+                    MsgTitle,
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (frm.cboLot.SelectedIndex <= 0)
+            {
+                MessageBox.Show(
+                    "Debe seleccionar un lote antes de guardar.",
+                    MsgTitle,
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                frm.cboLot.Focus();
+                return;
+            }
+
+            string? idLot = frm.cboLot.GetColumnValue(ClsObject.Lot.ColumnId)?.ToString()?.Trim();
+            string? idVariety = frm.cboLot.GetColumnValue(ClsObject.Variety.ColumnId)?.ToString()?.Trim();
+
+            if (string.IsNullOrWhiteSpace(idLot) || string.IsNullOrWhiteSpace(idVariety))
+            {
+                MessageBox.Show(
+                    "No se pudo obtener el lote y la variedad seleccionados.",
+                    MsgTitle,
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            Dictionary<int, ExistingPlantRecord> existingByLine;
+            try
+            {
+                frm.Cursor = Cursors.WaitCursor;
+                existingByLine = GetExistingLotLines(idLot, idVariety);
+            }
+            catch (Exception ex)
+            {
+                frm.Cursor = Cursors.Default;
+                MessageBox.Show(
+                    $"Error al verificar los surcos existentes en la base de datos.\n\n{ex.Message}",
+                    MsgTitle,
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                return;
+            }
+            finally
+            {
+                frm.Cursor = Cursors.Default;
+            }
+
+            var newRows = new List<ParsedPlantRow>();
+            var existingInFile = new List<ParsedPlantRow>();
+
+            foreach (ParsedPlantRow row in _loadedRows)
+            {
+                if (existingByLine.ContainsKey(row.Surco.IntValue))
+                    existingInFile.Add(row);
+                else
+                    newRows.Add(row);
+            }
+
+            string lotDisplay = frm.cboLot.Text;
+
+            PlantTotalsSummary newTotals = SumParsedRows(newRows);
+            PlantTotalsSummary modifyOldTotals = SumExistingRows(existingInFile, existingByLine);
+            PlantTotalsSummary modifyNewTotals = SumParsedRows(existingInFile);
+
+            bool updateExisting;
+            using (var confirmForm = new FrmPlantsRowLotSaveConfirm())
+            {
+                confirmForm.Configure(
+                    lotDisplay,
+                    newRows.Count,
+                    BuildSurcoRanges(newRows.Select(r => r.Surco.IntValue)),
+                    newTotals,
+                    existingInFile.Count,
+                    BuildSurcoRanges(existingInFile.Select(r => r.Surco.IntValue)),
+                    modifyOldTotals,
+                    modifyNewTotals);
+
+                if (confirmForm.ShowDialog(frm) != DialogResult.OK
+                    || confirmForm.SelectedAction == SaveConfirmAction.Cancel)
+                {
+                    return;
+                }
+
+                updateExisting = confirmForm.SelectedAction == SaveConfirmAction.SaveAll;
+            }
+
+            string user = User.GetUserName() ?? string.Empty;
+            var addedLines = new List<int>();
+            var updatedLines = new List<int>();
+            int skippedCount = 0;
+
+            SQLControl sql = new();
+            frm.Cursor = Cursors.WaitCursor;
+            try
+            {
+                sql.WriteSvr();
+                sql.BeginTransaction();
+
+                Dictionary<int, ExistingPlantRecord> txExisting = GetExistingLotLines(idLot, idVariety, sql.cnn, sql.transaction);
+
+                const string sqlUpdate = @"
+                    UPDATE Grow_PlantsRowLot
+                    SET    n_plannedPlants        = @plannedPlants,
+                           n_actualPlants         = @actualPlants,
+                           n_failedPlants         = @failedPlants,
+                           n_formationStagePlants = @formationStagePlants,
+                           userUpdate             = @user,
+                           d_update               = GETDATE()
+                    WHERE  id_lot     = @idLot
+                      AND  id_variety = @idVariety
+                      AND  n_lotLine  = @lotLine";
+
+                const string sqlInsert = @"
+                    INSERT INTO Grow_PlantsRowLot
+                    (
+                        [id_lot],
+                        [id_variety],
+                        [n_lotLine],
+                        [n_plannedPlants],
+                        [n_actualPlants],
+                        [n_failedPlants],
+                        [n_formationStagePlants],
+                        [id_rootstock],
+                        [c_grafted],
+                        [userCreate],
+                        [d_create],
+                        [id_formation],
+                        [c_active]
+                    )
+                    VALUES
+                    (
+                        @idLot,
+                        @idVariety,
+                        @lotLine,
+                        @plannedPlants,
+                        @actualPlants,
+                        @failedPlants,
+                        @formationStagePlants,
+                        '00',
+                        'N',
+                        @user,
+                        GETDATE(),
+                        NULL,
+                        '1'
+                    )";
+
+                using var cmdUpdate = new SqlCommand(sqlUpdate, sql.cnn, sql.transaction);
+                cmdUpdate.Parameters.Add("@idLot", SqlDbType.VarChar, 20).Value = idLot;
+                cmdUpdate.Parameters.Add("@idVariety", SqlDbType.VarChar, 20).Value = idVariety;
+                cmdUpdate.Parameters.Add("@user", SqlDbType.VarChar, 50).Value = user;
+                SqlParameter updLotLine = cmdUpdate.Parameters.Add("@lotLine", SqlDbType.Int);
+                SqlParameter updPlanned = cmdUpdate.Parameters.Add("@plannedPlants", SqlDbType.Int);
+                SqlParameter updActual = cmdUpdate.Parameters.Add("@actualPlants", SqlDbType.Int);
+                SqlParameter updFailed = cmdUpdate.Parameters.Add("@failedPlants", SqlDbType.Int);
+                SqlParameter updFormation = cmdUpdate.Parameters.Add("@formationStagePlants", SqlDbType.Int);
+
+                using var cmdInsert = new SqlCommand(sqlInsert, sql.cnn, sql.transaction);
+                cmdInsert.Parameters.Add("@idLot", SqlDbType.VarChar, 20).Value = idLot;
+                cmdInsert.Parameters.Add("@idVariety", SqlDbType.VarChar, 20).Value = idVariety;
+                cmdInsert.Parameters.Add("@user", SqlDbType.VarChar, 50).Value = user;
+                SqlParameter insLotLine = cmdInsert.Parameters.Add("@lotLine", SqlDbType.Int);
+                SqlParameter insPlanned = cmdInsert.Parameters.Add("@plannedPlants", SqlDbType.Int);
+                SqlParameter insActual = cmdInsert.Parameters.Add("@actualPlants", SqlDbType.Int);
+                SqlParameter insFailed = cmdInsert.Parameters.Add("@failedPlants", SqlDbType.Int);
+                SqlParameter insFormation = cmdInsert.Parameters.Add("@formationStagePlants", SqlDbType.Int);
+
+                foreach (ParsedPlantRow row in _loadedRows)
+                {
+                    int lotLine = row.Surco.IntValue;
+
+                    if (txExisting.ContainsKey(lotLine))
+                    {
+                        if (!updateExisting)
+                        {
+                            skippedCount++;
+                            continue;
+                        }
+
+                        updLotLine.Value = lotLine;
+                        updPlanned.Value = row.Objetivo.IntValue;
+                        updActual.Value = row.Reales.IntValue;
+                        updFailed.Value = row.Fallas.IntValue;
+                        updFormation.Value = row.Formacion.IntValue;
+                        cmdUpdate.ExecuteNonQuery();
+                        updatedLines.Add(lotLine);
+                    }
+                    else
+                    {
+                        insLotLine.Value = lotLine;
+                        insPlanned.Value = row.Objetivo.IntValue;
+                        insActual.Value = row.Reales.IntValue;
+                        insFailed.Value = row.Fallas.IntValue;
+                        insFormation.Value = row.Formacion.IntValue;
+                        cmdInsert.ExecuteNonQuery();
+                        txExisting[lotLine] = new ExistingPlantRecord(
+                            row.Objetivo.IntValue,
+                            row.Reales.IntValue,
+                            row.Fallas.IntValue,
+                            row.Formacion.IntValue);
+                        addedLines.Add(lotLine);
+                    }
+                }
+
+                sql.CommitTransaction();
+            }
+            catch (Exception ex)
+            {
+                try { sql.RollbackTransaction(); } catch { }
+
+                MessageBox.Show(
+                    $"Error al cargar los datos en la base de datos. No se guardó ningún registro.\n\n{ex.Message}",
+                    MsgTitle,
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                return;
+            }
+            finally
+            {
+                sql.CloseConectionWrite();
+                frm.Cursor = Cursors.Default;
+            }
+
+            ShowSuccessPanel(addedLines, updatedLines, skippedCount, lotDisplay);
+        }
+
+        private static Dictionary<int, ExistingPlantRecord> GetExistingLotLines(string idLot, string idVariety)
+        {
+            SQLControl sql = new();
+            try
+            {
+                sql.WriteSvr();
+                sql.OpenConectionWrite();
+                return GetExistingLotLines(idLot, idVariety, sql.cnn, null);
+            }
+            finally
+            {
+                sql.CloseConectionWrite();
+            }
+        }
+
+        private static Dictionary<int, ExistingPlantRecord> GetExistingLotLines(
+            string idLot,
+            string idVariety,
+            SqlConnection connection,
+            SqlTransaction? transaction)
+        {
+            const string query = @"
+                SELECT n_lotLine,
+                       ISNULL(n_plannedPlants, 0)        AS n_plannedPlants,
+                       ISNULL(n_actualPlants, 0)         AS n_actualPlants,
+                       ISNULL(n_failedPlants, 0)         AS n_failedPlants,
+                       ISNULL(n_formationStagePlants, 0) AS n_formationStagePlants
+                FROM   Grow_PlantsRowLot
+                WHERE  id_lot     = @idLot
+                  AND  id_variety = @idVariety";
+
+            var lines = new Dictionary<int, ExistingPlantRecord>();
+            using var cmd = transaction != null
+                ? new SqlCommand(query, connection, transaction)
+                : new SqlCommand(query, connection);
+
+            cmd.Parameters.Add("@idLot", SqlDbType.VarChar, 20).Value = idLot;
+            cmd.Parameters.Add("@idVariety", SqlDbType.VarChar, 20).Value = idVariety;
+
+            using SqlDataReader dr = cmd.ExecuteReader();
+            while (dr.Read())
+            {
+                if (dr.IsDBNull(0)) continue;
+
+                int lotLine = Convert.ToInt32(dr.GetValue(0), CultureInfo.InvariantCulture);
+                int planned = Convert.ToInt32(dr.GetValue(1), CultureInfo.InvariantCulture);
+                int actual = Convert.ToInt32(dr.GetValue(2), CultureInfo.InvariantCulture);
+                int failed = Convert.ToInt32(dr.GetValue(3), CultureInfo.InvariantCulture);
+                int formation = Convert.ToInt32(dr.GetValue(4), CultureInfo.InvariantCulture);
+
+                lines[lotLine] = new ExistingPlantRecord(planned, actual, failed, formation);
+            }
+
+            return lines;
+        }
+
+        private static PlantTotalsSummary SumParsedRows(List<ParsedPlantRow> rows)
+        {
+            long sumObj = 0, sumReales = 0, sumFallas = 0, sumForm = 0;
+            foreach (ParsedPlantRow row in rows)
+            {
+                sumObj += row.Objetivo.IntValue;
+                sumReales += row.Reales.IntValue;
+                sumFallas += row.Fallas.IntValue;
+                sumForm += row.Formacion.IntValue;
+            }
+
+            return new PlantTotalsSummary(sumObj, sumReales, sumFallas, sumForm);
+        }
+
+        private static PlantTotalsSummary SumExistingRows(
+            List<ParsedPlantRow> existingRows,
+            Dictionary<int, ExistingPlantRecord> existingByLine)
+        {
+            long sumObj = 0, sumReales = 0, sumFallas = 0, sumForm = 0;
+            foreach (ParsedPlantRow row in existingRows)
+            {
+                ExistingPlantRecord current = existingByLine[row.Surco.IntValue];
+                sumObj += current.Planned;
+                sumReales += current.Actual;
+                sumFallas += current.Failed;
+                sumForm += current.Formation;
+            }
+
+            return new PlantTotalsSummary(sumObj, sumReales, sumFallas, sumForm);
+        }
+
+        private static string BuildSurcoRanges(IEnumerable<int> surcos)
+        {
+            var sorted = surcos.Distinct().OrderBy(n => n).ToList();
+            if (sorted.Count == 0)
+                return "()";
+
+            var ranges = new List<string>();
+            int start = sorted[0];
+            int prev = sorted[0];
+
+            for (int i = 1; i < sorted.Count; i++)
+            {
+                int current = sorted[i];
+                if (current == prev + 1)
+                {
+                    prev = current;
+                }
+                else
+                {
+                    ranges.Add(start == prev ? start.ToString(CultureInfo.InvariantCulture) : $"{start} al {prev}");
+                    start = current;
+                    prev = current;
+                }
+            }
+
+            ranges.Add(start == prev ? start.ToString(CultureInfo.InvariantCulture) : $"{start} al {prev}");
+
+            const int maxRangesShown = 20;
+            if (ranges.Count > maxRangesShown)
+                return $"({string.Join(", ", ranges.Take(maxRangesShown))} y {ranges.Count - maxRangesShown} rangos más)";
+
+            return $"({string.Join(", ", ranges)})";
         }
 
         private void PopulateGrid(List<ParsedPlantRow> rows, ValidationReport report)
@@ -330,17 +734,17 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
                     if (report.RowStates.TryGetValue(i, out RowValidationState? state))
                     {
                         if (state.SurcoError)
-                            MarkCellError(row.Cells[0], ColorCellErrorBack, ColorCellErrorFore);
+                            MarkCellError(row.Cells[0], ColorCellErrorBack, ColorCellErrorFore, ColorCellErrorSelectionBack, ColorCellErrorSelectionFore);
                         if (state.ObjetivoError)
-                            MarkCellError(row.Cells[1], ColorCellErrorBack, ColorCellErrorFore);
+                            MarkCellError(row.Cells[1], ColorCellErrorBack, ColorCellErrorFore, ColorCellErrorSelectionBack, ColorCellErrorSelectionFore);
                         else if (state.ObjetivoMismatch)
-                            MarkCellError(row.Cells[1], ColorCellMismatchBack, ColorCellMismatchFore);
+                            MarkCellError(row.Cells[1], ColorCellMismatchBack, ColorCellMismatchFore, ColorCellMismatchSelectionBack, ColorCellMismatchSelectionFore);
                         if (state.RealesError)
-                            MarkCellError(row.Cells[2], ColorCellErrorBack, ColorCellErrorFore);
+                            MarkCellError(row.Cells[2], ColorCellErrorBack, ColorCellErrorFore, ColorCellErrorSelectionBack, ColorCellErrorSelectionFore);
                         if (state.FallasError)
-                            MarkCellError(row.Cells[3], ColorCellErrorBack, ColorCellErrorFore);
+                            MarkCellError(row.Cells[3], ColorCellErrorBack, ColorCellErrorFore, ColorCellErrorSelectionBack, ColorCellErrorSelectionFore);
                         if (state.FormacionError)
-                            MarkCellError(row.Cells[4], ColorCellErrorBack, ColorCellErrorFore);
+                            MarkCellError(row.Cells[4], ColorCellErrorBack, ColorCellErrorFore, ColorCellErrorSelectionBack, ColorCellErrorSelectionFore);
                     }
 
                     dgvRows[i] = row;
@@ -357,12 +761,17 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             }
         }
 
-        private static void MarkCellError(DataGridViewCell cell, Color backColor, Color foreColor)
+        private static void MarkCellError(
+            DataGridViewCell cell,
+            Color backColor,
+            Color foreColor,
+            Color selectionBackColor,
+            Color selectionForeColor)
         {
             cell.Style.BackColor = backColor;
             cell.Style.ForeColor = foreColor;
-            cell.Style.SelectionBackColor = backColor;
-            cell.Style.SelectionForeColor = foreColor;
+            cell.Style.SelectionBackColor = selectionBackColor;
+            cell.Style.SelectionForeColor = selectionForeColor;
         }
 
         private void UpdateColumnSummaries(List<ParsedPlantRow> rows)
@@ -405,6 +814,7 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             if (frm == null) return;
 
             HasValidationErrors = false;
+            _loadedRows = new List<ParsedPlantRow>();
             _isPopulatingGrid = true;
             try
             {
@@ -476,9 +886,22 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             frm.lblSheetExcelInfo.Visible = false;
         }
 
+        private void ApplyStatusPanelTheme(Color backColor, Color borderColor, Color foreColor)
+        {
+            if (frm == null) return;
+
+            frm.pnlErrors.Back = backColor;
+            frm.pnlErrors.BorderColor = borderColor;
+            frm.rtbErrors.BackColor = backColor;
+            frm.rtbErrors.ForeColor = foreColor;
+            frm.pnlErrors.Invalidate();
+        }
+
         private void ShowErrorsPanel(List<(string Category, string Message)> sections)
         {
             if (frm == null) return;
+
+            ApplyStatusPanelTheme(ColorPanelErrorBack, ColorPanelErrorBorder, ColorPanelErrorFore);
 
             RichTextBox rtb = frm.rtbErrors;
             rtb.Clear();
@@ -491,11 +914,11 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
                     rtb.AppendText(Environment.NewLine);
 
                 rtb.SelectionFont = boldFont;
-                rtb.SelectionColor = ColorCellErrorFore;
+                rtb.SelectionColor = ColorPanelErrorFore;
                 rtb.AppendText(sections[i].Category + ": ");
 
                 rtb.SelectionFont = rtb.Font;
-                rtb.SelectionColor = ColorCellErrorFore;
+                rtb.SelectionColor = ColorPanelErrorFore;
                 rtb.AppendText(sections[i].Message);
             }
 
@@ -503,6 +926,46 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             rtb.SelectionLength = 0;
 
             frm.SetErrorsPanelVisible(true);
+        }
+
+        private void ShowSuccessPanel(List<int> addedLines, List<int> updatedLines, int skippedCount, string lotDisplay)
+        {
+            if (frm == null) return;
+
+            ApplyStatusPanelTheme(ColorPanelSuccessBack, ColorPanelSuccessBorder, ColorPanelSuccessFore);
+
+            RichTextBox rtb = frm.rtbErrors;
+            rtb.Clear();
+
+            using var boldFont = new Font(rtb.Font, FontStyle.Bold);
+
+            rtb.SelectionFont = boldFont;
+            rtb.SelectionColor = ColorPanelSuccessFore;
+            rtb.AppendText("Guardado correctamente: ");
+
+            var summary = new StringBuilder();
+            summary.Append($"Surcos añadidos: {addedLines.Count.ToString("N0", CultureEs)}");
+            if (addedLines.Count > 0)
+                summary.Append($" {BuildSurcoRanges(addedLines)}");
+
+            summary.Append($"  |  Surcos modificados: {updatedLines.Count.ToString("N0", CultureEs)}");
+            if (updatedLines.Count > 0)
+                summary.Append($" {BuildSurcoRanges(updatedLines)}");
+
+            if (skippedCount > 0)
+                summary.Append($"  |  Omitidos: {skippedCount.ToString("N0", CultureEs)}");
+            if (!string.IsNullOrWhiteSpace(lotDisplay))
+                summary.Append($"  —  Lote: {lotDisplay}");
+
+            rtb.SelectionFont = rtb.Font;
+            rtb.SelectionColor = ColorPanelSuccessFore;
+            rtb.AppendText(summary.ToString());
+
+            rtb.SelectionStart = 0;
+            rtb.SelectionLength = 0;
+
+            frm.SetErrorsPanelVisible(true);
+            frm.pnlErrors.Invalidate();
         }
 
         private void HideErrorsPanel()
@@ -541,7 +1004,7 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
 
                 string rowLabel;
 
-                // 1) Validación SURCOS: no vacío, entero > 0, no repetido
+                // 1) Validación SURCO: no vacío, entero > 0, no repetido
                 if (row.Surco.IsEmpty)
                 {
                     state.SurcoError = true;
@@ -572,7 +1035,7 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
                     }
                 }
 
-                // 2) Validación COLUMNAS: enteros positivos (>= 0) y no vacíos
+                // 2) Validación COLUMNAS: enteros positivos (>= 0); OBJETIVO no vacío (REALES, FALLAS y FORMACION vacíos se convierten a 0)
                 bool rowHasInvalidPlantValue = false;
                 bool rowHasEmptyPlantValue = false;
 
@@ -732,7 +1195,7 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
                     headerMap[normalized] = c;
             }
 
-            if (!TryResolveRequiredColumns(headerMap, out int colSurcos, out int colObjetivo, out int colReales, out int colFallas, out int colFormacion))
+            if (!TryResolveColumns(headerMap, out int colSurco, out int colObjetivo, out int colReales, out int colFallas, out int colFormacion))
                 return SheetReadResult.MissingColumns();
 
             var rows = new List<ParsedPlantRow>();
@@ -740,14 +1203,18 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
 
             for (int r = headerRowNumber + 1; r <= lastRowNumber; r++)
             {
-                ExcelCellValue surco = ReadXlsxCell(ws.Cell(r, colSurcos));
+                ExcelCellValue surco = ReadXlsxCell(ws.Cell(r, colSurco));
                 ExcelCellValue objetivo = ReadXlsxCell(ws.Cell(r, colObjetivo));
-                ExcelCellValue reales = ReadXlsxCell(ws.Cell(r, colReales));
-                ExcelCellValue fallas = ReadXlsxCell(ws.Cell(r, colFallas));
-                ExcelCellValue formacion = ReadXlsxCell(ws.Cell(r, colFormacion));
+                ExcelCellValue reales = colReales >= 0 ? ReadXlsxCell(ws.Cell(r, colReales)) : ExcelCellValue.Empty;
+                ExcelCellValue fallas = colFallas >= 0 ? ReadXlsxCell(ws.Cell(r, colFallas)) : ExcelCellValue.Empty;
+                ExcelCellValue formacion = colFormacion >= 0 ? ReadXlsxCell(ws.Cell(r, colFormacion)) : ExcelCellValue.Empty;
 
                 if (surco.IsEmpty && objetivo.IsEmpty && reales.IsEmpty && fallas.IsEmpty && formacion.IsEmpty)
                     continue;
+
+                reales = EmptyToZero(reales);
+                fallas = EmptyToZero(fallas);
+                formacion = EmptyToZero(formacion);
 
                 rows.Add(new ParsedPlantRow(r, surco, objetivo, reales, fallas, formacion));
             }
@@ -789,7 +1256,7 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
                     headerMap[normalized] = c;
             }
 
-            if (!TryResolveRequiredColumns(headerMap, out int colSurcos, out int colObjetivo, out int colReales, out int colFallas, out int colFormacion))
+            if (!TryResolveColumns(headerMap, out int colSurco, out int colObjetivo, out int colReales, out int colFallas, out int colFormacion))
                 return SheetReadResult.MissingColumns();
 
             var rows = new List<ParsedPlantRow>();
@@ -799,14 +1266,18 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
                 IRow? row = sheet.GetRow(r);
                 if (row == null) continue;
 
-                ExcelCellValue surco = ReadXlsCell(row.GetCell(colSurcos), evaluator);
+                ExcelCellValue surco = ReadXlsCell(row.GetCell(colSurco), evaluator);
                 ExcelCellValue objetivo = ReadXlsCell(row.GetCell(colObjetivo), evaluator);
-                ExcelCellValue reales = ReadXlsCell(row.GetCell(colReales), evaluator);
-                ExcelCellValue fallas = ReadXlsCell(row.GetCell(colFallas), evaluator);
-                ExcelCellValue formacion = ReadXlsCell(row.GetCell(colFormacion), evaluator);
+                ExcelCellValue reales = colReales >= 0 ? ReadXlsCell(row.GetCell(colReales), evaluator) : ExcelCellValue.Empty;
+                ExcelCellValue fallas = colFallas >= 0 ? ReadXlsCell(row.GetCell(colFallas), evaluator) : ExcelCellValue.Empty;
+                ExcelCellValue formacion = colFormacion >= 0 ? ReadXlsCell(row.GetCell(colFormacion), evaluator) : ExcelCellValue.Empty;
 
                 if (surco.IsEmpty && objetivo.IsEmpty && reales.IsEmpty && fallas.IsEmpty && formacion.IsEmpty)
                     continue;
+
+                reales = EmptyToZero(reales);
+                fallas = EmptyToZero(fallas);
+                formacion = EmptyToZero(formacion);
 
                 rows.Add(new ParsedPlantRow(r + 1, surco, objetivo, reales, fallas, formacion));
             }
@@ -814,21 +1285,33 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
             return new SheetReadResult(true, rows);
         }
 
-        private static bool TryResolveRequiredColumns(
+        private static ExcelCellValue EmptyToZero(ExcelCellValue cell)
+            => cell.IsEmpty ? ExcelCellValue.Integer(0, "0") : cell;
+
+        private static bool TryResolveColumns(
             Dictionary<string, int> headerMap,
-            out int colSurcos,
+            out int colSurco,
             out int colObjetivo,
             out int colReales,
             out int colFallas,
             out int colFormacion)
         {
-            colSurcos = colObjetivo = colReales = colFallas = colFormacion = -1;
+            colSurco = colObjetivo = colReales = colFallas = colFormacion = -1;
 
-            return headerMap.TryGetValue(ExcelColumns.Surcos, out colSurcos)
-                && headerMap.TryGetValue(ExcelColumns.Objetivo, out colObjetivo)
-                && headerMap.TryGetValue(ExcelColumns.Reales, out colReales)
-                && headerMap.TryGetValue(ExcelColumns.Fallas, out colFallas)
-                && headerMap.TryGetValue(ExcelColumns.Formacion, out colFormacion);
+            if (!headerMap.TryGetValue(ExcelColumns.Surco, out colSurco)
+                || !headerMap.TryGetValue(ExcelColumns.Objetivo, out colObjetivo))
+            {
+                return false;
+            }
+
+            if (!headerMap.TryGetValue(ExcelColumns.Reales, out colReales))
+                colReales = -1;
+            if (!headerMap.TryGetValue(ExcelColumns.Fallas, out colFallas))
+                colFallas = -1;
+            if (!headerMap.TryGetValue(ExcelColumns.Formacion, out colFormacion))
+                colFormacion = -1;
+
+            return true;
         }
 
         private static string GetXlsxCellDisplayString(IXLCell cell)
@@ -986,6 +1469,8 @@ namespace SisUvex.Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport
         }
 
         // ── Modelos internos ────────────────────────────────────────────────
+
+        private readonly record struct ExistingPlantRecord(int Planned, int Actual, int Failed, int Formation);
 
         private readonly record struct ExcelCellValue(bool IsEmpty, bool IsExactInteger, int IntValue, string DisplayText)
         {
