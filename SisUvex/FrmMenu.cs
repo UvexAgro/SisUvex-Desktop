@@ -982,5 +982,15 @@ namespace SisUvex
             cat.WindowState = FormWindowState.Maximized;
             AbrirVentanaHijo(cat);
         }
+
+        private void registroPlantasPorLoteToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (!User.HasCreateRecordsPermission())
+                return;
+
+            Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport.FrmPlantsRowLotExcelImport frm = new();
+            frm.WindowState = FormWindowState.Maximized;
+            AbrirVentanaHijo(frm);
+        }
     }
 }
