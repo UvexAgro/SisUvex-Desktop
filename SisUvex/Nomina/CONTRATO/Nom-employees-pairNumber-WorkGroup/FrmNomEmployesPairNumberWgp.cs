@@ -28,5 +28,10 @@ namespace SisUvex.Nomina.CONTRATO.Nom_employees_pairNumber_WorkGroup
         {
             cls?.BtnGenerateExcelReport();
         }
+
+        private void chbEmployees_CheckedChanged(object sender, EventArgs e)
+        {
+
+        }
     }
 }

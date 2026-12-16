@@ -53,6 +53,7 @@
             cboWorkGroup = new ComboBox();
             label1 = new Label();
             label10 = new Label();
+            chbEmployees = new CheckBox();
             bgpInfo.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvReport).BeginInit();
             gpbFilters.SuspendLayout();
@@ -73,7 +74,7 @@
             btnExcel.Font = new Font("Segoe UI", 12F);
             btnExcel.Image = Properties.Resources.excelIcon;
             btnExcel.ImageAlign = ContentAlignment.MiddleRight;
-            btnExcel.Location = new Point(775, 188);
+            btnExcel.Location = new Point(977, 188);
             btnExcel.Name = "btnExcel";
             btnExcel.Padding = new Padding(0, 0, 4, 0);
             btnExcel.Size = new Size(97, 31);
@@ -88,7 +89,7 @@
             btnSearch.Font = new Font("Segoe UI", 12F);
             btnSearch.Image = Properties.Resources.BuscarLupa1;
             btnSearch.ImageAlign = ContentAlignment.MiddleRight;
-            btnSearch.Location = new Point(774, 151);
+            btnSearch.Location = new Point(976, 151);
             btnSearch.Name = "btnSearch";
             btnSearch.Padding = new Padding(0, 0, 4, 0);
             btnSearch.Size = new Size(87, 31);
@@ -215,7 +216,7 @@
             dgvReport.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             dgvReport.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             dgvReport.EnableHeadersVisualStyles = false;
-            dgvReport.Location = new Point(12, 225);
+            dgvReport.Location = new Point(12, 247);
             dgvReport.Name = "dgvReport";
             dgvReport.ReadOnly = true;
             dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
@@ -228,7 +229,7 @@
             dgvReport.RowHeadersDefaultCellStyle = dataGridViewCellStyle2;
             dgvReport.RowHeadersVisible = false;
             dgvReport.SelectionMode = DataGridViewSelectionMode.CellSelect;
-            dgvReport.Size = new Size(859, 208);
+            dgvReport.Size = new Size(1062, 453);
             dgvReport.TabIndex = 9;
             // 
             // gpbFilters
@@ -325,11 +326,23 @@
             label10.TabIndex = 4;
             label10.Text = "Cuadrilla";
             // 
+            // chbEmployees
+            // 
+            chbEmployees.AutoSize = true;
+            chbEmployees.Location = new Point(561, 222);
+            chbEmployees.Name = "chbEmployees";
+            chbEmployees.Size = new Size(207, 19);
+            chbEmployees.TabIndex = 12;
+            chbEmployees.Text = "Listado de empleados sin registros";
+            chbEmployees.UseVisualStyleBackColor = true;
+            chbEmployees.CheckedChanged += chbEmployees_CheckedChanged;
+            // 
             // FrmNomEmployesPairNumberWgp
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(884, 445);
+            ClientSize = new Size(1087, 712);
+            Controls.Add(chbEmployees);
             Controls.Add(lblTitle);
             Controls.Add(btnExcel);
             Controls.Add(btnSearch);
@@ -373,5 +386,6 @@
         private Label label8;
         public Label lblUser;
         private Label label6;
+        private CheckBox chbEmployees;
     }
 }
