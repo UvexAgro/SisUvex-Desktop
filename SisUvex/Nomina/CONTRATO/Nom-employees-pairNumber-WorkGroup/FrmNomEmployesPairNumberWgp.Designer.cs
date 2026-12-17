@@ -34,7 +34,6 @@
             DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
             pnlHeader = new AntdUI.Panel();
-            buttonShadow1 = new AntdUI.ButtonShadow();
             lblTitle = new AntdUI.Label();
             pnlCardFilters = new AntdUI.Panel();
             lblCardFilters = new AntdUI.Label();
@@ -74,21 +73,12 @@
             // 
             pnlHeader.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             pnlHeader.Back = Color.FromArgb(122, 44, 166);
-            pnlHeader.Controls.Add(buttonShadow1);
             pnlHeader.Controls.Add(lblTitle);
             pnlHeader.Location = new Point(12, 12);
             pnlHeader.Name = "pnlHeader";
             pnlHeader.Radius = 8;
             pnlHeader.Size = new Size(1096, 40);
             pnlHeader.TabIndex = 0;
-            // 
-            // buttonShadow1
-            // 
-            buttonShadow1.Location = new Point(675, 10);
-            buttonShadow1.Name = "buttonShadow1";
-            buttonShadow1.Size = new Size(75, 23);
-            buttonShadow1.TabIndex = 1;
-            buttonShadow1.Text = "buttonShadow1";
             // 
             // lblTitle
             // 
@@ -99,7 +89,7 @@
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(540, 30);
             lblTitle.TabIndex = 0;
-            lblTitle.Text = "Empleados por número / pareja (POR ANOTADOR)";
+            lblTitle.Text = "Empleados de contrato por número / pareja";
             // 
             // pnlCardFilters
             // 
@@ -512,7 +502,7 @@
             Controls.Add(pnlHeader);
             Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "FrmNomEmployesPairNumberWgp";
-            Text = "Empleados por número / pareja (POR ANOTADOR)";
+            Text = "Empleados de contrato por número / pareja";
             Load += FrmNomEmployesPairNumberWgp_Load;
             pnlHeader.ResumeLayout(false);
             pnlCardFilters.ResumeLayout(false);
@@ -553,6 +543,5 @@
         private AntdUI.Panel pnlGrid;
         public DataGridView dgvReport;
         private ToolTip toolTip;
-        private AntdUI.ButtonShadow buttonShadow1;
     }
 }

@@ -42,7 +42,9 @@ namespace SisUvex.Nomina.CONTRATO.Nom_employees_pairNumber_WorkGroup
         {
             if (frm == null) return;
 
-            frm.WindowState = FormWindowState.Maximized;
+            if (frm.WindowState != FormWindowState.Maximized)
+                frm.WindowState = FormWindowState.Maximized;
+
             SetControls();
             ClearLabels();
             excel = new ClsExcelNomEmployesPairNumberWgp();

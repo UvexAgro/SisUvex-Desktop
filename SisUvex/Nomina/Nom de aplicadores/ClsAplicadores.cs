@@ -6,7 +6,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using SisUvex.Catalogos.Metods.Querys;
-using SisUvex.Nomina.CONTRATO.Nom_employees_pairNumber;
 
 namespace SisUvex.Nomina.Nom_de_aplicadores
 {

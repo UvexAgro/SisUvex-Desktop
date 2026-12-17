@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Drawing;
+using System.Reflection;
 using System.Windows.Forms;
 using SisUvex.Nomina.Asistencia_AS;
 
@@ -7,13 +8,34 @@ namespace SisUvex.Nomina.CONTRATO.Nom_employees_pairNumber_WorkGroup
 {
     public partial class FrmNomEmployesPairNumberWgp : Form
     {
+        private const int WS_EX_COMPOSITED = 0x02000000;
+
         private ClsNomEmployesPairNumberWgp? cls;
+
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                CreateParams cp = base.CreateParams;
+                cp.ExStyle |= WS_EX_COMPOSITED;
+                return cp;
+            }
+        }
 
         public FrmNomEmployesPairNumberWgp()
         {
             AntdTheme.Apply();
             InitializeComponent();
+            DoubleBuffered = true;
+            EnableDoubleBuffering(dgvReport);
             ApplyAntdLook();
+        }
+
+        private static void EnableDoubleBuffering(Control control)
+        {
+            typeof(Control)
+                .GetProperty("DoubleBuffered", BindingFlags.Instance | BindingFlags.NonPublic)
+                ?.SetValue(control, true, null);
         }
 
         private void ApplyAntdLook()
@@ -29,9 +51,17 @@ namespace SisUvex.Nomina.CONTRATO.Nom_employees_pairNumber_WorkGroup
 
         private void FrmNomEmployesPairNumberWgp_Load(object sender, EventArgs e)
         {
-            cls = new ClsNomEmployesPairNumberWgp();
-            cls.frm = this;
-            cls.BeginForm();
+            SuspendLayout();
+            try
+            {
+                cls = new ClsNomEmployesPairNumberWgp();
+                cls.frm = this;
+                cls.BeginForm();
+            }
+            finally
+            {
+                ResumeLayout(true);
+            }
         }
 
         private void btnSearch_Click(object sender, EventArgs e)
