@@ -386,6 +386,6 @@
         private Label label8;
         public Label lblUser;
         private Label label6;
-        private CheckBox chbEmployees;
+        public CheckBox chbEmployees;
     }
 }
