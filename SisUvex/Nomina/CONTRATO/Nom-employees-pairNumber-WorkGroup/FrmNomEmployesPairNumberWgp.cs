@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Drawing;
 using System.Windows.Forms;
+using SisUvex.Nomina.Asistencia_AS;
 
 namespace SisUvex.Nomina.CONTRATO.Nom_employees_pairNumber_WorkGroup
 {
@@ -9,8 +11,21 @@ namespace SisUvex.Nomina.CONTRATO.Nom_employees_pairNumber_WorkGroup
 
         public FrmNomEmployesPairNumberWgp()
         {
+            AntdTheme.Apply();
             InitializeComponent();
+            ApplyAntdLook();
         }
+
+        private void ApplyAntdLook()
+        {
+            toolTip.SetToolTip(btnSearch, "Consultar empleados según los filtros seleccionados");
+            toolTip.SetToolTip(btnExcel, "Exportar reporte a Excel");
+            toolTip.SetToolTip(chbEmployees, "Mostrar empleados activos en padrón sin registros en la temporada");
+            toolTip.SetToolTip(lblChbEmployees, "Mostrar empleados activos en padrón sin registros en la temporada");
+        }
+
+        protected override Point ScrollToControl(Control activeControl)
+            => DisplayRectangle.Location;
 
         private void FrmNomEmployesPairNumberWgp_Load(object sender, EventArgs e)
         {
@@ -29,9 +44,14 @@ namespace SisUvex.Nomina.CONTRATO.Nom_employees_pairNumber_WorkGroup
             cls?.BtnGenerateExcelReport();
         }
 
-        private void chbEmployees_CheckedChanged(object sender, EventArgs e)
+        private void chbEmployees_CheckedChanged(object sender, AntdUI.BoolEventArgs e)
         {
 
+        }
+
+        private void lblChbEmployees_Click(object sender, EventArgs e)
+        {
+            chbEmployees.Checked = !chbEmployees.Checked;
         }
     }
 }
