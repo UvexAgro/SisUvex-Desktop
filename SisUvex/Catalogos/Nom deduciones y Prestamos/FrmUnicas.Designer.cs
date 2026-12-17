@@ -307,6 +307,7 @@
 			Icon = (Icon)resources.GetObject("$this.Icon");
 			Name = "FrmUnicas";
 			Text = "Deducciones Unicas";
+			Load += FrmUnicas_Load;
 			groupBox1.ResumeLayout(false);
 			groupBox1.PerformLayout();
 			panel5.ResumeLayout(false);
