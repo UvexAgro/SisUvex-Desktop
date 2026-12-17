@@ -424,9 +424,16 @@ namespace SisUvex
 
         private void reporteDeAsistenciaToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            Nomina.Asistencia_contrato.Consulta.FrmPayrollAttendance cat = new();
+            if (!User.HasViewCatalogsPermission())
+                return;
+
+            Nomina.CONTRATO.Attendance.FrmPayrollAttendance cat = new();
             cat.WindowState = FormWindowState.Maximized;
-            AbrirVentanaHijo(cat, 3);
+            AbrirVentanaHijo(cat);
+
+            //Nomina.Asistencia_contrato.Consulta.FrmPayrollAttendance cat = new();
+            //cat.WindowState = FormWindowState.Maximized;
+            //AbrirVentanaHijo(cat, 3);
         }
 
         private void reporteToolStripMenuItem_Click(object sender, EventArgs e)
