@@ -12,13 +12,21 @@ namespace SisUvex.Catalogos.Nom_deduciones_y_Prestamos
 {
 	public partial class FrmContinuas : Form
 	{
+		internal ClsPrincipal cls;
+		internal ClsContinuas clsC;
 		public FrmContinuas()
 		{
 			InitializeComponent();
+			cls ??= new();
+			cls.frmC = this;
+
+			clsC ??= new();
+			clsC.frmC = this;
 		}
 
-		private void groupBox1_Enter(object sender, EventArgs e)
+		private void FrmContinuas_Load(object sender, EventArgs e)
 		{
+			cls.CargarCBOTiposDeduccion(cboTipoDeducion);
 
 		}
 	}
