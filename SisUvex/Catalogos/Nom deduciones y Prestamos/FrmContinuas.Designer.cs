@@ -31,8 +31,8 @@
 			System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmContinuas));
 			panel5 = new Panel();
 			pictureBox9 = new PictureBox();
-			label5 = new Label();
-			label4 = new Label();
+			lblSubtitulo = new Label();
+			lblTitulo = new Label();
 			groupBox1 = new GroupBox();
 			cbNo = new CheckBox();
 			cbSi = new CheckBox();
@@ -69,8 +69,8 @@
 			panel5.BackgroundImage = (Image)resources.GetObject("panel5.BackgroundImage");
 			panel5.BackgroundImageLayout = ImageLayout.Stretch;
 			panel5.Controls.Add(pictureBox9);
-			panel5.Controls.Add(label5);
-			panel5.Controls.Add(label4);
+			panel5.Controls.Add(lblSubtitulo);
+			panel5.Controls.Add(lblTitulo);
 			panel5.Location = new Point(3, 3);
 			panel5.Name = "panel5";
 			panel5.Size = new Size(667, 118);
@@ -87,29 +87,29 @@
 			pictureBox9.TabIndex = 9;
 			pictureBox9.TabStop = false;
 			// 
-			// label5
+			// lblSubtitulo
 			// 
-			label5.AutoSize = true;
-			label5.BackColor = Color.Transparent;
-			label5.Font = new Font("Segoe UI Semibold", 11.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
-			label5.ForeColor = Color.White;
-			label5.Location = new Point(117, 66);
-			label5.Name = "label5";
-			label5.Size = new Size(548, 40);
-			label5.TabIndex = 8;
-			label5.Text = "Registra descuentos recurrentes y establece sus condiciones de aplicación para \r\nmantener un control de las deducciones del empleado.";
+			lblSubtitulo.AutoSize = true;
+			lblSubtitulo.BackColor = Color.Transparent;
+			lblSubtitulo.Font = new Font("Segoe UI Semibold", 11.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
+			lblSubtitulo.ForeColor = Color.White;
+			lblSubtitulo.Location = new Point(117, 66);
+			lblSubtitulo.Name = "lblSubtitulo";
+			lblSubtitulo.Size = new Size(548, 40);
+			lblSubtitulo.TabIndex = 8;
+			lblSubtitulo.Text = "Registra descuentos recurrentes y establece sus condiciones de aplicación para \r\nmantener un control de las deducciones del empleado.";
 			// 
-			// label4
+			// lblTitulo
 			// 
-			label4.AutoSize = true;
-			label4.BackColor = Color.Transparent;
-			label4.Font = new Font("Segoe UI Semibold", 24F, FontStyle.Bold, GraphicsUnit.Point, 0);
-			label4.ForeColor = Color.White;
-			label4.Location = new Point(117, 11);
-			label4.Name = "label4";
-			label4.Size = new Size(509, 45);
-			label4.TabIndex = 8;
-			label4.Text = "Deducciones Continuas - Agregar";
+			lblTitulo.AutoSize = true;
+			lblTitulo.BackColor = Color.Transparent;
+			lblTitulo.Font = new Font("Segoe UI Semibold", 24F, FontStyle.Bold, GraphicsUnit.Point, 0);
+			lblTitulo.ForeColor = Color.White;
+			lblTitulo.Location = new Point(117, 11);
+			lblTitulo.Name = "lblTitulo";
+			lblTitulo.Size = new Size(509, 45);
+			lblTitulo.TabIndex = 8;
+			lblTitulo.Text = "Deducciones Continuas - Agregar";
 			// 
 			// groupBox1
 			// 
@@ -143,7 +143,6 @@
 			groupBox1.TabIndex = 21;
 			groupBox1.TabStop = false;
 			groupBox1.Text = "Datos de la Deduccion Continuas";
-			groupBox1.Enter += groupBox1_Enter;
 			// 
 			// cbNo
 			// 
@@ -391,6 +390,7 @@
 			Icon = (Icon)resources.GetObject("$this.Icon");
 			Name = "FrmContinuas";
 			Text = "Deducciones Continuas";
+			Load += FrmContinuas_Load;
 			panel5.ResumeLayout(false);
 			panel5.PerformLayout();
 			((System.ComponentModel.ISupportInitialize)pictureBox9).EndInit();
@@ -432,5 +432,7 @@
 		private CheckBox cbSi;
 		private Label label2;
 		private TextBox txbDeducido;
+		public Label lblTitulo;
+		public Label lblSubtitulo;
 	}
 }

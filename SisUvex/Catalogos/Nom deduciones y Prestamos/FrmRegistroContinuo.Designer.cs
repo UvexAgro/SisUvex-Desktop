@@ -30,27 +30,24 @@
 		{
 			System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmRegistroContinuo));
 			groupBox1 = new GroupBox();
+			cboTipoDeduccion = new ComboBox();
 			nud = new NumericUpDown();
 			txbObservaciones = new TextBox();
 			label10 = new Label();
 			txbImporte = new TextBox();
 			txbNombre = new TextBox();
-			btnBuscar = new Button();
 			txbCodigo = new TextBox();
 			label11 = new Label();
 			label8 = new Label();
 			label20 = new Label();
 			label6 = new Label();
-			panel5 = new Panel();
 			pictureBox9 = new PictureBox();
 			label5 = new Label();
 			label4 = new Label();
-			cboTipoDeduccion = new ComboBox();
 			button1 = new Button();
 			btnAgregar = new Button();
 			groupBox1.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)nud).BeginInit();
-			panel5.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)pictureBox9).BeginInit();
 			SuspendLayout();
 			// 
@@ -63,7 +60,6 @@
 			groupBox1.Controls.Add(label10);
 			groupBox1.Controls.Add(txbImporte);
 			groupBox1.Controls.Add(txbNombre);
-			groupBox1.Controls.Add(btnBuscar);
 			groupBox1.Controls.Add(txbCodigo);
 			groupBox1.Controls.Add(label11);
 			groupBox1.Controls.Add(label8);
@@ -71,12 +67,20 @@
 			groupBox1.Controls.Add(label6);
 			groupBox1.Font = new Font("Tahoma", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
 			groupBox1.ForeColor = Color.FromArgb(31, 95, 145);
-			groupBox1.Location = new Point(2, 126);
+			groupBox1.Location = new Point(2, 112);
 			groupBox1.Name = "groupBox1";
 			groupBox1.Size = new Size(664, 360);
 			groupBox1.TabIndex = 28;
 			groupBox1.TabStop = false;
 			groupBox1.Text = "Datos del Registo";
+			// 
+			// cboTipoDeduccion
+			// 
+			cboTipoDeduccion.FormattingEnabled = true;
+			cboTipoDeduccion.Location = new Point(165, 112);
+			cboTipoDeduccion.Name = "cboTipoDeduccion";
+			cboTipoDeduccion.Size = new Size(235, 27);
+			cboTipoDeduccion.TabIndex = 83;
 			// 
 			// nud
 			// 
@@ -117,22 +121,10 @@
 			// 
 			// txbNombre
 			// 
-			txbNombre.Location = new Point(304, 70);
+			txbNombre.Location = new Point(274, 70);
 			txbNombre.Name = "txbNombre";
 			txbNombre.Size = new Size(344, 27);
 			txbNombre.TabIndex = 65;
-			// 
-			// btnBuscar
-			// 
-			btnBuscar.BackgroundImageLayout = ImageLayout.Stretch;
-			btnBuscar.Font = new Font("Segoe UI", 14F);
-			btnBuscar.Image = (Image)resources.GetObject("btnBuscar.Image");
-			btnBuscar.Location = new Point(270, 70);
-			btnBuscar.Name = "btnBuscar";
-			btnBuscar.Size = new Size(28, 27);
-			btnBuscar.TabIndex = 64;
-			btnBuscar.TextAlign = ContentAlignment.MiddleRight;
-			btnBuscar.UseVisualStyleBackColor = true;
 			// 
 			// txbCodigo
 			// 
@@ -185,26 +177,12 @@
 			label6.TabIndex = 56;
 			label6.Text = "Importe del Abono :";
 			// 
-			// panel5
-			// 
-			panel5.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-			panel5.BackColor = Color.FromArgb(35, 103, 149);
-			panel5.BackgroundImage = (Image)resources.GetObject("panel5.BackgroundImage");
-			panel5.BackgroundImageLayout = ImageLayout.Stretch;
-			panel5.Controls.Add(pictureBox9);
-			panel5.Controls.Add(label5);
-			panel5.Controls.Add(label4);
-			panel5.Location = new Point(2, 2);
-			panel5.Name = "panel5";
-			panel5.Size = new Size(662, 118);
-			panel5.TabIndex = 29;
-			// 
 			// pictureBox9
 			// 
 			pictureBox9.BackColor = Color.Transparent;
 			pictureBox9.BackgroundImage = (Image)resources.GetObject("pictureBox9.BackgroundImage");
 			pictureBox9.BackgroundImageLayout = ImageLayout.Zoom;
-			pictureBox9.Location = new Point(4, 11);
+			pictureBox9.Location = new Point(14, 12);
 			pictureBox9.Name = "pictureBox9";
 			pictureBox9.Size = new Size(97, 90);
 			pictureBox9.TabIndex = 9;
@@ -215,8 +193,8 @@
 			label5.AutoSize = true;
 			label5.BackColor = Color.Transparent;
 			label5.Font = new Font("Segoe UI Semibold", 11.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
-			label5.ForeColor = Color.White;
-			label5.Location = new Point(130, 66);
+			label5.ForeColor = Color.Gray;
+			label5.Location = new Point(126, 62);
 			label5.Name = "label5";
 			label5.Size = new Size(499, 40);
 			label5.TabIndex = 8;
@@ -227,20 +205,12 @@
 			label4.AutoSize = true;
 			label4.BackColor = Color.Transparent;
 			label4.Font = new Font("Segoe UI Semibold", 24F, FontStyle.Bold, GraphicsUnit.Point, 0);
-			label4.ForeColor = Color.White;
-			label4.Location = new Point(117, 21);
+			label4.ForeColor = Color.FromArgb(31, 95, 145);
+			label4.Location = new Point(126, 9);
 			label4.Name = "label4";
 			label4.Size = new Size(458, 45);
 			label4.TabIndex = 8;
 			label4.Text = "Registrar Descuento Continuo";
-			// 
-			// cboTipoDeduccion
-			// 
-			cboTipoDeduccion.FormattingEnabled = true;
-			cboTipoDeduccion.Location = new Point(165, 112);
-			cboTipoDeduccion.Name = "cboTipoDeduccion";
-			cboTipoDeduccion.Size = new Size(235, 27);
-			cboTipoDeduccion.TabIndex = 83;
 			// 
 			// button1
 			// 
@@ -248,7 +218,7 @@
 			button1.ForeColor = Color.FromArgb(31, 95, 145);
 			button1.Image = (Image)resources.GetObject("button1.Image");
 			button1.ImageAlign = ContentAlignment.MiddleLeft;
-			button1.Location = new Point(533, 492);
+			button1.Location = new Point(533, 478);
 			button1.Name = "button1";
 			button1.Padding = new Padding(12, 0, 12, 0);
 			button1.Size = new Size(133, 41);
@@ -263,7 +233,7 @@
 			btnAgregar.ForeColor = Color.FromArgb(31, 95, 145);
 			btnAgregar.Image = (Image)resources.GetObject("btnAgregar.Image");
 			btnAgregar.ImageAlign = ContentAlignment.MiddleLeft;
-			btnAgregar.Location = new Point(363, 492);
+			btnAgregar.Location = new Point(363, 478);
 			btnAgregar.Name = "btnAgregar";
 			btnAgregar.Padding = new Padding(12, 0, 12, 0);
 			btnAgregar.Size = new Size(133, 41);
@@ -276,10 +246,13 @@
 			// 
 			AutoScaleDimensions = new SizeF(7F, 15F);
 			AutoScaleMode = AutoScaleMode.Font;
-			ClientSize = new Size(673, 545);
+			BackColor = Color.FromArgb(244, 247, 251);
+			ClientSize = new Size(673, 528);
+			Controls.Add(pictureBox9);
+			Controls.Add(label5);
+			Controls.Add(label4);
 			Controls.Add(button1);
 			Controls.Add(btnAgregar);
-			Controls.Add(panel5);
 			Controls.Add(groupBox1);
 			Icon = (Icon)resources.GetObject("$this.Icon");
 			Name = "FrmRegistroContinuo";
@@ -287,10 +260,9 @@
 			groupBox1.ResumeLayout(false);
 			groupBox1.PerformLayout();
 			((System.ComponentModel.ISupportInitialize)nud).EndInit();
-			panel5.ResumeLayout(false);
-			panel5.PerformLayout();
 			((System.ComponentModel.ISupportInitialize)pictureBox9).EndInit();
 			ResumeLayout(false);
+			PerformLayout();
 		}
 
 		#endregion
@@ -301,13 +273,11 @@
 		private Label label10;
 		public TextBox txbImporte;
 		private TextBox txbNombre;
-		public Button btnBuscar;
 		public TextBox txbCodigo;
 		private Label label11;
 		private Label label8;
 		private Label label20;
 		private Label label6;
-		private Panel panel5;
 		private PictureBox pictureBox9;
 		private Label label5;
 		private Label label4;

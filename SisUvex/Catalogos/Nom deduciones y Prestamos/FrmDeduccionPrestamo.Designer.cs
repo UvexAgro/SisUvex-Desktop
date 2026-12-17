@@ -31,21 +31,23 @@
 			System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmDeduccionPrestamo));
 			panel5 = new Panel();
 			pictureBox9 = new PictureBox();
-			label5 = new Label();
-			label4 = new Label();
+			lblSubtitulo = new Label();
+			lblTitulo = new Label();
 			groupBox1 = new GroupBox();
-			cbActivo = new CheckBox();
+			txbId = new TextBox();
+			label4 = new Label();
+			nudCondonado = new NumericUpDown();
+			nudPeriodico = new NumericUpDown();
+			nudActual = new NumericUpDown();
+			nudInicial = new NumericUpDown();
+			txbAutorizo = new TextBox();
+			chkActivo = new CheckBox();
 			txbMotivo = new TextBox();
 			label10 = new Label();
 			label9 = new Label();
-			this.txbCondonado = new TextBox();
-			this.txbPeriodico = new TextBox();
 			label7 = new Label();
 			label1 = new Label();
 			label3 = new Label();
-			cboAutorizo = new ComboBox();
-			txbActual = new TextBox();
-			txbInicial = new TextBox();
 			label2 = new Label();
 			dtpFechaAplicacion = new DateTimePicker();
 			txbNombre = new TextBox();
@@ -57,10 +59,14 @@
 			cboTipoDeducion = new ComboBox();
 			label6 = new Label();
 			btnAgregar = new Button();
-			button1 = new Button();
+			btnCancelar = new Button();
 			panel5.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)pictureBox9).BeginInit();
 			groupBox1.SuspendLayout();
+			((System.ComponentModel.ISupportInitialize)nudCondonado).BeginInit();
+			((System.ComponentModel.ISupportInitialize)nudPeriodico).BeginInit();
+			((System.ComponentModel.ISupportInitialize)nudActual).BeginInit();
+			((System.ComponentModel.ISupportInitialize)nudInicial).BeginInit();
 			SuspendLayout();
 			// 
 			// panel5
@@ -70,11 +76,11 @@
 			panel5.BackgroundImage = (Image)resources.GetObject("panel5.BackgroundImage");
 			panel5.BackgroundImageLayout = ImageLayout.Stretch;
 			panel5.Controls.Add(pictureBox9);
-			panel5.Controls.Add(label5);
-			panel5.Controls.Add(label4);
+			panel5.Controls.Add(lblSubtitulo);
+			panel5.Controls.Add(lblTitulo);
 			panel5.Location = new Point(1, 2);
 			panel5.Name = "panel5";
-			panel5.Size = new Size(678, 118);
+			panel5.Size = new Size(670, 118);
 			panel5.TabIndex = 16;
 			// 
 			// pictureBox9
@@ -88,45 +94,47 @@
 			pictureBox9.TabIndex = 9;
 			pictureBox9.TabStop = false;
 			// 
-			// label5
+			// lblSubtitulo
 			// 
-			label5.AutoSize = true;
-			label5.BackColor = Color.Transparent;
-			label5.Font = new Font("Segoe UI Semibold", 11.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
-			label5.ForeColor = Color.White;
-			label5.Location = new Point(117, 66);
-			label5.Name = "label5";
-			label5.Size = new Size(488, 20);
-			label5.TabIndex = 8;
-			label5.Text = "Captura los datos del préstamo y define sus condiciones de descuento.";
+			lblSubtitulo.AutoSize = true;
+			lblSubtitulo.BackColor = Color.Transparent;
+			lblSubtitulo.Font = new Font("Segoe UI Semibold", 11.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
+			lblSubtitulo.ForeColor = Color.White;
+			lblSubtitulo.Location = new Point(117, 66);
+			lblSubtitulo.Name = "lblSubtitulo";
+			lblSubtitulo.Size = new Size(488, 20);
+			lblSubtitulo.TabIndex = 8;
+			lblSubtitulo.Text = "Captura los datos del préstamo y define sus condiciones de descuento.";
 			// 
-			// label4
+			// lblTitulo
 			// 
-			label4.AutoSize = true;
-			label4.BackColor = Color.Transparent;
-			label4.Font = new Font("Segoe UI Semibold", 24F, FontStyle.Bold, GraphicsUnit.Point, 0);
-			label4.ForeColor = Color.White;
-			label4.Location = new Point(105, 12);
-			label4.Name = "label4";
-			label4.Size = new Size(271, 45);
-			label4.TabIndex = 8;
-			label4.Text = "Agregar Pestamo";
+			lblTitulo.AutoSize = true;
+			lblTitulo.BackColor = Color.Transparent;
+			lblTitulo.Font = new Font("Segoe UI Semibold", 24F, FontStyle.Bold, GraphicsUnit.Point, 0);
+			lblTitulo.ForeColor = Color.White;
+			lblTitulo.Location = new Point(105, 12);
+			lblTitulo.Name = "lblTitulo";
+			lblTitulo.Size = new Size(271, 45);
+			lblTitulo.TabIndex = 8;
+			lblTitulo.Text = "Agregar Pestamo";
 			// 
 			// groupBox1
 			// 
 			groupBox1.BackColor = Color.White;
-			groupBox1.Controls.Add(cbActivo);
+			groupBox1.Controls.Add(txbId);
+			groupBox1.Controls.Add(label4);
+			groupBox1.Controls.Add(nudCondonado);
+			groupBox1.Controls.Add(nudPeriodico);
+			groupBox1.Controls.Add(nudActual);
+			groupBox1.Controls.Add(nudInicial);
+			groupBox1.Controls.Add(txbAutorizo);
+			groupBox1.Controls.Add(chkActivo);
 			groupBox1.Controls.Add(txbMotivo);
 			groupBox1.Controls.Add(label10);
 			groupBox1.Controls.Add(label9);
-			groupBox1.Controls.Add(this.txbCondonado);
-			groupBox1.Controls.Add(this.txbPeriodico);
 			groupBox1.Controls.Add(label7);
 			groupBox1.Controls.Add(label1);
 			groupBox1.Controls.Add(label3);
-			groupBox1.Controls.Add(cboAutorizo);
-			groupBox1.Controls.Add(txbActual);
-			groupBox1.Controls.Add(txbInicial);
 			groupBox1.Controls.Add(label2);
 			groupBox1.Controls.Add(dtpFechaAplicacion);
 			groupBox1.Controls.Add(txbNombre);
@@ -139,25 +147,95 @@
 			groupBox1.Controls.Add(label6);
 			groupBox1.Font = new Font("Tahoma", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
 			groupBox1.ForeColor = Color.FromArgb(31, 95, 145);
-			groupBox1.Location = new Point(5, 126);
+			groupBox1.Location = new Point(7, 126);
 			groupBox1.Name = "groupBox1";
-			groupBox1.Size = new Size(664, 486);
+			groupBox1.Size = new Size(664, 519);
 			groupBox1.TabIndex = 20;
 			groupBox1.TabStop = false;
 			groupBox1.Text = "Datos del Prestamo";
 			// 
-			// cbActivo
+			// txbId
 			// 
-			cbActivo.AutoSize = true;
-			cbActivo.Location = new Point(154, 232);
-			cbActivo.Name = "cbActivo";
-			cbActivo.Size = new Size(15, 14);
-			cbActivo.TabIndex = 78;
-			cbActivo.UseVisualStyleBackColor = true;
+			txbId.Location = new Point(154, 40);
+			txbId.MaxLength = 6;
+			txbId.Name = "txbId";
+			txbId.Size = new Size(134, 27);
+			txbId.TabIndex = 88;
+			// 
+			// label4
+			// 
+			label4.AutoSize = true;
+			label4.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
+			label4.ForeColor = Color.FromArgb(31, 95, 145);
+			label4.Location = new Point(112, 50);
+			label4.Name = "label4";
+			label4.Size = new Size(27, 17);
+			label4.TabIndex = 87;
+			label4.Text = "Id :";
+			// 
+			// nudCondonado
+			// 
+			nudCondonado.DecimalPlaces = 2;
+			nudCondonado.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
+			nudCondonado.Increment = new decimal(new int[] { 1, 0, 0, 131072 });
+			nudCondonado.Location = new Point(500, 224);
+			nudCondonado.Maximum = new decimal(new int[] { 1410065407, 2, 0, 0 });
+			nudCondonado.Name = "nudCondonado";
+			nudCondonado.Size = new Size(100, 25);
+			nudCondonado.TabIndex = 86;
+			// 
+			// nudPeriodico
+			// 
+			nudPeriodico.DecimalPlaces = 2;
+			nudPeriodico.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
+			nudPeriodico.Increment = new decimal(new int[] { 1, 0, 0, 131072 });
+			nudPeriodico.Location = new Point(500, 185);
+			nudPeriodico.Maximum = new decimal(new int[] { 1410065407, 2, 0, 0 });
+			nudPeriodico.Name = "nudPeriodico";
+			nudPeriodico.Size = new Size(100, 25);
+			nudPeriodico.TabIndex = 85;
+			// 
+			// nudActual
+			// 
+			nudActual.DecimalPlaces = 2;
+			nudActual.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
+			nudActual.Increment = new decimal(new int[] { 1, 0, 0, 131072 });
+			nudActual.Location = new Point(154, 224);
+			nudActual.Maximum = new decimal(new int[] { 1410065407, 2, 0, 0 });
+			nudActual.Name = "nudActual";
+			nudActual.Size = new Size(100, 25);
+			nudActual.TabIndex = 84;
+			// 
+			// nudInicial
+			// 
+			nudInicial.DecimalPlaces = 2;
+			nudInicial.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
+			nudInicial.Increment = new decimal(new int[] { 1, 0, 0, 131072 });
+			nudInicial.Location = new Point(154, 185);
+			nudInicial.Maximum = new decimal(new int[] { 1410065407, 2, 0, 0 });
+			nudInicial.Name = "nudInicial";
+			nudInicial.Size = new Size(100, 25);
+			nudInicial.TabIndex = 83;
+			// 
+			// txbAutorizo
+			// 
+			txbAutorizo.Location = new Point(154, 294);
+			txbAutorizo.Name = "txbAutorizo";
+			txbAutorizo.Size = new Size(484, 27);
+			txbAutorizo.TabIndex = 79;
+			// 
+			// chkActivo
+			// 
+			chkActivo.AutoSize = true;
+			chkActivo.Location = new Point(154, 267);
+			chkActivo.Name = "chkActivo";
+			chkActivo.Size = new Size(15, 14);
+			chkActivo.TabIndex = 78;
+			chkActivo.UseVisualStyleBackColor = true;
 			// 
 			// txbMotivo
 			// 
-			txbMotivo.Location = new Point(154, 310);
+			txbMotivo.Location = new Point(154, 345);
 			txbMotivo.Multiline = true;
 			txbMotivo.Name = "txbMotivo";
 			txbMotivo.Size = new Size(484, 146);
@@ -168,7 +246,7 @@
 			label10.AutoSize = true;
 			label10.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
 			label10.ForeColor = Color.FromArgb(31, 95, 145);
-			label10.Location = new Point(81, 310);
+			label10.Location = new Point(81, 345);
 			label10.Name = "label10";
 			label10.Size = new Size(58, 17);
 			label10.TabIndex = 75;
@@ -179,32 +257,18 @@
 			label9.AutoSize = true;
 			label9.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
 			label9.ForeColor = Color.FromArgb(31, 95, 145);
-			label9.Location = new Point(72, 269);
+			label9.Location = new Point(72, 304);
 			label9.Name = "label9";
 			label9.Size = new Size(67, 17);
 			label9.TabIndex = 74;
 			label9.Text = "Autorizo :";
-			// 
-			// txbCondonado
-			// 
-			this.txbCondonado.Location = new Point(500, 186);
-			this.txbCondonado.Name = "txbCondonado";
-			this.txbCondonado.Size = new Size(100, 27);
-			this.txbCondonado.TabIndex = 73;
-			// 
-			// txbPeriodico
-			// 
-			this.txbPeriodico.Location = new Point(500, 148);
-			this.txbPeriodico.Name = "txbPeriodico";
-			this.txbPeriodico.Size = new Size(100, 27);
-			this.txbPeriodico.TabIndex = 72;
 			// 
 			// label7
 			// 
 			label7.AutoSize = true;
 			label7.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
 			label7.ForeColor = Color.FromArgb(31, 95, 145);
-			label7.Location = new Point(355, 196);
+			label7.Location = new Point(355, 232);
 			label7.Name = "label7";
 			label7.Size = new Size(139, 17);
 			label7.TabIndex = 71;
@@ -215,7 +279,7 @@
 			label1.AutoSize = true;
 			label1.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
 			label1.ForeColor = Color.FromArgb(31, 95, 145);
-			label1.Location = new Point(86, 229);
+			label1.Location = new Point(86, 264);
 			label1.Name = "label1";
 			label1.Size = new Size(53, 17);
 			label1.TabIndex = 58;
@@ -226,41 +290,18 @@
 			label3.AutoSize = true;
 			label3.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
 			label3.ForeColor = Color.FromArgb(31, 95, 145);
-			label3.Location = new Point(370, 158);
+			label3.Location = new Point(370, 193);
 			label3.Name = "label3";
 			label3.Size = new Size(124, 17);
 			label3.TabIndex = 70;
 			label3.Text = "Importe Periodico :";
-			// 
-			// cboAutorizo
-			// 
-			cboAutorizo.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
-			cboAutorizo.FormattingEnabled = true;
-			cboAutorizo.Location = new Point(154, 261);
-			cboAutorizo.Name = "cboAutorizo";
-			cboAutorizo.Size = new Size(135, 25);
-			cboAutorizo.TabIndex = 55;
-			// 
-			// txbActual
-			// 
-			txbActual.Location = new Point(154, 186);
-			txbActual.Name = "txbActual";
-			txbActual.Size = new Size(100, 27);
-			txbActual.TabIndex = 69;
-			// 
-			// txbInicial
-			// 
-			txbInicial.Location = new Point(154, 148);
-			txbInicial.Name = "txbInicial";
-			txbInicial.Size = new Size(100, 27);
-			txbInicial.TabIndex = 68;
 			// 
 			// label2
 			// 
 			label2.AutoSize = true;
 			label2.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
 			label2.ForeColor = Color.FromArgb(31, 95, 145);
-			label2.Location = new Point(49, 196);
+			label2.Location = new Point(49, 232);
 			label2.Name = "label2";
 			label2.Size = new Size(90, 17);
 			label2.TabIndex = 67;
@@ -270,14 +311,15 @@
 			// 
 			dtpFechaAplicacion.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
 			dtpFechaAplicacion.Format = DateTimePickerFormat.Custom;
-			dtpFechaAplicacion.Location = new Point(154, 108);
+			dtpFechaAplicacion.Location = new Point(154, 143);
 			dtpFechaAplicacion.Name = "dtpFechaAplicacion";
 			dtpFechaAplicacion.Size = new Size(189, 25);
 			dtpFechaAplicacion.TabIndex = 66;
 			// 
 			// txbNombre
 			// 
-			txbNombre.Location = new Point(294, 38);
+			txbNombre.Enabled = false;
+			txbNombre.Location = new Point(294, 73);
 			txbNombre.Name = "txbNombre";
 			txbNombre.Size = new Size(344, 27);
 			txbNombre.TabIndex = 65;
@@ -287,26 +329,29 @@
 			btnBuscar.BackgroundImageLayout = ImageLayout.Stretch;
 			btnBuscar.Font = new Font("Segoe UI", 14F);
 			btnBuscar.Image = (Image)resources.GetObject("btnBuscar.Image");
-			btnBuscar.Location = new Point(260, 39);
+			btnBuscar.Location = new Point(260, 73);
 			btnBuscar.Name = "btnBuscar";
 			btnBuscar.Size = new Size(28, 27);
 			btnBuscar.TabIndex = 64;
 			btnBuscar.TextAlign = ContentAlignment.MiddleRight;
 			btnBuscar.UseVisualStyleBackColor = true;
+			btnBuscar.Click += btnBuscar_Click;
 			// 
 			// txbCodigo
 			// 
-			txbCodigo.Location = new Point(154, 39);
+			txbCodigo.Location = new Point(154, 73);
+			txbCodigo.MaxLength = 6;
 			txbCodigo.Name = "txbCodigo";
 			txbCodigo.Size = new Size(100, 27);
 			txbCodigo.TabIndex = 63;
+			txbCodigo.Leave += txbCodigo_Leave;
 			// 
 			// label11
 			// 
 			label11.AutoSize = true;
 			label11.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
 			label11.ForeColor = Color.FromArgb(31, 95, 145);
-			label11.Location = new Point(53, 158);
+			label11.Location = new Point(53, 193);
 			label11.Name = "label11";
 			label11.Size = new Size(86, 17);
 			label11.TabIndex = 60;
@@ -317,7 +362,7 @@
 			label8.AutoSize = true;
 			label8.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
 			label8.ForeColor = Color.FromArgb(31, 95, 145);
-			label8.Location = new Point(64, 49);
+			label8.Location = new Point(64, 83);
 			label8.Name = "label8";
 			label8.Size = new Size(75, 17);
 			label8.TabIndex = 62;
@@ -328,7 +373,7 @@
 			label20.AutoSize = true;
 			label20.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
 			label20.ForeColor = Color.FromArgb(31, 95, 145);
-			label20.Location = new Point(12, 83);
+			label20.Location = new Point(12, 118);
 			label20.Name = "label20";
 			label20.Size = new Size(127, 17);
 			label20.TabIndex = 54;
@@ -338,9 +383,9 @@
 			// 
 			cboTipoDeducion.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
 			cboTipoDeducion.FormattingEnabled = true;
-			cboTipoDeducion.Location = new Point(154, 75);
+			cboTipoDeducion.Location = new Point(154, 110);
 			cboTipoDeducion.Name = "cboTipoDeducion";
-			cboTipoDeducion.Size = new Size(189, 25);
+			cboTipoDeducion.Size = new Size(313, 25);
 			cboTipoDeducion.TabIndex = 59;
 			// 
 			// label6
@@ -348,7 +393,7 @@
 			label6.AutoSize = true;
 			label6.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
 			label6.ForeColor = Color.FromArgb(31, 95, 145);
-			label6.Location = new Point(5, 116);
+			label6.Location = new Point(5, 151);
 			label6.Name = "label6";
 			label6.Size = new Size(134, 17);
 			label6.TabIndex = 56;
@@ -360,7 +405,7 @@
 			btnAgregar.ForeColor = Color.FromArgb(31, 95, 145);
 			btnAgregar.Image = (Image)resources.GetObject("btnAgregar.Image");
 			btnAgregar.ImageAlign = ContentAlignment.MiddleLeft;
-			btnAgregar.Location = new Point(363, 615);
+			btnAgregar.Location = new Point(362, 662);
 			btnAgregar.Name = "btnAgregar";
 			btnAgregar.Padding = new Padding(12, 0, 12, 0);
 			btnAgregar.Size = new Size(133, 41);
@@ -368,29 +413,31 @@
 			btnAgregar.Text = "Guardar";
 			btnAgregar.TextAlign = ContentAlignment.MiddleRight;
 			btnAgregar.UseVisualStyleBackColor = true;
+			btnAgregar.Click += btnAgregar_Click;
 			// 
-			// button1
+			// btnCancelar
 			// 
-			button1.Font = new Font("Tahoma", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
-			button1.ForeColor = Color.FromArgb(31, 95, 145);
-			button1.Image = (Image)resources.GetObject("button1.Image");
-			button1.ImageAlign = ContentAlignment.MiddleLeft;
-			button1.Location = new Point(533, 615);
-			button1.Name = "button1";
-			button1.Padding = new Padding(12, 0, 12, 0);
-			button1.Size = new Size(133, 41);
-			button1.TabIndex = 22;
-			button1.Text = "Cancelar";
-			button1.TextAlign = ContentAlignment.MiddleRight;
-			button1.UseVisualStyleBackColor = true;
+			btnCancelar.Font = new Font("Tahoma", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
+			btnCancelar.ForeColor = Color.FromArgb(31, 95, 145);
+			btnCancelar.Image = (Image)resources.GetObject("btnCancelar.Image");
+			btnCancelar.ImageAlign = ContentAlignment.MiddleLeft;
+			btnCancelar.Location = new Point(532, 662);
+			btnCancelar.Name = "btnCancelar";
+			btnCancelar.Padding = new Padding(12, 0, 12, 0);
+			btnCancelar.Size = new Size(133, 41);
+			btnCancelar.TabIndex = 22;
+			btnCancelar.Text = "Cancelar";
+			btnCancelar.TextAlign = ContentAlignment.MiddleRight;
+			btnCancelar.UseVisualStyleBackColor = true;
+			btnCancelar.Click += btnCancelar_Click;
 			// 
 			// FrmDeduccionPrestamo
 			// 
 			AutoScaleDimensions = new SizeF(7F, 15F);
 			AutoScaleMode = AutoScaleMode.Font;
 			BackColor = Color.FromArgb(244, 247, 251);
-			ClientSize = new Size(681, 666);
-			Controls.Add(button1);
+			ClientSize = new Size(677, 715);
+			Controls.Add(btnCancelar);
 			Controls.Add(btnAgregar);
 			Controls.Add(groupBox1);
 			Controls.Add(panel5);
@@ -403,6 +450,10 @@
 			((System.ComponentModel.ISupportInitialize)pictureBox9).EndInit();
 			groupBox1.ResumeLayout(false);
 			groupBox1.PerformLayout();
+			((System.ComponentModel.ISupportInitialize)nudCondonado).EndInit();
+			((System.ComponentModel.ISupportInitialize)nudPeriodico).EndInit();
+			((System.ComponentModel.ISupportInitialize)nudActual).EndInit();
+			((System.ComponentModel.ISupportInitialize)nudInicial).EndInit();
 			ResumeLayout(false);
 		}
 
@@ -410,10 +461,8 @@
 
 		private Panel panel5;
 		private PictureBox pictureBox9;
-		private Label label5;
 		private Label label4;
 		private GroupBox groupBox1;
-		public ComboBox cboAutorizo;
 		private Label label20;
 		private Label label6;
 		public ComboBox cboTipoDeducion;
@@ -423,21 +472,25 @@
 		public Button btnBuscar;
 		public TextBox txbCodigo;
 		private Label label8;
-		public TextBox txbActual;
-		public TextBox txbInicial;
 		private Label label2;
-		private DateTimePicker dtpFechaAplicacion;
 		public TextBox textBox2;
-		public TextBox textBox1;
+		public TextBox txbId;
 		private Label label7;
 		private Label label3;
 		private Label label10;
 		private Label label9;
-		private CheckBox cbActivo;
-		private TextBox txbMotivo;
 		public Button btnAgregar;
-		public Button button1;
+		public Button btnCancelar;
 		public TextBox txbCondonado;
-		public TextBox txbPeriodico;
+		public Label lblTitulo;
+		public Label lblSubtitulo;
+		public TextBox txbAutorizo;
+		public NumericUpDown nudPeriodico;
+		public NumericUpDown nudActual;
+		public NumericUpDown nudInicial;
+		public NumericUpDown nudCondonado;
+		public TextBox txbMotivo;
+		public CheckBox chkActivo;
+		public DateTimePicker dtpFechaAplicacion;
 	}
 }

@@ -29,18 +29,20 @@
 		private void InitializeComponent()
 		{
 			System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmRegistroAbono));
-			panel5 = new Panel();
 			pictureBox9 = new PictureBox();
 			label5 = new Label();
 			label4 = new Label();
 			groupBox1 = new GroupBox();
-			cbActivo = new CheckBox();
+			nudAbono = new NumericUpDown();
+			txbCondonador = new TextBox();
+			label2 = new Label();
+			txbActual = new TextBox();
+			chkCondonado = new CheckBox();
 			txbObservaciones = new TextBox();
 			label10 = new Label();
 			label1 = new Label();
-			txbImporte = new TextBox();
+			txbId = new TextBox();
 			txbNombre = new TextBox();
-			btnBuscar = new Button();
 			txbCodigo = new TextBox();
 			label11 = new Label();
 			label8 = new Label();
@@ -48,36 +50,17 @@
 			label6 = new Label();
 			button1 = new Button();
 			btnAgregar = new Button();
-			txbActual = new TextBox();
-			label2 = new Label();
-			textBox1 = new TextBox();
-			nud = new NumericUpDown();
-			panel5.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)pictureBox9).BeginInit();
 			groupBox1.SuspendLayout();
-			((System.ComponentModel.ISupportInitialize)nud).BeginInit();
+			((System.ComponentModel.ISupportInitialize)nudAbono).BeginInit();
 			SuspendLayout();
-			// 
-			// panel5
-			// 
-			panel5.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-			panel5.BackColor = Color.FromArgb(35, 103, 149);
-			panel5.BackgroundImage = (Image)resources.GetObject("panel5.BackgroundImage");
-			panel5.BackgroundImageLayout = ImageLayout.Stretch;
-			panel5.Controls.Add(pictureBox9);
-			panel5.Controls.Add(label5);
-			panel5.Controls.Add(label4);
-			panel5.Location = new Point(2, 2);
-			panel5.Name = "panel5";
-			panel5.Size = new Size(667, 118);
-			panel5.TabIndex = 26;
 			// 
 			// pictureBox9
 			// 
 			pictureBox9.BackColor = Color.Transparent;
 			pictureBox9.BackgroundImage = (Image)resources.GetObject("pictureBox9.BackgroundImage");
 			pictureBox9.BackgroundImageLayout = ImageLayout.Zoom;
-			pictureBox9.Location = new Point(4, 11);
+			pictureBox9.Location = new Point(12, 12);
 			pictureBox9.Name = "pictureBox9";
 			pictureBox9.Size = new Size(97, 90);
 			pictureBox9.TabIndex = 9;
@@ -87,11 +70,11 @@
 			// 
 			label5.AutoSize = true;
 			label5.BackColor = Color.Transparent;
-			label5.Font = new Font("Segoe UI Semibold", 11.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
-			label5.ForeColor = Color.White;
-			label5.Location = new Point(117, 66);
+			label5.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
+			label5.ForeColor = Color.Gray;
+			label5.Location = new Point(133, 57);
 			label5.Name = "label5";
-			label5.Size = new Size(457, 40);
+			label5.Size = new Size(402, 34);
 			label5.TabIndex = 8;
 			label5.Text = "Registra los pagos realizados por el empleado y actualiza el saldo \r\npendiente de su préstamo";
 			// 
@@ -100,8 +83,8 @@
 			label4.AutoSize = true;
 			label4.BackColor = Color.Transparent;
 			label4.Font = new Font("Segoe UI Semibold", 24F, FontStyle.Bold, GraphicsUnit.Point, 0);
-			label4.ForeColor = Color.White;
-			label4.Location = new Point(117, 11);
+			label4.ForeColor = Color.FromArgb(31, 95, 145);
+			label4.Location = new Point(133, 12);
 			label4.Name = "label4";
 			label4.Size = new Size(291, 45);
 			label4.TabIndex = 8;
@@ -110,17 +93,16 @@
 			// groupBox1
 			// 
 			groupBox1.BackColor = Color.White;
-			groupBox1.Controls.Add(nud);
-			groupBox1.Controls.Add(textBox1);
+			groupBox1.Controls.Add(nudAbono);
+			groupBox1.Controls.Add(txbCondonador);
 			groupBox1.Controls.Add(label2);
 			groupBox1.Controls.Add(txbActual);
-			groupBox1.Controls.Add(cbActivo);
+			groupBox1.Controls.Add(chkCondonado);
 			groupBox1.Controls.Add(txbObservaciones);
 			groupBox1.Controls.Add(label10);
 			groupBox1.Controls.Add(label1);
-			groupBox1.Controls.Add(txbImporte);
+			groupBox1.Controls.Add(txbId);
 			groupBox1.Controls.Add(txbNombre);
-			groupBox1.Controls.Add(btnBuscar);
 			groupBox1.Controls.Add(txbCodigo);
 			groupBox1.Controls.Add(label11);
 			groupBox1.Controls.Add(label8);
@@ -128,21 +110,57 @@
 			groupBox1.Controls.Add(label6);
 			groupBox1.Font = new Font("Tahoma", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
 			groupBox1.ForeColor = Color.FromArgb(31, 95, 145);
-			groupBox1.Location = new Point(2, 126);
+			groupBox1.Location = new Point(2, 112);
 			groupBox1.Name = "groupBox1";
 			groupBox1.Size = new Size(664, 402);
 			groupBox1.TabIndex = 27;
 			groupBox1.TabStop = false;
 			groupBox1.Text = "Datos del Registro";
 			// 
-			// cbActivo
+			// nudAbono
 			// 
-			cbActivo.AutoSize = true;
-			cbActivo.Location = new Point(155, 189);
-			cbActivo.Name = "cbActivo";
-			cbActivo.Size = new Size(15, 14);
-			cbActivo.TabIndex = 78;
-			cbActivo.UseVisualStyleBackColor = true;
+			nudAbono.DecimalPlaces = 2;
+			nudAbono.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
+			nudAbono.Increment = new decimal(new int[] { 1, 0, 0, 131072 });
+			nudAbono.Location = new Point(155, 150);
+			nudAbono.Maximum = new decimal(new int[] { 1410065407, 2, 0, 0 });
+			nudAbono.Name = "nudAbono";
+			nudAbono.Size = new Size(100, 25);
+			nudAbono.TabIndex = 82;
+			// 
+			// txbCondonador
+			// 
+			txbCondonador.Location = new Point(155, 214);
+			txbCondonador.Name = "txbCondonador";
+			txbCondonador.Size = new Size(484, 27);
+			txbCondonador.TabIndex = 81;
+			// 
+			// label2
+			// 
+			label2.AutoSize = true;
+			label2.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
+			label2.ForeColor = Color.FromArgb(31, 95, 145);
+			label2.Location = new Point(44, 224);
+			label2.Name = "label2";
+			label2.Size = new Size(91, 17);
+			label2.TabIndex = 80;
+			label2.Text = "Condonador :";
+			// 
+			// txbActual
+			// 
+			txbActual.Location = new Point(155, 107);
+			txbActual.Name = "txbActual";
+			txbActual.Size = new Size(100, 27);
+			txbActual.TabIndex = 79;
+			// 
+			// chkCondonado
+			// 
+			chkCondonado.AutoSize = true;
+			chkCondonado.Location = new Point(155, 189);
+			chkCondonado.Name = "chkCondonado";
+			chkCondonado.Size = new Size(15, 14);
+			chkCondonado.TabIndex = 78;
+			chkCondonado.UseVisualStyleBackColor = true;
 			// 
 			// txbObservaciones
 			// 
@@ -174,34 +192,26 @@
 			label1.TabIndex = 58;
 			label1.Text = "Es Condonado :";
 			// 
-			// txbImporte
+			// txbId
 			// 
-			txbImporte.Location = new Point(155, 34);
-			txbImporte.Name = "txbImporte";
-			txbImporte.Size = new Size(100, 27);
-			txbImporte.TabIndex = 68;
+			txbId.Enabled = false;
+			txbId.Location = new Point(155, 34);
+			txbId.MaxLength = 20;
+			txbId.Name = "txbId";
+			txbId.Size = new Size(132, 27);
+			txbId.TabIndex = 68;
 			// 
 			// txbNombre
 			// 
-			txbNombre.Location = new Point(294, 70);
+			txbNombre.Enabled = false;
+			txbNombre.Location = new Point(261, 70);
 			txbNombre.Name = "txbNombre";
 			txbNombre.Size = new Size(344, 27);
 			txbNombre.TabIndex = 65;
 			// 
-			// btnBuscar
-			// 
-			btnBuscar.BackgroundImageLayout = ImageLayout.Stretch;
-			btnBuscar.Font = new Font("Segoe UI", 14F);
-			btnBuscar.Image = (Image)resources.GetObject("btnBuscar.Image");
-			btnBuscar.Location = new Point(260, 70);
-			btnBuscar.Name = "btnBuscar";
-			btnBuscar.Size = new Size(28, 27);
-			btnBuscar.TabIndex = 64;
-			btnBuscar.TextAlign = ContentAlignment.MiddleRight;
-			btnBuscar.UseVisualStyleBackColor = true;
-			// 
 			// txbCodigo
 			// 
+			txbCodigo.Enabled = false;
 			txbCodigo.Location = new Point(155, 70);
 			txbCodigo.Name = "txbCodigo";
 			txbCodigo.Size = new Size(100, 27);
@@ -257,7 +267,7 @@
 			button1.ForeColor = Color.FromArgb(31, 95, 145);
 			button1.Image = (Image)resources.GetObject("button1.Image");
 			button1.ImageAlign = ContentAlignment.MiddleLeft;
-			button1.Location = new Point(524, 534);
+			button1.Location = new Point(529, 521);
 			button1.Name = "button1";
 			button1.Padding = new Padding(12, 0, 12, 0);
 			button1.Size = new Size(133, 41);
@@ -265,6 +275,7 @@
 			button1.Text = "Cancelar";
 			button1.TextAlign = ContentAlignment.MiddleRight;
 			button1.UseVisualStyleBackColor = true;
+			button1.Click += button1_Click;
 			// 
 			// btnAgregar
 			// 
@@ -272,7 +283,7 @@
 			btnAgregar.ForeColor = Color.FromArgb(31, 95, 145);
 			btnAgregar.Image = (Image)resources.GetObject("btnAgregar.Image");
 			btnAgregar.ImageAlign = ContentAlignment.MiddleLeft;
-			btnAgregar.Location = new Point(354, 534);
+			btnAgregar.Location = new Point(359, 521);
 			btnAgregar.Name = "btnAgregar";
 			btnAgregar.Padding = new Padding(12, 0, 12, 0);
 			btnAgregar.Size = new Size(133, 41);
@@ -280,78 +291,41 @@
 			btnAgregar.Text = "Guardar";
 			btnAgregar.TextAlign = ContentAlignment.MiddleRight;
 			btnAgregar.UseVisualStyleBackColor = true;
-			// 
-			// txbActual
-			// 
-			txbActual.Location = new Point(155, 107);
-			txbActual.Name = "txbActual";
-			txbActual.Size = new Size(100, 27);
-			txbActual.TabIndex = 79;
-			// 
-			// label2
-			// 
-			label2.AutoSize = true;
-			label2.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
-			label2.ForeColor = Color.FromArgb(31, 95, 145);
-			label2.Location = new Point(44, 224);
-			label2.Name = "label2";
-			label2.Size = new Size(91, 17);
-			label2.TabIndex = 80;
-			label2.Text = "Condonador :";
-			// 
-			// textBox1
-			// 
-			textBox1.Location = new Point(155, 214);
-			textBox1.Name = "textBox1";
-			textBox1.Size = new Size(100, 27);
-			textBox1.TabIndex = 81;
-			// 
-			// nud
-			// 
-			nud.DecimalPlaces = 2;
-			nud.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
-			nud.Increment = new decimal(new int[] { 1, 0, 0, 131072 });
-			nud.Location = new Point(155, 150);
-			nud.Maximum = new decimal(new int[] { 1410065407, 2, 0, 0 });
-			nud.Name = "nud";
-			nud.Size = new Size(100, 25);
-			nud.TabIndex = 82;
+			btnAgregar.Click += btnAgregar_Click;
 			// 
 			// FrmRegistroAbono
 			// 
 			AutoScaleDimensions = new SizeF(7F, 15F);
 			AutoScaleMode = AutoScaleMode.Font;
-			ClientSize = new Size(669, 591);
+			BackColor = Color.FromArgb(244, 247, 251);
+			ClientSize = new Size(669, 569);
+			Controls.Add(pictureBox9);
+			Controls.Add(label5);
+			Controls.Add(label4);
 			Controls.Add(button1);
 			Controls.Add(btnAgregar);
 			Controls.Add(groupBox1);
-			Controls.Add(panel5);
 			Icon = (Icon)resources.GetObject("$this.Icon");
 			Name = "FrmRegistroAbono";
 			Text = "Registrar Abono de Prestamo";
-			panel5.ResumeLayout(false);
-			panel5.PerformLayout();
+			Load += FrmRegistroAbono_Load;
 			((System.ComponentModel.ISupportInitialize)pictureBox9).EndInit();
 			groupBox1.ResumeLayout(false);
 			groupBox1.PerformLayout();
-			((System.ComponentModel.ISupportInitialize)nud).EndInit();
+			((System.ComponentModel.ISupportInitialize)nudAbono).EndInit();
 			ResumeLayout(false);
+			PerformLayout();
 		}
 
 		#endregion
-
-		private Panel panel5;
 		private PictureBox pictureBox9;
 		private Label label5;
 		private Label label4;
 		private GroupBox groupBox1;
-		private CheckBox cbActivo;
 		private TextBox txbObservaciones;
 		private Label label10;
 		private Label label1;
-		public TextBox txbImporte;
-		private TextBox txbNombre;
-		public Button btnBuscar;
+		public TextBox txbId;
 		public TextBox txbCodigo;
 		private Label label11;
 		private Label label8;
@@ -359,9 +333,12 @@
 		private Label label6;
 		public Button button1;
 		public Button btnAgregar;
-		public TextBox textBox1;
+		public TextBox txbCondonador;
 		private Label label2;
 		public TextBox txbActual;
 		private NumericUpDown nud;
+		public TextBox txbNombre;
+		public NumericUpDown nudAbono;
+		public CheckBox chkCondonado;
 	}
 }
