@@ -627,7 +627,12 @@ namespace SisUvex
 
         private void númerosEmpleadosToolStripMenuItem_Click(object sender, EventArgs e)
         {
+            if (!User.HasViewCatalogsPermission())
+                return;
 
+            Nomina.CONTRATO.Nom_employees_pairNumber_WorkGroup.FrmNomEmployesPairNumberWgp cat = new();
+            cat.WindowState = FormWindowState.Maximized;
+            AbrirVentanaHijo(cat);
         }
 
         private void cajasPorCuadrillaToolStripMenuItem_Click(object sender, EventArgs e)
@@ -656,22 +661,10 @@ namespace SisUvex
 
         private void viejoToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            if (!User.HasViewCatalogsPermission())
-                return;
-
-            Nomina.CONTRATO.Nom_employees_pairNumber.FrmNomEmployesPairNumber cat = new();
-            cat.WindowState = FormWindowState.Maximized;
-            AbrirVentanaHijo(cat);
         }
 
         private void nuevoporAnotadorToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            if (!User.HasViewCatalogsPermission())
-                return;
-
-            Nomina.CONTRATO.Nom_employees_pairNumber_WorkGroup.FrmNomEmployesPairNumberWgp cat = new();
-            cat.WindowState = FormWindowState.Maximized;
-            AbrirVentanaHijo(cat);
         }
 
         private void leyendaDeEtiquetaToolStripMenuItem_Click(object sender, EventArgs e)
