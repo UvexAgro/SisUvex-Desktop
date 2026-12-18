@@ -424,9 +424,16 @@ namespace SisUvex
 
         private void reporteDeAsistenciaToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            Nomina.Asistencia_contrato.Consulta.FrmPayrollAttendance cat = new();
+            if (!User.HasViewCatalogsPermission())
+                return;
+
+            Nomina.CONTRATO.Attendance.FrmPayrollAttendance cat = new();
             cat.WindowState = FormWindowState.Maximized;
-            AbrirVentanaHijo(cat, 3);
+            AbrirVentanaHijo(cat);
+
+            //Nomina.Asistencia_contrato.Consulta.FrmPayrollAttendance cat = new();
+            //cat.WindowState = FormWindowState.Maximized;
+            //AbrirVentanaHijo(cat, 3);
         }
 
         private void reporteToolStripMenuItem_Click(object sender, EventArgs e)
@@ -627,7 +634,12 @@ namespace SisUvex
 
         private void númerosEmpleadosToolStripMenuItem_Click(object sender, EventArgs e)
         {
+            if (!User.HasViewCatalogsPermission())
+                return;
 
+            Nomina.CONTRATO.Nom_employees_pairNumber_WorkGroup.FrmNomEmployesPairNumberWgp cat = new();
+            cat.WindowState = FormWindowState.Maximized;
+            AbrirVentanaHijo(cat);
         }
 
         private void cajasPorCuadrillaToolStripMenuItem_Click(object sender, EventArgs e)
@@ -656,22 +668,10 @@ namespace SisUvex
 
         private void viejoToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            if (!User.HasViewCatalogsPermission())
-                return;
-
-            Nomina.CONTRATO.Nom_employees_pairNumber.FrmNomEmployesPairNumber cat = new();
-            cat.WindowState = FormWindowState.Maximized;
-            AbrirVentanaHijo(cat);
         }
 
         private void nuevoporAnotadorToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            if (!User.HasViewCatalogsPermission())
-                return;
-
-            Nomina.CONTRATO.Nom_employees_pairNumber_WorkGroup.FrmNomEmployesPairNumberWgp cat = new();
-            cat.WindowState = FormWindowState.Maximized;
-            AbrirVentanaHijo(cat);
         }
 
         private void leyendaDeEtiquetaToolStripMenuItem_Click(object sender, EventArgs e)
@@ -981,6 +981,16 @@ namespace SisUvex
             Nomina.Employees.IdEmployeesGenerator.FrmIdEmployeeGenerator cat = new();
             cat.WindowState = FormWindowState.Maximized;
             AbrirVentanaHijo(cat);
+        }
+
+        private void registroPlantasPorLoteToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (!User.HasCreateRecordsPermission())
+                return;
+
+            Catalogos.Lot.GrowPlantsRowLot.PlantsRowLotExcelImport.FrmPlantsRowLotExcelImport frm = new();
+            frm.WindowState = FormWindowState.Maximized;
+            AbrirVentanaHijo(frm);
         }
     }
 }

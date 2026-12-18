@@ -182,17 +182,17 @@ namespace SisUvex.Nomina.Reloj_Checador_de_Campo
 			DataTable dt = new DataTable();
 
 			string query = @"
-        SELECT
-            id_period,
-            c_sequence_per,
-            d_startDate_per,
-            d_endDate_per,
-            v_name_per
-        FROM dbo.Payroll_AttendancePeriod
-        WHERE id_period = @id_period
-        ORDER BY
-            TRY_CONVERT(INT, c_sequence_per) DESC,
-            d_startDate_per DESC;";
+			SELECT
+				id_period,
+				c_sequence_per,
+				d_startDate_per,
+				d_endDate_per,
+				v_name_per
+			FROM dbo.Payroll_AttendancePeriod
+			WHERE c_active = '1'
+			  AND id_period = @id_period
+			  AND CAST(d_startDate_per AS DATE) <= CAST(GETDATE() AS DATE)
+			ORDER BY d_startDate_per DESC";
 
 			try
 			{

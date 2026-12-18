@@ -250,6 +250,7 @@ namespace SisUvex.Catalogos.Nom_Deducciones
 				sql.CloseConectionWrite();
 			}
 		}
+
 		public (bool, string) DeleteNomDeductions()
 		{
 			SQLControl sql = new SQLControl();
@@ -262,13 +263,12 @@ namespace SisUvex.Catalogos.Nom_Deducciones
 				{
 					try
 					{
-						// ELIMINAR DE SISUVEX
-						string querySisUvex = @"
+						string query = @"
                     DELETE FROM SisUvex.dbo.Nom_Deduccion
                     WHERE id_deduccion = @id;";
 
 						using (SqlCommand cmd = new SqlCommand(
-							querySisUvex, sql.cnn, transaction))
+							query, sql.cnn, transaction))
 						{
 							cmd.Parameters.Add("@id", SqlDbType.Char, 2).Value =
 								id_deduccion;
@@ -276,25 +276,12 @@ namespace SisUvex.Catalogos.Nom_Deducciones
 							int filas = cmd.ExecuteNonQuery();
 
 							if (filas == 0)
-								throw new Exception("No se encontró la deducción en SisUvex.");
+								throw new Exception(
+									"No se encontró la deducción en SisUvex.");
 						}
 
-						// ELIMINAR DE AGROSMART
-						string queryAgroSmart = @"
-                    DELETE FROM AgroSmart_SanAndres.dbo.nomdeduccion
-                    WHERE c_codigo_ded = @id;";
-
-						using (SqlCommand cmd = new SqlCommand(
-							queryAgroSmart, sql.cnn, transaction))
-						{
-							cmd.Parameters.Add("@id", SqlDbType.Char, 2).Value =
-								id_deduccion;
-
-							int filas = cmd.ExecuteNonQuery();
-
-							if (filas == 0)
-								throw new Exception("No se encontró la deducción en AgroSmart.");
-						}
+						// El trigger elimina automáticamente
+						// la deducción de AgroSmart.
 
 						transaction.Commit();
 

@@ -65,6 +65,7 @@ namespace SisUvex
             variedadToolStripMenuItem = new ToolStripMenuItem();
             loteToolStripMenuItem = new ToolStripMenuItem();
             tamañoToolStripMenuItem1 = new ToolStripMenuItem();
+            registroPlantasPorLoteToolStripMenuItem = new ToolStripMenuItem();
             nominaToolStripMenuItem = new ToolStripMenuItem();
             actividadesDeTemporadaToolStripMenuItem = new ToolStripMenuItem();
             departamentoToolStripMenuItem = new ToolStripMenuItem();
@@ -128,6 +129,7 @@ namespace SisUvex
             actualizarDatosDeEmpleadosPorExcelAgrosmartToolStripMenuItem = new ToolStripMenuItem();
             altaDeEmpleadosSinRegistroToolStripMenuItem = new ToolStripMenuItem();
             sUAToolStripMenuItem = new ToolStripMenuItem();
+            generarCódigosDeEmpleadosToolStripMenuItem = new ToolStripMenuItem();
             nominaDeCampoToolStripMenuItem = new ToolStripMenuItem();
             relojChecadorToolStripMenuItem = new ToolStripMenuItem();
             listasDeCuadrillasToolStripMenuItem = new ToolStripMenuItem();
@@ -163,8 +165,6 @@ namespace SisUvex
             reporteDeAsistenciaToolStripMenuItem = new ToolStripMenuItem();
             reporteToolStripMenuItem = new ToolStripMenuItem();
             númerosEmpleadosToolStripMenuItem = new ToolStripMenuItem();
-            viejoToolStripMenuItem = new ToolStripMenuItem();
-            nuevoporAnotadorToolStripMenuItem = new ToolStripMenuItem();
             cajasPorCuadrillaToolStripMenuItem = new ToolStripMenuItem();
             cajasPorEmpleadoToolStripMenuItem = new ToolStripMenuItem();
             cajasPorEmpleadoDetalladoToolStripMenuItem = new ToolStripMenuItem();
@@ -195,7 +195,6 @@ namespace SisUvex
             statusStrip1 = new StatusStrip();
             tsslUsuario = new ToolStripStatusLabel();
             nombreYCódigo2x1ToolStripMenuItem = new ToolStripMenuItem();
-            generarCódigosDeEmpleadosToolStripMenuItem = new ToolStripMenuItem();
             contextMenuStrip1.SuspendLayout();
             menuStrip1.SuspendLayout();
             statusStrip1.SuspendLayout();
@@ -422,37 +421,44 @@ namespace SisUvex
             // 
             // frutaPlantaToolStripMenuItem
             // 
-            frutaPlantaToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { variedadToolStripMenuItem, loteToolStripMenuItem, tamañoToolStripMenuItem1 });
+            frutaPlantaToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { variedadToolStripMenuItem, loteToolStripMenuItem, tamañoToolStripMenuItem1, registroPlantasPorLoteToolStripMenuItem });
             frutaPlantaToolStripMenuItem.Name = "frutaPlantaToolStripMenuItem";
-            frutaPlantaToolStripMenuItem.Size = new Size(180, 22);
+            frutaPlantaToolStripMenuItem.Size = new Size(175, 22);
             frutaPlantaToolStripMenuItem.Text = "Fruta/Planta";
             // 
             // variedadToolStripMenuItem
             // 
             variedadToolStripMenuItem.Name = "variedadToolStripMenuItem";
-            variedadToolStripMenuItem.Size = new Size(180, 22);
+            variedadToolStripMenuItem.Size = new Size(202, 22);
             variedadToolStripMenuItem.Text = "Variedad";
             variedadToolStripMenuItem.Click += variedadToolStripMenuItem_Click;
             // 
             // loteToolStripMenuItem
             // 
             loteToolStripMenuItem.Name = "loteToolStripMenuItem";
-            loteToolStripMenuItem.Size = new Size(180, 22);
+            loteToolStripMenuItem.Size = new Size(202, 22);
             loteToolStripMenuItem.Text = "Lote";
             loteToolStripMenuItem.Click += loteToolStripMenuItem_Click;
             // 
             // tamañoToolStripMenuItem1
             // 
             tamañoToolStripMenuItem1.Name = "tamañoToolStripMenuItem1";
-            tamañoToolStripMenuItem1.Size = new Size(180, 22);
+            tamañoToolStripMenuItem1.Size = new Size(202, 22);
             tamañoToolStripMenuItem1.Text = "Tamaño";
             tamañoToolStripMenuItem1.Click += tamañoToolStripMenuItem1_Click;
+            // 
+            // registroPlantasPorLoteToolStripMenuItem
+            // 
+            registroPlantasPorLoteToolStripMenuItem.Name = "registroPlantasPorLoteToolStripMenuItem";
+            registroPlantasPorLoteToolStripMenuItem.Size = new Size(202, 22);
+            registroPlantasPorLoteToolStripMenuItem.Text = "Registro plantas por lote";
+            registroPlantasPorLoteToolStripMenuItem.Click += registroPlantasPorLoteToolStripMenuItem_Click;
             // 
             // nominaToolStripMenuItem
             // 
             nominaToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { actividadesDeTemporadaToolStripMenuItem, departamentoToolStripMenuItem, registroCuadrillaDeCampoToolStripMenuItem, registroHorarioDeCampoToolStripMenuItem, contratistaToolStripMenuItem1, cuadrillaToolStripMenuItem1, tabuladorToolStripMenuItem1, costoPorLoteToolStripMenuItem, precioToolStripMenuItem, precioPorGTINToolStripMenuItem, ingresosDiversosToolStripMenuItem, dedudccionesToolStripMenuItem, fechasFestivasToolStripMenuItem, lugarDePagoToolStripMenuItem1 });
             nominaToolStripMenuItem.Name = "nominaToolStripMenuItem";
-            nominaToolStripMenuItem.Size = new Size(180, 22);
+            nominaToolStripMenuItem.Size = new Size(175, 22);
             nominaToolStripMenuItem.Text = "Nomina";
             // 
             // actividadesDeTemporadaToolStripMenuItem
@@ -557,7 +563,7 @@ namespace SisUvex
             // 
             comedorToolStripMenuItem1.DropDownItems.AddRange(new ToolStripItem[] { areaDeComedorToolStripMenuItem, catalogoVentanillaToolStripMenuItem, proveedoresToolStripMenuItem });
             comedorToolStripMenuItem1.Name = "comedorToolStripMenuItem1";
-            comedorToolStripMenuItem1.Size = new Size(180, 22);
+            comedorToolStripMenuItem1.Size = new Size(175, 22);
             comedorToolStripMenuItem1.Text = "Comedor";
             // 
             // areaDeComedorToolStripMenuItem
@@ -583,7 +589,7 @@ namespace SisUvex
             // 
             productoToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { categoríaToolStripMenuItem1, contenedorToolStripMenuItem1, gTINToolStripMenuItem, leyendaDeEtiquetaToolStripMenuItem, presentaciónToolStripMenuItem1, relaciónDeEmpaquePorColorToolStripMenuItem });
             productoToolStripMenuItem.Name = "productoToolStripMenuItem";
-            productoToolStripMenuItem.Size = new Size(180, 22);
+            productoToolStripMenuItem.Size = new Size(175, 22);
             productoToolStripMenuItem.Text = "Producto";
             // 
             // categoríaToolStripMenuItem1
@@ -632,7 +638,7 @@ namespace SisUvex
             // 
             embarquesToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { agenciaAduanalToolStripMenuItem1, ciudadDestinocruceToolStripMenuItem });
             embarquesToolStripMenuItem.Name = "embarquesToolStripMenuItem";
-            embarquesToolStripMenuItem.Size = new Size(180, 22);
+            embarquesToolStripMenuItem.Size = new Size(175, 22);
             embarquesToolStripMenuItem.Text = "Embarques";
             // 
             // agenciaAduanalToolStripMenuItem1
@@ -653,7 +659,7 @@ namespace SisUvex
             // 
             líneaDeTransporteToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { líneaDeTransporteToolStripMenuItem1, choferToolStripMenuItem1, troqueToolStripMenuItem1, cajaToolStripMenuItem1 });
             líneaDeTransporteToolStripMenuItem.Name = "líneaDeTransporteToolStripMenuItem";
-            líneaDeTransporteToolStripMenuItem.Size = new Size(180, 22);
+            líneaDeTransporteToolStripMenuItem.Size = new Size(175, 22);
             líneaDeTransporteToolStripMenuItem.Text = "Línea de transporte";
             // 
             // líneaDeTransporteToolStripMenuItem1
@@ -687,21 +693,21 @@ namespace SisUvex
             // productorToolStripMenuItem
             // 
             productorToolStripMenuItem.Name = "productorToolStripMenuItem";
-            productorToolStripMenuItem.Size = new Size(180, 22);
+            productorToolStripMenuItem.Size = new Size(175, 22);
             productorToolStripMenuItem.Text = "Productor";
             productorToolStripMenuItem.Click += productorToolStripMenuItem_Click;
             // 
             // distribuidorToolStripMenuItem
             // 
             distribuidorToolStripMenuItem.Name = "distribuidorToolStripMenuItem";
-            distribuidorToolStripMenuItem.Size = new Size(180, 22);
+            distribuidorToolStripMenuItem.Size = new Size(175, 22);
             distribuidorToolStripMenuItem.Text = "Distribuidor";
             distribuidorToolStripMenuItem.Click += distribuidorToolStripMenuItem_Click;
             // 
             // consigToolStripMenuItem
             // 
             consigToolStripMenuItem.Name = "consigToolStripMenuItem";
-            consigToolStripMenuItem.Size = new Size(180, 22);
+            consigToolStripMenuItem.Size = new Size(175, 22);
             consigToolStripMenuItem.Text = "Consignatario";
             consigToolStripMenuItem.Click += consigToolStripMenuItem_Click;
             // 
@@ -709,7 +715,7 @@ namespace SisUvex
             // 
             actividadToolStripMenuItem.Enabled = false;
             actividadToolStripMenuItem.Name = "actividadToolStripMenuItem";
-            actividadToolStripMenuItem.Size = new Size(180, 22);
+            actividadToolStripMenuItem.Size = new Size(175, 22);
             actividadToolStripMenuItem.Text = "Actividad";
             // 
             // configuraciónToolStripMenuItem
@@ -873,6 +879,13 @@ namespace SisUvex
             sUAToolStripMenuItem.Size = new Size(352, 22);
             sUAToolStripMenuItem.Text = "SUA";
             sUAToolStripMenuItem.Click += sUAToolStripMenuItem_Click;
+            // 
+            // generarCódigosDeEmpleadosToolStripMenuItem
+            // 
+            generarCódigosDeEmpleadosToolStripMenuItem.Name = "generarCódigosDeEmpleadosToolStripMenuItem";
+            generarCódigosDeEmpleadosToolStripMenuItem.Size = new Size(352, 22);
+            generarCódigosDeEmpleadosToolStripMenuItem.Text = "Generar códigos de empleados";
+            generarCódigosDeEmpleadosToolStripMenuItem.Click += generarCódigosDeEmpleadosToolStripMenuItem_Click;
             // 
             // nominaDeCampoToolStripMenuItem
             // 
@@ -1114,25 +1127,10 @@ namespace SisUvex
             // 
             // númerosEmpleadosToolStripMenuItem
             // 
-            númerosEmpleadosToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { viejoToolStripMenuItem, nuevoporAnotadorToolStripMenuItem });
             númerosEmpleadosToolStripMenuItem.Name = "númerosEmpleadosToolStripMenuItem";
             númerosEmpleadosToolStripMenuItem.Size = new Size(262, 22);
             númerosEmpleadosToolStripMenuItem.Text = "Números empleados";
             númerosEmpleadosToolStripMenuItem.Click += númerosEmpleadosToolStripMenuItem_Click;
-            // 
-            // viejoToolStripMenuItem
-            // 
-            viejoToolStripMenuItem.Name = "viejoToolStripMenuItem";
-            viejoToolStripMenuItem.Size = new Size(189, 22);
-            viejoToolStripMenuItem.Text = "Viejo";
-            viejoToolStripMenuItem.Click += viejoToolStripMenuItem_Click;
-            // 
-            // nuevoporAnotadorToolStripMenuItem
-            // 
-            nuevoporAnotadorToolStripMenuItem.Name = "nuevoporAnotadorToolStripMenuItem";
-            nuevoporAnotadorToolStripMenuItem.Size = new Size(189, 22);
-            nuevoporAnotadorToolStripMenuItem.Text = "Nuevo (por anotador)";
-            nuevoporAnotadorToolStripMenuItem.Click += nuevoporAnotadorToolStripMenuItem_Click;
             // 
             // cajasPorCuadrillaToolStripMenuItem
             // 
@@ -1344,13 +1342,6 @@ namespace SisUvex
             nombreYCódigo2x1ToolStripMenuItem.Name = "nombreYCódigo2x1ToolStripMenuItem";
             nombreYCódigo2x1ToolStripMenuItem.Size = new Size(32, 19);
             // 
-            // generarCódigosDeEmpleadosToolStripMenuItem
-            // 
-            generarCódigosDeEmpleadosToolStripMenuItem.Name = "generarCódigosDeEmpleadosToolStripMenuItem";
-            generarCódigosDeEmpleadosToolStripMenuItem.Size = new Size(352, 22);
-            generarCódigosDeEmpleadosToolStripMenuItem.Text = "Generar códigos de empleados";
-            generarCódigosDeEmpleadosToolStripMenuItem.Click += generarCódigosDeEmpleadosToolStripMenuItem_Click;
-            // 
             // FrmMenu
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -1508,8 +1499,6 @@ namespace SisUvex
         private ToolStripMenuItem cajasPorCuadrillaToolStripMenuItem;
         private ToolStripMenuItem cajasPorEmpleadoToolStripMenuItem;
         private ToolStripMenuItem cajasPorEmpleadoDetalladoToolStripMenuItem;
-        private ToolStripMenuItem viejoToolStripMenuItem;
-        private ToolStripMenuItem nuevoporAnotadorToolStripMenuItem;
         private ToolStripMenuItem leyendaDeEtiquetaToolStripMenuItem;
         private ToolStripMenuItem cambiarDistribuidorPalletsToolStripMenuItem;
         private ToolStripMenuItem imprimirListadoDePalletsToolStripMenuItem;
@@ -1547,5 +1536,6 @@ namespace SisUvex
 		private ToolStripMenuItem relojChecadorToolStripMenuItem;
 		private ToolStripMenuItem generarRecibosToolStripMenuItem;
         private ToolStripMenuItem generarCódigosDeEmpleadosToolStripMenuItem;
+        private ToolStripMenuItem registroPlantasPorLoteToolStripMenuItem;
     }
 }

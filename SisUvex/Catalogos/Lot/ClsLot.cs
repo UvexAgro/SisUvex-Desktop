@@ -52,17 +52,26 @@ namespace SisUvex.Catalogos.Lot
             _frmCat.cboFarm.SelectedIndexChanged += (_, _) => SetFilterCatalog();
         }
 
-        private void ProcedureRemoveRecover(bool active)
+        private void ProcedureRemoveRecover(bool boolNewActive)
         {
+            string newActive = boolNewActive ? "1" : "0";
+
             if (_frmCat.dgvCatalog.Rows.Count == 0 || _frmCat.dgvCatalog.SelectedRows.Count == 0)
                 return;
 
             string idLot = _frmCat.dgvCatalog.SelectedRows[0].Cells[ClsObject.Column.id].Value.ToString()!;
             string idVariety = _frmCat.dgvCatalog.SelectedRows[0].Cells[_columnVariety].Value.ToString()!;
 
-            bool ok = ELot.ActiveProcedure(idLot, idVariety, active ? "1" : "0");
+            //ELIMINAR O ACTIVAR SURCOS ASOCIADOS AL LOTE
+            //SOLO ELIMINAR EL LOTE SI SE DESEA ELMINAR O ACTIVAR LOS SURCOS
+            bool isDeleteLotSurcos = AskChangeActiveLotSurcos(idLot, idVariety, newActive); 
+
+            if (!isDeleteLotSurcos)
+                return;
+
+            bool ok = ELot.ActiveProcedure(idLot, idVariety, newActive);
             if (ok)
-                _frmCat.dgvCatalog.SelectedRows[0].Cells[ClsObject.Column.active].Value = active ? "1" : "0";
+                _frmCat.dgvCatalog.SelectedRows[0].Cells[ClsObject.Column.active].Value = newActive;
         }
 
         public void BtnRecover()
@@ -372,6 +381,48 @@ namespace SisUvex.Catalogos.Lot
             }
         }
 
+        private bool AskChangeActiveLotSurcos(string idLot, string idVariety, string newActive)
+        {
+            if (string.IsNullOrEmpty(idLot) || string.IsNullOrEmpty(idVariety))
+                return false;
 
+            string oldActive = newActive == "1" ? "0" : "1"; //invertir el activo para evaluar surcos
+
+            int surcos = ELot.GetCountSurcos(idLot, idVariety, oldActive);
+
+            if (surcos == 0)
+                return true;
+
+            ELot eDeleteLotSurcos = new ELot();
+            eDeleteLotSurcos.SetLot(idLot, idVariety);
+
+            string message = $"El lote ({idLot}) {eDeleteLotSurcos.nameLot} con variedad ({idVariety}) {eDeleteLotSurcos.nameVariety} tiene {surcos} surcos asociados.";
+
+            if (newActive == "0")
+                message += "\n¿Desea eliminarlos?";
+            else
+                message += "\n¿Desea Recuperarlos?";
+
+
+            DialogResult result = MessageBox.Show(message, "Eliminar surcos", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            return result == DialogResult.Yes;
+        }
+
+        private void ChangeActiveLotSurcos(string idLot, string idVariety, string active)
+        {
+
+            //if (result == DialogResult.Yes)
+            //{
+            //    bool success = ELot.DeleteSurcos(idLot, idVariety, active);
+            //    if (success)
+            //    {
+            //        MessageBox.Show($"Se eliminaron {surcos} surcos asociados al lote {idLot} con variedad {idVariety}.", "Eliminar surcos", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            //    }
+            //    else
+            //    {
+            //        MessageBox.Show($"No se pudieron eliminar los surcos asociados al lote {idLot} con variedad {idVariety}.", "Eliminar surcos", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            //    }
+            //}
+        }
     }
 }

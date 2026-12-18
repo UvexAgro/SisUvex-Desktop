@@ -110,6 +110,12 @@
     <Compile Update="Catalogos\Lot\LotCertification\FrmLotCertificationCat.Designer.cs">
       <DependentUpon>FrmLotCertificationCat.cs</DependentUpon>
     </Compile>
+    <Compile Update="Catalogos\Lot\GrowPlantsRowLot\PlantsRowLotExcelImport\FrmPlantsRowLotSaveConfirm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Catalogos\Lot\GrowPlantsRowLot\PlantsRowLotExcelImport\FrmPlantsRowLotSaveConfirm.Designer.cs">
+      <DependentUpon>FrmPlantsRowLotSaveConfirm.cs</DependentUpon>
+    </Compile>
     <Compile Update="Catalogos\LabelLegend\FrmLabelLegendAdd.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -204,9 +210,6 @@
     <EmbeddedResource Update="Catalogos\Metods\FrmDgvTamañoColumnas.resx">
       <DependentUpon>FrmDgvTamañoColumnas.cs</DependentUpon>
     </EmbeddedResource>
-  </ItemGroup>
-  <ItemGroup>
-    <Folder Include="Nomina\CONTRATO\NewFolder\" />
   </ItemGroup>
 	<PropertyGroup>
 		<!-- Esto fuerza a no generar ni incluir recursos satélite (.resources.dll) -->

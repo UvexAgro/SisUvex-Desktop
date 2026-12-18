@@ -887,7 +887,8 @@ namespace SisUvex.Nomina.Nom_SemAutomaticaCampo
 
 			try
 			{
-				if (frm.cboPeriodo.SelectedValue == null)
+				if (frm.cboPeriodo.SelectedValue == null ||
+					frm.cboPeriodo.SelectedValue is DataRowView)
 					return;
 
 				string periodo = frm.cboPeriodo.SelectedValue.ToString();
@@ -895,16 +896,17 @@ namespace SisUvex.Nomina.Nom_SemAutomaticaCampo
 				sql.OpenConectionWrite();
 
 				string query = @"
-            SELECT
-                id_period,
-                c_sequence_per,
-                d_startDate_per,
-                d_endDate_per,
-                v_name_per
-            FROM dbo.Payroll_AttendancePeriod
-            WHERE c_active = '1'
-              AND id_period = @Periodo
-            ORDER BY d_startDate_per DESC;";
+			SELECT
+				id_period,
+				c_sequence_per,
+				d_startDate_per,
+				d_endDate_per,
+				v_name_per
+			FROM dbo.Payroll_AttendancePeriod
+			WHERE c_active = '1'
+			  AND id_period = @Periodo
+			  AND CAST(d_startDate_per AS DATE) <= CAST(GETDATE() AS DATE)
+			ORDER BY d_startDate_per DESC;";
 
 				using (SqlCommand cmd = new SqlCommand(query, sql.cnn))
 				{

@@ -26,14 +26,15 @@ namespace SisUvex.Nomina.Nom_Consulta_de_Actividad_por_empleado
 				string periodo = frm.cboPeriodo.SelectedValue.ToString();
 
 				string query = @"
-            SELECT
-                c_sequence_per,
-                d_startDate_per,
-                d_endDate_per
-            FROM dbo.Payroll_AttendancePeriod
-            WHERE c_active = '1'
-              AND id_period = @periodo
-            ORDER BY d_startDate_per DESC;";
+				SELECT
+					c_sequence_per,
+					d_startDate_per,
+					d_endDate_per
+				FROM dbo.Payroll_AttendancePeriod
+				WHERE c_active = '1'
+				  AND id_period = @periodo
+				  AND CAST(d_startDate_per AS DATE) <= CAST(GETDATE() AS DATE)
+				ORDER BY d_startDate_per DESC;";
 
 				sql.OpenConectionWrite();
 
@@ -60,7 +61,7 @@ namespace SisUvex.Nomina.Nom_Consulta_de_Actividad_por_empleado
 				sql.CloseConectionWrite();
 			}
 
-			// Utilizar el evento que ya existe en FrmConsulta
+			// Evitar ejecutar el evento durante la carga
 			frm.cboSemana.SelectedIndexChanged -= frm.cboSemana_SelectedIndexChanged;
 
 			frm.cboSemana.DataSource = null;

@@ -117,29 +117,34 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
-  <data name="$this.Icon" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
-    <value>
-        AAABAAEAEBAAAAEAIABoBAAAFgAAACgAAAAQAAAAIAAAAAEAIAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAA
-        AAAAAAAAAAAAAAAAAAB8YWUAe15jAIR0dgJ4WF0+eFVbg3hWW3h5WV4qcUZOAIJucgCFb3MAAAAAAAAA
-        AAAAAAAAAAAAAAAAAAAAAAAAfWVpACYAAAB4V1xkd1Ra5nhUWuF4VFrneFRa1nlYXT53UlgAbkFJAAAA
-        AAAAAAAAAAAAAAAAAAAAAAAAAAAAAHlZXgB5WV8jeFRa4nhVW6F7WmAgelleL3hUWsh4VVq5e19kCntd
-        YgAAAAAAAAAAAAAAAAAAAAAA3t74AFJKjgB1V2IAfFtcK3lWWpp8Wlspd1dfAHdTWQB5VlxxeFRa4Xpb
-        YBt6W2AAfGFlAAAAAAAAAAAAAAAAAE5FiwBORowAYluRA01FjCtLQ4tGTESNJ2Z2uAGAY2EIeFVbondU
-        WuN5Wl80bjhBAHteYgB7XmMAAAAAAH16ogBQSIwAVEuMCEhAjIFGPozmRj2M70Y+jORIQI11dVlmJXhV
-        WtV3VFn1d1Ra33hXXGWDb3ICfWFlAAAAAACGhaIARTuKAEpBjFlGPYvxSECMhktDjT5IP4yQRj2M70xD
-        i059W1syeVddP3hVW594VFroeVheNnhWXAAAAAAAa2SaAAAAbgBIP4yeRz6Mx1VPjApLQ4wAUkqNEUc+
-        jNJIP4yQWEJuAHhXXQB6Wl8geFRa43hWXHF2UVcAAAAAAGxknAAZEX8ASD+MlkY+jNFRSYwURz6MAE9G
-        jRxGPozbSECMh1U+bgB3UlgAeVleMHdUWul4VlxndlJYAAAAAABbVo4ARz6LAEtCjERGPozrRz+MrklA
-        jGtHPoy2Rj6M5lBGiD96WFteeFZcdXdUWsl3VFrXeVleJHhYXQAAAAAAkIi1AFZNjgBmXZECSkGMW0c+
-        jMtGPYzkRz6Mx0lAjVB8VV4beFVbuXhUWuJ4VVu5eFhdPXRJUACKhocAAAAAAAAAAABTSo4AVEuOADox
-        igBRSI0QTEOLIFBGjA6X/8cDas+jHXWRgCF/U1wbfF5jCXZSWACBcXMAfWVoAAAAAAAAAAAAAAAAAFxU
-        kQBnYJMAUEiNAExDiwBhsqAAaNWnMWDVo9Vg1qPCZNinR1akfgCL9MsAiG9zAAAAAAAAAAAAAAAAAAAA
-        AAAAAAAAAAAAAAAAAAAAAAAAZ9WmAGjVpipf1aPqXtWi/2DVo9lo1KciZ9SnAAAAAAAAAAAAAAAAAAAA
-        AAAAAAAAAAAAAAAAAAAAAAAAAAAAAHHVqwB81a8EY9Wkg1/VovZf1aL8ZNWlTGLVowAAAAAAAAAAAAAA
-        AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABu1akAatWnAHHVqgll1aVWY9WkhGnUpyZn1KYAAAAAAAAA
-        AAAAAAAA4AcAAOAHAADgBwAAgAMAAIABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAACAAQAAwAMAAPwH
-        AAD8BwAA/AcAAA==
-</value>
+  <data name="btnTemplate.IconSvg" xml:space="preserve">
+    <value>&lt;svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#7a2ca6"&gt;&lt;path d="M12,16L7,11L8.4,9.55l2.6,2.6V4h2v8.15l2.6-2.6L17,11l-5,5ZM6,20q-0.82,0-1.41-0.59T4,18V15H6v3H18V15h2v3q0,0.82-0.59,1.41T18,20H6Z"/&gt;&lt;/svg&gt;</value>
+  </data>
+  <metadata name="n_lotLine.UserAddedColumn" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+    <value>True</value>
+  </metadata>
+  <metadata name="n_plannedPlants.UserAddedColumn" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+    <value>True</value>
+  </metadata>
+  <metadata name="n_actualPlants.UserAddedColumn" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+    <value>True</value>
+  </metadata>
+  <metadata name="n_failedPlants.UserAddedColumn" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+    <value>True</value>
+  </metadata>
+  <metadata name="n_formationStagePlants.UserAddedColumn" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+    <value>True</value>
+  </metadata>
+  <data name="btnSavePlants.IconSvg" xml:space="preserve">
+    <value>&lt;svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#7a2ca6"&gt;&lt;path d="M5,21q-0.83,0-1.41-0.59T3,19V5Q3,4.17 3.59,3.59T5,3H17l4,4v5.3q-0.47-0.2-0.99-0.26T19,12.05V7.82L16.18,5H5V19h6v0.1V21H5ZM5,5V7.82v4.22q0,0.08 0,0.31t0,0.61V19V5Zm8,18V19.93l5.53-5.5q0.22-0.22 0.5-0.32T19.58,14q0.3,0 0.57,0.11q0.27,0.11 0.5,0.34l0.93,0.93q0.2,0.22 0.31,0.5T22,16.43t-0.1,0.56q-0.1,0.29-0.32,0.51L16.08,23H13Zm7.5-6.57L19.58,15.5l0.92,0.93Zm-6,5.07h0.95l3.03-3.05l-0.45-0.47l-0.48-0.45L14.5,20.55V21.5Zm3.53-3.52l-0.48-0.45l0.93,0.93l-0.45-0.47ZM6,10h9V6H6v4Zm6,8q0.03,0 0.05,0t0.05,0L15,15.13q0-0.05 0-0.06T15,15q0-1.25-0.88-2.13T12,12T9.88,12.88T9,15t0.88,2.13T12,18Z"/&gt;&lt;/svg&gt;</value>
+  </data>
+  <data name="btnSearchExcel.IconSvg" xml:space="preserve">
+    <value>&lt;svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#7a2ca6"&gt;&lt;path d="M16,8V5H8V8H6V3H18V8H16ZM4,10q0,0 0.29,0T5,10H19q0.43,0 0.71,0T20,10H18H6H4Zm14,2.5q0.43,0 0.71-0.29Q19,11.93 19,11.5t-0.29-0.71T18,10.5t-0.71,0.29T17,11.5t0.29,0.71T18,12.5ZM16,19V15H8v4h8Zm2,2H6V17H2V11Q2,9.73 2.88,8.86T5,8H19q1.28,0 2.14,0.86Q22,9.73 22,11v6H18v4Zm2-6V11q0-0.43-0.29-0.71T19,10H5q-0.42,0-0.71,0.29T4,11v4H6V13H18v2h2Z"/&gt;&lt;/svg&gt;</value>
+  </data>
+  <data name="lblVariety.PrefixSvg" xml:space="preserve">
+    <value>&lt;svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#7a2ca6"&gt;&lt;path d="M11,20q-0.42,0-0.71-0.29Q10,19.43 10,19V13L4.2,5.6Q3.83,5.1 4.09,4.55T5,4H19q0.65,0 0.91,0.55T19.8,5.6L14,13v6q0,0.43-0.29,0.71T13,20H11Zm1-7.7L16.95,6H7.05L12,12.3Zm0,0Z"/&gt;&lt;/svg&gt;</value>
+  </data>
+  <data name="lblFarm.PrefixSvg" xml:space="preserve">
+    <value>&lt;svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#7a2ca6"&gt;&lt;path d="M11,20q-0.42,0-0.71-0.29Q10,19.43 10,19V13L4.2,5.6Q3.83,5.1 4.09,4.55T5,4H19q0.65,0 0.91,0.55T19.8,5.6L14,13v6q0,0.43-0.29,0.71T13,20H11Zm1-7.7L16.95,6H7.05L12,12.3Zm0,0Z"/&gt;&lt;/svg&gt;</value>
   </data>
 </root>

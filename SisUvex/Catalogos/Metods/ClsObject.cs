@@ -544,8 +544,9 @@ namespace SisUvex.Catalogos.Metods
             public const string CboWithDates = "CboWithDates";
             public const string Cbo = "CboSeason";
             public const string DgvCatalog = "DgvCatalogSeason";
-            public const string QueryCbo = $" SELECT id_season AS [{Column.id}], CONCAT(v_nameSeason, ' | ', id_season, ' | (', c_active, ')') AS [{Column.name}], c_active AS [{Column.active}], v_nameSeason AS [{ColumnName}] FROM Pack_Season ORDER BY [{Column.name}] ";
-            public const string QueryCboWithDates = $" SELECT  id_season AS [{Column.id}], CONCAT(v_nameSeason, ' | ', id_season, ' | (', c_active, ')') AS [{Column.name}], c_active AS [{Column.active}], v_nameSeason AS [{ColumnName}], d_seasonBegins AS [{ColumnStartDate}], d_seasonEnds AS [{ColumnEndDate}] FROM Pack_Season ORDER BY [{Column.name}] ";
+            public const string QueryCbo = $" SELECT  sea.id_season AS [{Column.id}], CONCAT(sea.v_nameSeason, ' | ', sea.id_season, ' | (', sea.c_active, ')') AS [{Column.name}], sea.c_active AS [{Column.active}], sea.v_nameSeason AS [{ColumnName}], sea.d_seasonBegins AS [{ColumnStartDate}], sea.d_seasonEnds AS [{ColumnEndDate}], sea.id_seasonType as [{SeasonType.ColumnId}], stp.c_plantTracking as [{SeasonType.ColumnPlantTracking}] FROM Pack_Season sea LEFT JOIN Pack_SeasonType stp ON stp.id_seasonType = sea.id_seasonType ORDER BY [{Column.name}] ";
+            //buscar porque se manejaban estos dos diferentes si tenian los mismos displayMember antes de dejarlos igual
+            public const string QueryCboWithDates = $" SELECT  sea.id_season AS [{Column.id}], CONCAT(sea.v_nameSeason, ' | ', sea.id_season, ' | (', sea.c_active, ')') AS [{Column.name}], sea.c_active AS [{Column.active}], sea.v_nameSeason AS [{ColumnName}], sea.d_seasonBegins AS [{ColumnStartDate}], sea.d_seasonEnds AS [{ColumnEndDate}], sea.id_seasonType as [{SeasonType.ColumnId}], stp.c_plantTracking as [{SeasonType.ColumnPlantTracking}] FROM Pack_Season sea LEFT JOIN Pack_SeasonType stp ON stp.id_seasonType = sea.id_seasonType ORDER BY [{Column.name}] ";
 
             public static readonly ClsCatalog Catalog = ClsCatalog.Of(
                 TableName,
@@ -562,6 +563,7 @@ namespace SisUvex.Catalogos.Metods
             public const string TableName = "Pack_SeasonType";
             public const string ColumnName = "Tipo temporada";
             public const string ColumnId = "idSeasonType";
+            public const string ColumnPlantTracking = "plantTracking";
             public const string Cbo = "CboSeasonType";
             public const string QueryCbo = $" SELECT id_seasonType AS [{Column.id}], CONCAT(v_nameSeasonType, ' | ', id_seasonType) AS [{Column.name}], v_nameSeasonType AS [{ColumnName}] FROM Pack_SeasonType ORDER BY [{Column.name}] ";
 

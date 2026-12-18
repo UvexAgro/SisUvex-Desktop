@@ -137,17 +137,19 @@ namespace SisUvex.Nomina.NomCampoAgregarListados
 		public void CargarSemanas(string idPeriodo)
 		{
 			string query = @"
-        SELECT
-            id_period,
-            c_sequence_per,
-            d_startDate_per,
-            d_endDate_per,
-            v_name_per
-        FROM dbo.Payroll_AttendancePeriod
-        WHERE id_period = @idPeriodo
-        ORDER BY
-            TRY_CONVERT(INT, c_sequence_per) DESC,
-            d_startDate_per DESC;";
+			SELECT
+				id_period,
+				c_sequence_per,
+				d_startDate_per,
+				d_endDate_per,
+				v_name_per
+			FROM dbo.Payroll_AttendancePeriod
+			WHERE id_period = @idPeriodo
+			  AND c_active = '1'
+			  AND CAST(d_startDate_per AS DATE) <= CAST(GETDATE() AS DATE)
+			ORDER BY
+				TRY_CONVERT(INT, c_sequence_per) DESC,
+				d_startDate_per DESC;";
 
 			DataTable dt = new DataTable();
 
@@ -191,7 +193,6 @@ namespace SisUvex.Nomina.NomCampoAgregarListados
 			else
 				_frmA.cboSemana.SelectedIndex = -1;
 		}
-
 
 		private void SeleccionarSemanaActual(DataTable dt)
 		{

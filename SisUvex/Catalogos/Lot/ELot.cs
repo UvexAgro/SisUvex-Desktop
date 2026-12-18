@@ -13,6 +13,7 @@ namespace SisUvex.Catalogos.Lot
         public string? idLot { get; set; }
         public string? idVariety { get; set; }
         public string? nameLot { get; set; }
+        public string? nameVariety { get; set; }
         public int? active { get; set; }
         public decimal ha { get; set; }
         public DateTime date { get; set; }
@@ -22,6 +23,7 @@ namespace SisUvex.Catalogos.Lot
         public void SetLot(string idLot, string idVariety)
         {
             string qry = "SELECT * FROM Pack_Lot WHERE id_lot = @idLot AND id_variety = @idVariety";
+            string qryVrt = "SELECT v_nameComercial FROM Pack_Variety WHERE id_variety = @idVariety";
 
             Dictionary<string, object> parameters = new Dictionary<string, object>
                 {
@@ -42,6 +44,11 @@ namespace SisUvex.Catalogos.Lot
                 date = DateTime.Parse(dr["d_year"].ToString());
                 idFarm = dr["id_farm"].ToString();
                 rowAxis = dr["c_rowAxis"] == DBNull.Value ? null : dr["c_rowAxis"].ToString();
+
+                DataTable dtVrt = ClsQuerysDB.ExecuteParameterizedQuery(qryVrt, parameters);
+
+                if (dtVrt.Rows.Count > 0 && !string.IsNullOrEmpty(dtVrt.Rows[0][0].ToString()))
+                    nameVariety = dtVrt.Rows[0]["v_nameComercial"].ToString();
             }
         }
 
@@ -165,5 +172,23 @@ namespace SisUvex.Catalogos.Lot
                 sql.CloseConectionWrite();
             }
         }
+
+        /// <summary>
+        /// Obtener plantas de un lote específico.
+        /// </summary>
+        public static int GetCountSurcos(string idLot, string idVariety, string active)
+        {
+            string qry = "SELECT COUNT(n_lotLine) AS Plantas FROM Grow_PlantsRowLot WHERE id_lot = @idLot AND id_variety = @idVariety AND c_active = @active";
+            Dictionary<string, object> parameters = new Dictionary<string, object>
+                {
+                    { "@idLot", idLot },
+                    { "@idVariety", idVariety },
+                    { "@active", active }
+                };
+            string result = ClsQuerysDB.GetStringExecuteParameterizedQuery(qry, parameters);
+            return int.Parse(result);
+        }
+
+
     }
 }

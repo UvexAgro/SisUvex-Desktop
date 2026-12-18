@@ -1,23 +1,11 @@
-﻿using System;
+﻿
 using System;
-using System.Collections.Generic;
-using System.Collections.Generic;
 using System.Data;
-using System.Linq;
-using System.Linq;
-using System.Net.NetworkInformation;
-using System.Text;
-using System.Threading.Tasks;
-using System.Threading.Tasks;
-using DocumentFormat.OpenXml.Presentation;
-using SisUvex.Catalogos;
+using System.Globalization;
+using System.Windows.Forms;
 using SisUvex.Catalogos.Metods.ComboBoxes;
-using SisUvex.Catalogos.Metods.Controls;
-using SisUvex.Catalogos.Metods.DataGridViews;
 using SisUvex.Catalogos.Metods.Querys;
-using SisUvex.Nomina.Asistencia_de_empaque;
-using static SisUvex.Catalogos.Metods.ClsObject;
-using System.Data.SqlClient;
+using SisUvex.Nomina.Ingresos_Diversos;
 
 namespace SisUvex.Nomina.Ingresos_Diversos
 {
@@ -25,312 +13,379 @@ namespace SisUvex.Nomina.Ingresos_Diversos
 	{
 		public FrmDeducciones frmDeu;
 
+		private string SqlTexto(string valor)
+		{
+			return (valor ?? "").Replace("'", "''");
+		}
+
+		private string SqlDecimal(decimal valor)
+		{
+			return valor.ToString(CultureInfo.InvariantCulture);
+		}
+
+		private string ObtenerFiltroAsistencia(
+			string idAttendence,
+			string idWorkGroupEmployeeDaily)
+		{
+			if (!string.IsNullOrWhiteSpace(idWorkGroupEmployeeDaily))
+			{
+				return $"id_workGroupEmployeeDaily = '{SqlTexto(idWorkGroupEmployeeDaily)}'";
+			}
+
+			if (!string.IsNullOrWhiteSpace(idAttendence))
+			{
+				return $"id_attendence = '{SqlTexto(idAttendence)}'";
+			}
+
+			throw new Exception("No se encontró el identificador de asistencia.");
+		}
+
+		private bool ObtenerMonto(out decimal descuento)
+		{
+			descuento = 0;
+
+			string monto = !string.IsNullOrWhiteSpace(frmDeu.txbMmodificarD.Text)
+				? frmDeu.txbMmodificarD.Text.Trim()
+				: frmDeu.txbMontoDeduccion.Text.Trim();
+
+			if (!decimal.TryParse(
+				monto,
+				NumberStyles.Number,
+				CultureInfo.CurrentCulture,
+				out descuento))
+			{
+				MessageBox.Show("El monto del descuento no es válido.");
+				return false;
+			}
+
+			if (descuento < 0)
+			{
+				MessageBox.Show("El descuento no puede ser negativo.");
+				return false;
+			}
+
+			return true;
+		}
+
+		private string ObtenerIdDeduccionSeleccionada()
+		{
+			object valor = frmDeu.cboDeducciones.SelectedValue;
+
+			if (valor == null || valor == DBNull.Value || valor is DataRowView)
+			{
+				throw new Exception("Seleccione una deducción válida.");
+			}
+
+			return valor.ToString();
+		}
+
+		// ==========================================
+		// CARGAR COMBOBOX
+		// ==========================================
+
 		public void CboDeducciones(ComboBox cbo)
 		{
-			DataTable dtDeu = ClsQuerysDB.GetDataTable(
-				"SELECT id_Deductions AS [" + Column.id + "], " +
-				"v_descripcion_ded AS [" + Column.name + "], " +
-				"ISNULL(n_importefijo_ded, 0) AS Descuento " +
-				"FROM Nom_Deductions");
+			DataTable dtDeu = ClsQuerysDB.GetDataTable(@"
+                SELECT
+                    id_deduccion AS [id],
+                    v_descripcion_ded AS [name],
+                    ISNULL(n_importefijo_ded, 0) AS Descuento
+                FROM [SisUvex].[dbo].[Nom_Deduccion]
+                WHERE c_activo_ded = '1'
+                ORDER BY v_descripcion_ded
+            ");
 
 			ClsComboBoxes.LoadComboBoxDataSource(cbo, dtDeu);
 		}
-		public void ActualizarDeducciones()
+
+		// ==========================================
+		// VALIDAR SI YA EXISTE LA DEDUCCIÓN
+		// ==========================================
+
+		private bool ExisteDeduccionEnAsistencia(
+			string idAttendence,
+			string idWorkGroupEmployeeDaily,
+			string idDeduction)
 		{
-			string idDeductionsNuevo =
-				frmDeu.cboDeducciones.SelectedValue?.ToString();
-
-			if (string.IsNullOrWhiteSpace(idDeductionsNuevo))
-			{
-				MessageBox.Show("Debe seleccionar un Descuento válido");
-				return;
-			}
-
-			DataTable dt = ClsQuerysDB.GetDataTable(
-				$"SELECT 1 FROM Nom_Deductions " +
-				$"WHERE id_Deductions = '{idDeductionsNuevo}'");
-
-			if (dt.Rows.Count == 0)
-			{
-				MessageBox.Show("Seleccione un Descuento válido");
-				return;
-			}
-
-			decimal Descuento;
-
-			if (!string.IsNullOrWhiteSpace(frmDeu.txbMmodificarD.Text))
-			{
-				if (!decimal.TryParse(
-					frmDeu.txbMmodificarD.Text,
-					out Descuento))
-				{
-					MessageBox.Show("Monto modificado inválido");
-					return;
-				}
-			}
-			else
-			{
-				if (!decimal.TryParse(
-					frmDeu.txbMontoDeduccion.Text,
-					out Descuento))
-				{
-					MessageBox.Show("La deducción no tiene monto válido");
-					return;
-				}
-			}
-
-			string idAttendence = "NULL";
-			string idWorkGroupEmployeeDaily = "NULL";
-
-			if (frmDeu.EsCampo)
-			{
-				// CAMPO
-				idWorkGroupEmployeeDaily =
-					$"'{frmDeu.IdWorkGroupEmployeeDaily}'";
-			}
-			else
-			{
-				// EMPAQUE
-				idAttendence =
-					$"'{frmDeu.IdAttendence}'";
-			}
+			string filtro = ObtenerFiltroAsistencia(
+				idAttendence,
+				idWorkGroupEmployeeDaily);
 
 			string query = $@"
-			EXEC sp_Nom_Deductions_Update
-				{idAttendence},
-				{idWorkGroupEmployeeDaily},
-				'{frmDeu.IdDeductions}',
-				'{idDeductionsNuevo}',
-				{Descuento},
-				'SYSTEM'";
+                SELECT COUNT(*)
+                FROM [SisUvex].[dbo].[Nom_MiscellaneousIncome]
+                WHERE {filtro}
+                  AND id_Deductions = '{SqlTexto(idDeduction)}'";
 
-			ClsQuerysDB.ExecuteQuery(query);
+			object resultado = ClsQuerysDB.GetData(query);
+
+			return Convert.ToInt32(resultado) > 0;
 		}
+
+		// ==========================================
+		// INSERTAR DEDUCCIÓN
+		// ==========================================
+
 		public void InsertarDeducciones()
 		{
-			object val = frmDeu.cboDeducciones.SelectedValue;
-
-			if (val == null || val is DataRowView)
+			try
 			{
-				MessageBox.Show("Seleccione una Deducción válida");
-				return;
-			}
+				string idDeduction = ObtenerIdDeduccionSeleccionada();
 
-			string idDeductions = val.ToString();
+				string idAttendence = null;
+				string idWorkGroupEmployeeDaily = null;
 
-
-			// ============================================
-			// VALIDAR SI YA EXISTE
-			// ============================================
-
-			string idAttendence = null;
-			string idWorkGroupEmployeeDaily = null;
-
-			if (frmDeu.EsCampo)
-			{
-				// CAMPO
-				idWorkGroupEmployeeDaily =
-					frmDeu.IdWorkGroupEmployeeDaily;
-			}
-			else
-			{
-				// EMPAQUE
-				idAttendence =
-					frmDeu.IdAttendence;
-			}
-
-
-			if (ExisteDeduccionEnAsistencia(
-				idAttendence,
-				idWorkGroupEmployeeDaily,
-				idDeductions))
-			{
-				MessageBox.Show(
-					"Este Descuento ya fue agregado a esta asistencia");
-
-				return;
-			}
-
-
-
-			// OBTENER MONTO
-
-
-			decimal Descuento;
-
-			if (!string.IsNullOrWhiteSpace(
-				frmDeu.txbMmodificarD.Text))
-			{
-				if (!decimal.TryParse(
-					frmDeu.txbMmodificarD.Text,
-					out Descuento))
+				if (frmDeu.EsCampo)
 				{
-					MessageBox.Show("Monto modificado inválido");
+					idWorkGroupEmployeeDaily =
+						frmDeu.IdWorkGroupEmployeeDaily;
+				}
+				else
+				{
+					idAttendence = frmDeu.IdAttendence;
+				}
+
+				if (string.IsNullOrWhiteSpace(idAttendence) &&
+					string.IsNullOrWhiteSpace(idWorkGroupEmployeeDaily))
+				{
+					MessageBox.Show("No se encontró la asistencia.");
 					return;
 				}
-			}
-			else
-			{
-				if (!decimal.TryParse(
-					frmDeu.txbMontoDeduccion.Text,
-					out Descuento))
+
+				if (ExisteDeduccionEnAsistencia(
+					idAttendence,
+					idWorkGroupEmployeeDaily,
+					idDeduction))
 				{
-					MessageBox.Show("No tiene monto válido");
+					MessageBox.Show(
+						"Este descuento ya fue agregado a esta asistencia.");
 					return;
 				}
+
+				if (!ObtenerMonto(out decimal descuento))
+					return;
+
+				string idAttendenceSQL =
+					string.IsNullOrWhiteSpace(idAttendence)
+					? "NULL"
+					: $"'{SqlTexto(idAttendence)}'";
+
+				string idWorkGroupSQL =
+					string.IsNullOrWhiteSpace(idWorkGroupEmployeeDaily)
+					? "NULL"
+					: $"'{SqlTexto(idWorkGroupEmployeeDaily)}'";
+
+				// IMPORTANTE:
+				// Se conserva DateTime.Today como en tu código original.
+				// Si necesitas la fecha seleccionada de la nómina,
+				// habrá que recibirla desde el formulario.
+
+				string fecha = DateTime.Today.ToString("yyyyMMdd");
+
+				string query = $@"
+                    INSERT INTO [SisUvex].[dbo].[Nom_MiscellaneousIncome]
+                    (
+                        id_attendence,
+                        id_workGroupEmployeeDaily,
+                        id_concept,
+                        n_amount,
+                        id_Deductions,
+                        n_importefijo_ded,
+                        v_userCreate,
+                        d_dateCreate,
+                        d_date
+                    )
+                    VALUES
+                    (
+                        {idAttendenceSQL},
+                        {idWorkGroupSQL},
+                        NULL,
+                        {SqlDecimal(descuento)},
+                        '{SqlTexto(idDeduction)}',
+                        (
+                            SELECT n_importefijo_ded
+                            FROM [SisUvex].[dbo].[Nom_Deduccion]
+                            WHERE id_deduccion = '{SqlTexto(idDeduction)}'
+                        ),
+                        'SYSTEM',
+                        GETDATE(),
+                        CONVERT(date, '{fecha}', 112)
+                    )";
+
+				ClsQuerysDB.ExecuteQuery(query);
+
+				MessageBox.Show("Deducción agregada correctamente.");
 			}
-
-
-			// PREPARAR IDs
-
-
-			string idAttendenceSQL =
-				string.IsNullOrEmpty(idAttendence)
-				? "NULL"
-				: $"'{idAttendence}'";
-
-			string idWorkGroupEmployeeDailySQL =
-				string.IsNullOrEmpty(idWorkGroupEmployeeDaily)
-				? "NULL"
-				: $"'{idWorkGroupEmployeeDaily}'";
-
-
-			// INSERTAR
-
-			string query = $@"
-		EXEC sp_Nom_Deductions_Insert
-			{idAttendenceSQL},
-			{idWorkGroupEmployeeDailySQL},
-			'{idDeductions}',
-			{Descuento},
-			'SYSTEM'";
-
-			ClsQuerysDB.ExecuteQuery(query);
-		}
-
-		private bool ExisteDeduccionEnAsistencia(string idAttendence,string idWorkGroupEmployeeDaily,string idDeductions)
-		{
-			string filtro;
-
-			if (!string.IsNullOrEmpty(idWorkGroupEmployeeDaily))
-			{
-				// CAMPO
-				filtro =
-					$"id_workGroupEmployeeDaily = '{idWorkGroupEmployeeDaily}'";
-			}
-			else
-			{
-				// EMPAQUE
-				filtro =
-					$"id_attendence = '{idAttendence}'";
-			}
-
-			string query = $@"
-		SELECT COUNT(*)
-		FROM Nom_MiscellaneousIncome
-		WHERE {filtro}
-		  AND id_Deductions = '{idDeductions}'";
-
-			object result = ClsQuerysDB.GetData(query);
-
-			return Convert.ToInt32(result) > 0;
-		}
-		public void EliminarDeduccionDesdeGrid(DataGridView dgv, ClsIngresosDiversos clsIngresos)
-		{
-			if (dgv.CurrentRow == null)
-			{
-				MessageBox.Show("Seleccione un registro");
-				return;
-			}
-
-			if (dgv.CurrentRow.Cells["id_Deductions"].Value == null ||
-				dgv.CurrentRow.Cells["id_Deductions"].Value == DBNull.Value)
+			catch (Exception ex)
 			{
 				MessageBox.Show(
-					"Esta asistencia no tiene Descuento para eliminar");
-				return;
-			}
-
-			string idDeductions =
-				dgv.CurrentRow.Cells["id_Deductions"].Value.ToString();
-
-			string idAttendence = null;
-			string idWorkGroupEmployeeDaily = null;
-
-
-			// DETERMINAR SI ES CAMPO O EMPAQUE
-
-
-			if (dgv.Columns.Contains("id_workGroupEmployeeDaily"))
-			{
-				// CAMPO
-				object valor =
-					dgv.CurrentRow.Cells["id_workGroupEmployeeDaily"].Value;
-
-				if (valor != null && valor != DBNull.Value)
-				{
-					idWorkGroupEmployeeDaily = valor.ToString();
-				}
-			}
-			else if (dgv.Columns.Contains("id_attendence"))
-			{
-				// EMPAQUE
-				object valor =
-					dgv.CurrentRow.Cells["id_attendence"].Value;
-
-				if (valor != null && valor != DBNull.Value)
-				{
-					idAttendence = valor.ToString();
-				}
-			}
-
-			if (string.IsNullOrEmpty(idAttendence) &&
-				string.IsNullOrEmpty(idWorkGroupEmployeeDaily))
-			{
-				MessageBox.Show(
-					"No se encontró el identificador de la asistencia");
-				return;
-			}
-
-			if (MessageBox.Show(
-				"¿Desea eliminar el Descuento seleccionado?",
-				"Confirmar",
-				MessageBoxButtons.YesNo,
-				MessageBoxIcon.Question) == DialogResult.No)
-			{
-				return;
-			}
-
-			string idAttendenceSQL =
-				string.IsNullOrEmpty(idAttendence)
-				? "NULL"
-				: $"'{idAttendence}'";
-
-			string idWorkGroupEmployeeDailySQL =
-				string.IsNullOrEmpty(idWorkGroupEmployeeDaily)
-				? "NULL"
-				: $"'{idWorkGroupEmployeeDaily}'";
-
-			string query = $@"
-		EXEC sp_Nom_Deductions_Delete
-			{idAttendenceSQL},
-			{idWorkGroupEmployeeDailySQL},
-			'{idDeductions}'";
-
-			ClsQuerysDB.ExecuteQuery(query);
-
-
-			// ACTUALIZAR GRID
-
-			if (!string.IsNullOrEmpty(idWorkGroupEmployeeDaily))
-			{
-				clsIngresos.ObtenerEmpleadosCampoDia();
-			}
-			else
-			{
-				clsIngresos.ObtenerAsistenciaEmpaqueDia();
+					"Error al insertar la deducción:\n" + ex.Message);
 			}
 		}
 
+		// ==========================================
+		// ACTUALIZAR DEDUCCIÓN
+		// ==========================================
+
+		public void ActualizarDeducciones()
+		{
+			try
+			{
+				string idDeductionsNuevo =
+					ObtenerIdDeduccionSeleccionada();
+
+				string idDeductionsAnterior = frmDeu.IdDeductions;
+
+				if (string.IsNullOrWhiteSpace(idDeductionsAnterior))
+				{
+					MessageBox.Show("No se encontró la deducción original.");
+					return;
+				}
+
+				if (!ObtenerMonto(out decimal descuento))
+					return;
+
+				string idAttendence = null;
+				string idWorkGroupEmployeeDaily = null;
+
+				if (frmDeu.EsCampo)
+				{
+					idWorkGroupEmployeeDaily =
+						frmDeu.IdWorkGroupEmployeeDaily;
+				}
+				else
+				{
+					idAttendence = frmDeu.IdAttendence;
+				}
+
+				string filtro = ObtenerFiltroAsistencia(
+					idAttendence,
+					idWorkGroupEmployeeDaily);
+
+				string query = $@"
+                    UPDATE [SisUvex].[dbo].[Nom_MiscellaneousIncome]
+                    SET
+                        id_Deductions = '{SqlTexto(idDeductionsNuevo)}',
+                        n_amount = {SqlDecimal(descuento)},
+                        n_importefijo_ded =
+                        (
+                            SELECT n_importefijo_ded
+                            FROM [SisUvex].[dbo].[Nom_Deduccion]
+                            WHERE id_deduccion = '{SqlTexto(idDeductionsNuevo)}'
+                        ),
+                        v_userModify = 'SYSTEM',
+                        d_dateModify = GETDATE()
+                    WHERE {filtro}
+                      AND id_Deductions = '{SqlTexto(idDeductionsAnterior)}'";
+
+				ClsQuerysDB.ExecuteQuery(query);
+
+				MessageBox.Show("Deducción actualizada correctamente.");
+			}
+			catch (Exception ex)
+			{
+				MessageBox.Show(
+					"Error al actualizar la deducción:\n" + ex.Message);
+			}
+		}
+
+		// ==========================================
+		// ELIMINAR DEDUCCIÓN DESDE GRID
+		// ==========================================
+
+		public void EliminarDeduccionDesdeGrid(
+			DataGridView dgv,
+			ClsIngresosDiversos clsIngresos)
+		{
+			try
+			{
+				if (dgv.CurrentRow == null)
+				{
+					MessageBox.Show("Seleccione un registro.");
+					return;
+				}
+
+				// La consulta del DataGridView debe incluir
+				// id_Deductions con este nombre.
+
+				if (!dgv.Columns.Contains("id_Deductions"))
+				{
+					MessageBox.Show(
+						"No se encontró la columna id_Deductions en el listado.");
+					return;
+				}
+
+				object valorDeduccion =
+					dgv.CurrentRow.Cells["id_Deductions"].Value;
+
+				if (valorDeduccion == null ||
+					valorDeduccion == DBNull.Value ||
+					string.IsNullOrWhiteSpace(valorDeduccion.ToString()))
+				{
+					MessageBox.Show(
+						"Esta asistencia no tiene descuento para eliminar.");
+					return;
+				}
+
+				string idDeductions = valorDeduccion.ToString();
+
+				string idAttendence = null;
+				string idWorkGroupEmployeeDaily = null;
+
+				if (dgv.Columns.Contains("id_workGroupEmployeeDaily"))
+				{
+					object valor = dgv.CurrentRow.Cells[
+						"id_workGroupEmployeeDaily"].Value;
+
+					if (valor != null && valor != DBNull.Value)
+						idWorkGroupEmployeeDaily = valor.ToString();
+				}
+
+				if (dgv.Columns.Contains("id_attendence"))
+				{
+					object valor = dgv.CurrentRow.Cells[
+						"id_attendence"].Value;
+
+					if (valor != null && valor != DBNull.Value)
+						idAttendence = valor.ToString();
+				}
+
+				string filtro = ObtenerFiltroAsistencia(
+					idAttendence,
+					idWorkGroupEmployeeDaily);
+
+				if (MessageBox.Show(
+					"¿Desea eliminar el descuento seleccionado?",
+					"Confirmar",
+					MessageBoxButtons.YesNo,
+					MessageBoxIcon.Question) == DialogResult.No)
+				{
+					return;
+				}
+
+				string query = $@"
+                    DELETE FROM [SisUvex].[dbo].[Nom_MiscellaneousIncome]
+                    WHERE {filtro}
+                      AND id_Deductions = '{SqlTexto(idDeductions)}'";
+
+				ClsQuerysDB.ExecuteQuery(query);
+
+				MessageBox.Show("Deducción eliminada correctamente.");
+
+				if (!string.IsNullOrWhiteSpace(idWorkGroupEmployeeDaily))
+				{
+					clsIngresos.ObtenerEmpleadosCampoDia();
+				}
+				else
+				{
+					clsIngresos.ObtenerAsistenciaEmpaqueDia();
+				}
+			}
+			catch (Exception ex)
+			{
+				MessageBox.Show(
+					"Error al eliminar la deducción:\n" + ex.Message);
+			}
+		}
 	}
 }
