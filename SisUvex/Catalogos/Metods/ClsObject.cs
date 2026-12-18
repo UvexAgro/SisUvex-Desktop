@@ -586,6 +586,30 @@ namespace SisUvex.Catalogos.Metods
             public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
+        public static class StateMx
+        {
+            public const string TableName = "Info_EstadosMx";
+            public const string ColumnName = "Estado";
+            public const string ColumnId = "idState";
+            public const string ColumnActive = "ActiveState";
+            public const string Cbo = "CboStateMx";
+            public const string QueryCbo = $" SELECT c_stateCode AS [{Column.id}], v_nombre_est AS [{Column.name}], '1' AS [{Column.active}], v_nombre_est AS [{ColumnName}] FROM Info_EstadosMx ORDER BY c_stateCode ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
+        }
+
+        public static class TransferLocation
+        {
+            public const string TableName = "Nom_TransferLocation";
+            public const string ColumnName = "Lugar de traslado";
+            public const string ColumnId = "idTransferLocation";
+            public const string ColumnActive = "ActiveTransferLocation";
+            public const string Cbo = "CboTransferLocation";
+            public const string QueryCbo = $" SELECT c_codigo_ltr AS [{Column.id}], CONCAT(v_descripcion_ltr, ' | ', c_codigo_ltr, ' | (', c_activo_ltr, ')') AS [{Column.name}], c_activo_ltr AS [{Column.active}], v_descripcion_ltr AS [{ColumnName}] FROM Nom_TransferLocation ORDER BY [{Column.name}] ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
+        }
+
         public static class Consignee
         {
             public const string TableName = "Pack_Consignee";

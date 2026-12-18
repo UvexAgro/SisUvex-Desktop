@@ -6,11 +6,54 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
 {
     public partial class FrmEmployeesAdd : Form
     {
+        internal ClsEmployees cls = null!;
+
         public FrmEmployeesAdd()
         {
             AntdTheme.Apply();
             InitializeComponent();
             ApplyAntdLook();
+
+            Load += FrmEmployeesAdd_Load;
+            btnCancel.Click += (_, _) => Close();
+            btnSave.Click += (_, _) => cls.BtnAccept();
+            btnSaveAndClose.Click += (_, _) => cls.BtnAccept();
+            dtpDateBirth.TextChanged += (_, _) => RefreshAge();
+            txbIdEmployee.Leave += (_, _) =>
+            {
+                if (cls != null)
+                    cls.LoadEmployeePhoto();
+            };
+            rdbMale.CheckedChanged += (_, _) => { if (rdbMale.Checked) rdbFemale.Checked = false; };
+            rdbFemale.CheckedChanged += (_, _) => { if (rdbFemale.Checked) rdbMale.Checked = false; };
+        }
+
+        private void FrmEmployeesAdd_Load(object? sender, EventArgs e)
+        {
+            cls ??= new();
+            cls._frmAdd ??= this;
+            cls.BeginFormAdd();
+        }
+
+        internal void RefreshAge()
+        {
+            if (string.IsNullOrWhiteSpace(dtpDateBirth.Text))
+            {
+                txbAge.Text = "";
+                return;
+            }
+
+            DateTime birth = dtpDateBirth.Value.Date;
+            if (birth > DateTime.Today)
+            {
+                txbAge.Text = "";
+                return;
+            }
+
+            int age = DateTime.Today.Year - birth.Year;
+            if (birth > DateTime.Today.AddYears(-age))
+                age--;
+            txbAge.Text = age.ToString();
         }
 
         private void ApplyAntdLook()

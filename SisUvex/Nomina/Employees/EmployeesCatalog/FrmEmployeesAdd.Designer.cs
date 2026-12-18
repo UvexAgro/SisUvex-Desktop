@@ -244,7 +244,6 @@
             cboMaritalStatus.DropDownStyle = ComboBoxStyle.DropDownList;
             cboMaritalStatus.Font = new Font("Segoe UI", 10F);
             cboMaritalStatus.FormattingEnabled = true;
-            cboMaritalStatus.Items.AddRange(new object[] { "SOLTERO", "CASADO", "UNION LIBRE" });
             cboMaritalStatus.Location = new Point(666, 162);
             cboMaritalStatus.Margin = new Padding(3, 3, 15, 3);
             cboMaritalStatus.Name = "cboMaritalStatus";
@@ -316,11 +315,13 @@
             cboMedicalUnit.DropDownStyle = ComboBoxStyle.DropDownList;
             cboMedicalUnit.Font = new Font("Segoe UI", 10F);
             cboMedicalUnit.FormattingEnabled = true;
+            cboMedicalUnit.Items.AddRange(new object[] { "0032", "0008" });
             cboMedicalUnit.Location = new Point(223, 214);
             cboMedicalUnit.Margin = new Padding(3, 3, 15, 3);
             cboMedicalUnit.Name = "cboMedicalUnit";
             cboMedicalUnit.OuterColor = Color.White;
-            cboMedicalUnit.Size = new Size(200, 25);
+            cboMedicalUnit.Size = new Size(78, 25);
+            cboMedicalUnit.SelectedIndex = 0;
             cboMedicalUnit.TabIndex = 2;
             // 
             // chbActive
@@ -374,18 +375,19 @@
             pnlPhoto.Controls.Add(picPhoto);
             pnlPhoto.Location = new Point(16, 36);
             pnlPhoto.Name = "pnlPhoto";
-            pnlPhoto.Radius = 8;
-            pnlPhoto.Size = new Size(191, 176);
+            pnlPhoto.Radius = 3;
+            pnlPhoto.Size = new Size(176, 176);
             pnlPhoto.TabIndex = 1;
             // 
             // picPhoto
             // 
+            picPhoto.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             picPhoto.BackColor = Color.FromArgb(244, 245, 250);
             picPhoto.Cursor = Cursors.Hand;
             picPhoto.Image = (Image)resources.GetObject("picPhoto.Image");
-            picPhoto.Location = new Point(3, 3);
+            picPhoto.Location = new Point(4, 4);
             picPhoto.Name = "picPhoto";
-            picPhoto.Size = new Size(184, 169);
+            picPhoto.Size = new Size(168, 168);
             picPhoto.SizeMode = PictureBoxSizeMode.Zoom;
             picPhoto.TabIndex = 0;
             picPhoto.TabStop = false;
@@ -395,7 +397,7 @@
             lblIdEmployee.BackColor = Color.Transparent;
             lblIdEmployee.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             lblIdEmployee.ForeColor = Color.FromArgb(30, 41, 59);
-            lblIdEmployee.Location = new Point(19, 219);
+            lblIdEmployee.Location = new Point(18, 219);
             lblIdEmployee.Name = "lblIdEmployee";
             lblIdEmployee.Size = new Size(80, 17);
             lblIdEmployee.TabIndex = 2;
@@ -411,7 +413,7 @@
             pnlIdEmployee.Controls.Add(txbIdEmployee);
             pnlIdEmployee.Location = new Point(104, 215);
             pnlIdEmployee.Name = "pnlIdEmployee";
-            pnlIdEmployee.Size = new Size(103, 24);
+            pnlIdEmployee.Size = new Size(89, 24);
             pnlIdEmployee.TabIndex = 3;
             // 
             // txbIdEmployee
@@ -424,7 +426,7 @@
             txbIdEmployee.MaxLength = 6;
             txbIdEmployee.Name = "txbIdEmployee";
             txbIdEmployee.ReadOnly = true;
-            txbIdEmployee.Size = new Size(93, 17);
+            txbIdEmployee.Size = new Size(79, 17);
             txbIdEmployee.TabIndex = 0;
             txbIdEmployee.Text = "555555";
             txbIdEmployee.TextAlign = HorizontalAlignment.Center;
@@ -1185,7 +1187,7 @@
             lblReentryDate.BackColor = Color.Transparent;
             lblReentryDate.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             lblReentryDate.ForeColor = Color.FromArgb(30, 41, 59);
-            lblReentryDate.Location = new Point(141, 33);
+            lblReentryDate.Location = new Point(141, 34);
             lblReentryDate.Name = "lblReentryDate";
             lblReentryDate.Size = new Size(120, 18);
             lblReentryDate.TabIndex = 3;
@@ -1199,7 +1201,7 @@
             dtpReentryDate.EnabledValueTextChange = true;
             dtpReentryDate.Font = new Font("Segoe UI", 10F);
             dtpReentryDate.Format = "dd/MM/yyyy";
-            dtpReentryDate.Location = new Point(137, 49);
+            dtpReentryDate.Location = new Point(137, 50);
             dtpReentryDate.Name = "dtpReentryDate";
             dtpReentryDate.Size = new Size(124, 34);
             dtpReentryDate.TabIndex = 4;
@@ -1209,7 +1211,7 @@
             lblExitDate.BackColor = Color.Transparent;
             lblExitDate.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             lblExitDate.ForeColor = Color.FromArgb(30, 41, 59);
-            lblExitDate.Location = new Point(267, 33);
+            lblExitDate.Location = new Point(267, 34);
             lblExitDate.Name = "lblExitDate";
             lblExitDate.Size = new Size(140, 18);
             lblExitDate.TabIndex = 5;
@@ -1223,7 +1225,7 @@
             dtpExitDate.EnabledValueTextChange = true;
             dtpExitDate.Font = new Font("Segoe UI", 10F);
             dtpExitDate.Format = "dd/MM/yyyy";
-            dtpExitDate.Location = new Point(263, 49);
+            dtpExitDate.Location = new Point(263, 50);
             dtpExitDate.Name = "dtpExitDate";
             dtpExitDate.Size = new Size(124, 34);
             dtpExitDate.TabIndex = 6;

@@ -679,6 +679,7 @@
             // 
             dgvCatalog.AllowUserToAddRows = false;
             dgvCatalog.AllowUserToDeleteRows = false;
+            dgvCatalog.AllowUserToResizeRows = false;
             dgvCatalog.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             dgvCatalog.BackgroundColor = Color.White;
             dgvCatalog.BorderStyle = BorderStyle.None;
