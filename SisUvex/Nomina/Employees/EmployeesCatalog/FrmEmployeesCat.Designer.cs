@@ -43,15 +43,15 @@
             lblPaymentPlace = new AntdUI.Label();
             cboPaymentPlace = new Asistencia_AS.AntdMultiSelectComboBox();
             lblSeason = new AntdUI.Label();
-            cboSeason = new Asistencia_AS.AntdComboBox();
+            cboSeason = new Asistencia_AS.AntdSearchComboBox();
             lblWorkGroup = new AntdUI.Label();
             cboWorkGroup = new Asistencia_AS.AntdMultiSelectComboBox();
             lblActive = new AntdUI.Label();
             cboActive = new Asistencia_AS.AntdComboBox();
             lblProductionLine = new AntdUI.Label();
-            cboProductionLine = new Asistencia_AS.AntdComboBox();
+            cboProductionLine = new Asistencia_AS.AntdSearchComboBox();
             lblDinerProvider = new AntdUI.Label();
-            cboDinerProvider = new Asistencia_AS.AntdComboBox();
+            cboDinerProvider = new Asistencia_AS.AntdSearchComboBox();
             lblEmployeeType = new AntdUI.Label();
             cboEmployeeType = new Asistencia_AS.AntdComboBox();
             chbFilterByDate = new AntdUI.Checkbox();
@@ -253,6 +253,7 @@
             cboSeason.Margin = new Padding(0, 3, 3, 3);
             cboSeason.Name = "cboSeason";
             cboSeason.OuterColor = Color.White;
+            cboSeason.SearchPlaceholder = "Buscar";
             cboSeason.Size = new Size(195, 25);
             cboSeason.TabIndex = 6;
             // 
@@ -335,6 +336,7 @@
             cboProductionLine.Margin = new Padding(0, 3, 3, 3);
             cboProductionLine.Name = "cboProductionLine";
             cboProductionLine.OuterColor = Color.White;
+            cboProductionLine.SearchPlaceholder = "Buscar";
             cboProductionLine.Size = new Size(195, 25);
             cboProductionLine.TabIndex = 12;
             // 
@@ -362,6 +364,7 @@
             cboDinerProvider.Margin = new Padding(0, 3, 3, 3);
             cboDinerProvider.Name = "cboDinerProvider";
             cboDinerProvider.OuterColor = Color.White;
+            cboDinerProvider.SearchPlaceholder = "Buscar";
             cboDinerProvider.Size = new Size(205, 25);
             cboDinerProvider.TabIndex = 14;
             // 
@@ -762,15 +765,15 @@
         private AntdUI.Label lblPaymentPlace;
         public Asistencia_AS.AntdMultiSelectComboBox cboPaymentPlace;
         private AntdUI.Label lblSeason;
-        public Asistencia_AS.AntdComboBox cboSeason;
+        public Asistencia_AS.AntdSearchComboBox cboSeason;
         private AntdUI.Label lblWorkGroup;
         public Asistencia_AS.AntdMultiSelectComboBox cboWorkGroup;
         private AntdUI.Label lblActive;
         public Asistencia_AS.AntdComboBox cboActive;
         private AntdUI.Label lblProductionLine;
-        public Asistencia_AS.AntdComboBox cboProductionLine;
+        public Asistencia_AS.AntdSearchComboBox cboProductionLine;
         private AntdUI.Label lblDinerProvider;
-        public Asistencia_AS.AntdComboBox cboDinerProvider;
+        public Asistencia_AS.AntdSearchComboBox cboDinerProvider;
         private AntdUI.Label lblEmployeeType;
         public Asistencia_AS.AntdComboBox cboEmployeeType;
         public AntdUI.Checkbox chbFilterByDate;

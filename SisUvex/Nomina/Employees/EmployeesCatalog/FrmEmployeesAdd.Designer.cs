@@ -34,7 +34,7 @@
             lblTitle = new AntdUI.Label();
             pnlCardPersonal = new AntdUI.Panel();
             cboMaritalStatus = new SisUvex.Nomina.Asistencia_AS.AntdComboBox();
-            cboStateName = new SisUvex.Nomina.Asistencia_AS.AntdComboBox();
+            cboStateName = new SisUvex.Nomina.Asistencia_AS.AntdSearchComboBox();
             lblEmployeeType = new AntdUI.Label();
             cboEmployeeType = new SisUvex.Nomina.Asistencia_AS.AntdComboBox();
             lblMedicalUnit = new AntdUI.Label();
@@ -88,17 +88,17 @@
             divGeneral = new AntdUI.Panel();
             lblCardGeneral = new AntdUI.Label();
             lblPaymentPlace = new AntdUI.Label();
-            cboPaymentPlace = new SisUvex.Nomina.Asistencia_AS.AntdComboBox();
+            cboPaymentPlace = new SisUvex.Nomina.Asistencia_AS.AntdSearchComboBox();
             lblSeason = new AntdUI.Label();
-            cboSeason = new SisUvex.Nomina.Asistencia_AS.AntdComboBox();
+            cboSeason = new SisUvex.Nomina.Asistencia_AS.AntdSearchComboBox();
             lblWorkGroup = new AntdUI.Label();
-            cboWorkGroup = new SisUvex.Nomina.Asistencia_AS.AntdComboBox();
+            cboWorkGroup = new SisUvex.Nomina.Asistencia_AS.AntdSearchComboBox();
             lblDinerProvider = new AntdUI.Label();
-            cboDinerProvider = new SisUvex.Nomina.Asistencia_AS.AntdComboBox();
+            cboDinerProvider = new SisUvex.Nomina.Asistencia_AS.AntdSearchComboBox();
             lblProductionLine = new AntdUI.Label();
-            cboProductionLine = new SisUvex.Nomina.Asistencia_AS.AntdComboBox();
+            cboProductionLine = new SisUvex.Nomina.Asistencia_AS.AntdSearchComboBox();
             lblTransferPlace = new AntdUI.Label();
-            cboTransferPlace = new SisUvex.Nomina.Asistencia_AS.AntdComboBox();
+            cboTransferPlace = new SisUvex.Nomina.Asistencia_AS.AntdSearchComboBox();
             pnlCardWorkDates = new AntdUI.Panel();
             divWorkDates = new AntdUI.Panel();
             lblCardWorkDates = new AntdUI.Label();
@@ -264,6 +264,7 @@
             cboStateName.Margin = new Padding(3, 3, 15, 3);
             cboStateName.Name = "cboStateName";
             cboStateName.OuterColor = Color.White;
+            cboStateName.SearchPlaceholder = "Buscar";
             cboStateName.Size = new Size(160, 25);
             cboStateName.TabIndex = 28;
             // 
@@ -975,6 +976,7 @@
             cboPaymentPlace.Margin = new Padding(0, 3, 3, 3);
             cboPaymentPlace.Name = "cboPaymentPlace";
             cboPaymentPlace.OuterColor = Color.White;
+            cboPaymentPlace.SearchPlaceholder = "Buscar";
             cboPaymentPlace.Size = new Size(285, 25);
             cboPaymentPlace.TabIndex = 2;
             // 
@@ -1002,6 +1004,7 @@
             cboSeason.Margin = new Padding(0, 3, 3, 3);
             cboSeason.Name = "cboSeason";
             cboSeason.OuterColor = Color.White;
+            cboSeason.SearchPlaceholder = "Buscar";
             cboSeason.Size = new Size(225, 25);
             cboSeason.TabIndex = 4;
             // 
@@ -1029,6 +1032,7 @@
             cboWorkGroup.Margin = new Padding(0, 3, 3, 3);
             cboWorkGroup.Name = "cboWorkGroup";
             cboWorkGroup.OuterColor = Color.White;
+            cboWorkGroup.SearchPlaceholder = "Buscar";
             cboWorkGroup.Size = new Size(225, 25);
             cboWorkGroup.TabIndex = 6;
             // 
@@ -1056,6 +1060,7 @@
             cboDinerProvider.Margin = new Padding(0, 3, 3, 3);
             cboDinerProvider.Name = "cboDinerProvider";
             cboDinerProvider.OuterColor = Color.White;
+            cboDinerProvider.SearchPlaceholder = "Buscar";
             cboDinerProvider.Size = new Size(215, 25);
             cboDinerProvider.TabIndex = 8;
             // 
@@ -1083,6 +1088,7 @@
             cboProductionLine.Margin = new Padding(0, 3, 3, 3);
             cboProductionLine.Name = "cboProductionLine";
             cboProductionLine.OuterColor = Color.White;
+            cboProductionLine.SearchPlaceholder = "Buscar";
             cboProductionLine.Size = new Size(215, 25);
             cboProductionLine.TabIndex = 10;
             // 
@@ -1110,6 +1116,7 @@
             cboTransferPlace.Margin = new Padding(0, 3, 3, 3);
             cboTransferPlace.Name = "cboTransferPlace";
             cboTransferPlace.OuterColor = Color.White;
+            cboTransferPlace.SearchPlaceholder = "Buscar";
             cboTransferPlace.Size = new Size(285, 25);
             cboTransferPlace.TabIndex = 12;
             // 
@@ -1663,17 +1670,17 @@
         private AntdUI.Panel divGeneral;
         private AntdUI.Label lblCardGeneral;
         private AntdUI.Label lblPaymentPlace;
-        public Asistencia_AS.AntdComboBox cboPaymentPlace;
+        public Asistencia_AS.AntdSearchComboBox cboPaymentPlace;
         private AntdUI.Label lblSeason;
-        public Asistencia_AS.AntdComboBox cboSeason;
+        public Asistencia_AS.AntdSearchComboBox cboSeason;
         private AntdUI.Label lblWorkGroup;
-        public Asistencia_AS.AntdComboBox cboWorkGroup;
+        public Asistencia_AS.AntdSearchComboBox cboWorkGroup;
         private AntdUI.Label lblDinerProvider;
-        public Asistencia_AS.AntdComboBox cboDinerProvider;
+        public Asistencia_AS.AntdSearchComboBox cboDinerProvider;
         private AntdUI.Label lblProductionLine;
-        public Asistencia_AS.AntdComboBox cboProductionLine;
+        public Asistencia_AS.AntdSearchComboBox cboProductionLine;
         private AntdUI.Label lblTransferPlace;
-        public Asistencia_AS.AntdComboBox cboTransferPlace;
+        public Asistencia_AS.AntdSearchComboBox cboTransferPlace;
         private AntdUI.Panel pnlCardWorkDates;
         private AntdUI.Panel divWorkDates;
         private AntdUI.Label lblCardWorkDates;
@@ -1717,7 +1724,7 @@
         public AntdUI.Button btnSave;
         public AntdUI.Button btnSaveAndClose;
         private ToolTip toolTip;
-        public Asistencia_AS.AntdComboBox cboStateName;
+        public Asistencia_AS.AntdSearchComboBox cboStateName;
         private AntdUI.Panel panel1;
         public TextBox textBox1;
         private AntdUI.Panel panel2;
