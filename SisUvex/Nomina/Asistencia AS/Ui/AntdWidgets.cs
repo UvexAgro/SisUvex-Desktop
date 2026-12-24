@@ -418,16 +418,36 @@ namespace SisUvex.Nomina.Asistencia_AS
     internal static class AntdInputHost
     {
         public static void Bind(AntdUI.Panel host, Control inner)
+            => Bind(host, inner, null);
+
+        /// <summary>
+        /// Igual que <see cref="Bind(AntdUI.Panel, Control)"/>. Si <paramref name="isInvalid"/> es verdadero,
+        /// el borde queda naranja aunque el campo tenga el foco o el puntero.
+        /// </summary>
+        public static void Bind(AntdUI.Panel host, Control inner, Func<bool>? isInvalid)
         {
-            host.BorderColor = AntdTheme.InputBorder;
+            Color invalid = Color.FromArgb(249, 115, 22);
 
-            void Active() => host.BorderColor = AntdTheme.Primary;
-            void Normal() => host.BorderColor = AntdTheme.InputBorder;
+            void Apply(bool emphasize)
+            {
+                if (isInvalid?.Invoke() == true)
+                {
+                    host.BorderWidth = 2F;
+                    host.BorderColor = invalid;
+                    return;
+                }
 
-            inner.Enter += (_, _) => Active();
-            inner.Leave += (_, _) => Normal();
-            inner.MouseEnter += (_, _) => { if (!inner.Focused) Active(); };
-            inner.MouseLeave += (_, _) => { if (!inner.Focused) Normal(); };
+                host.BorderWidth = 1F;
+                host.BorderColor = emphasize ? AntdTheme.Primary : AntdTheme.InputBorder;
+            }
+
+            Apply(false);
+
+            inner.Enter += (_, _) => Apply(true);
+            inner.Leave += (_, _) => Apply(false);
+            inner.MouseEnter += (_, _) => Apply(true);
+            inner.MouseLeave += (_, _) => Apply(inner.Focused);
+            inner.TextChanged += (_, _) => Apply(inner.Focused || host.ClientRectangle.Contains(host.PointToClient(Control.MousePosition)));
             host.Click += (_, _) => inner.Focus();
         }
     }

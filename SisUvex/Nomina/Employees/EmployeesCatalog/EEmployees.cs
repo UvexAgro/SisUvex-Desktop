@@ -3,6 +3,8 @@ using System.Data.SqlClient;
 using System.Windows.Forms;
 using SisUvex.Catalogos.Metods;
 using SisUvex.Catalogos.Metods.ComboBoxes;
+using SisUvex.Catalogos.Metods.Forms.MessageBoxAntUI;
+using SisUvex.Catalogos.Metods.Querys;
 using SisUvex.Catalogos.Metods.Values;
 using SisUvex.Configuracion.Parameters;
 
@@ -35,7 +37,8 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
         public string? Status { get; set; }
         public string? Observations { get; set; }
         public string? Comments { get; set; }
-        public string? Accident { get; set; }
+        public string? EmergencyContact { get; set; }
+        public string? EmergencyPhone { get; set; }
         public int? ZipCode { get; set; }
         public string? MaritalStatus { get; set; }
         public string? Email { get; set; }
@@ -55,12 +58,15 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
         /// Busca primero el .jpg; si no está, las demás extensiones de imagen.
         /// Si ninguna existe, devuelve la ruta .jpg esperada.
         /// </summary>
+        public static string GetPhotoFolder()
+            => NormalizePhotoFolder(EParameters.GetValue(PhotoParameterId, PhotoParameterType));
+
         public static string? GetPhotoPath(string? idEmployee)
         {
             if (string.IsNullOrWhiteSpace(idEmployee))
                 return null;
 
-            string folder = NormalizePhotoFolder(EParameters.GetValue(PhotoParameterId, PhotoParameterType));
+            string folder = GetPhotoFolder();
             if (folder.Length == 0)
                 return null;
 
@@ -74,6 +80,14 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
 
             return folder + id + ".jpg";
         }
+
+        public static string? GetExistingPhotoPath(string? idEmployee)
+        {
+            string? path = GetPhotoPath(idEmployee);
+            return !string.IsNullOrEmpty(path) && File.Exists(path) ? path : null;
+        }
+
+        public static IReadOnlyList<string> PhotoFileExtensions => PhotoExtensions;
 
         /// <summary>Deja la carpeta con un solo "\" al final, venga o no en el parámetro.</summary>
         public static string NormalizePhotoFolder(string? folder)
@@ -192,7 +206,8 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
                 Status = ReadField(dr, "c_status");
                 Observations = ReadField(dr, "v_observations");
                 Comments = ReadField(dr, "v_comments");
-                Accident = ReadField(dr, "v_accident");
+                EmergencyContact = ReadField(dr, "v_emergencyContact");
+                EmergencyPhone = ReadField(dr, "v_emergencyPhone");
                 ZipCode = ReadZip(dr, "n_zipCode");
                 MaritalStatus = ReadField(dr, "c_maritalStatus");
                 MedicalUnit = NormalizeMedicalUnit(ReadField(dr, "c_medicalUnit"));
@@ -201,7 +216,7 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.ToString(), "Obtener empleado");
+                MessageBoxAntUI.Show(ex.ToString(), "Obtener empleado", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
@@ -209,75 +224,28 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             }
         }
 
+        public static bool EmployeeExists(string? idEmployee)
+        {
+            if (string.IsNullOrWhiteSpace(idEmployee))
+                return false;
+
+            string found = ClsQuerysDB.GetStringExecuteParameterizedQuery(
+                "SELECT TOP (1) RTRIM(id_employee) FROM Nom_Employees WHERE RTRIM(id_employee) = @id",
+                new Dictionary<string, object> { ["@id"] = idEmployee.Trim() });
+
+            return !string.IsNullOrWhiteSpace(found);
+        }
+
         public (bool success, string? id) AddProcedure()
         {
-            const string sqlText = """
-                INSERT INTO Nom_Employees (
-                    id_employee, v_lastNamePat, v_lastNameMat, v_name,
-                    id_paymentPlace, id_season, id_workGroup, id_dinerProvider, id_productionLine, id_transferLocation,
-                    c_numimss, v_curp, v_rfcEmp,
-                    d_startDate, d_reentrydDate, d_exitDate, c_reasonTerm, d_dateBirth,
-                    c_stateCode, v_stateName, c_gender,
-                    c_active, c_status, c_medicalUnit, v_observations, v_comments, v_accident,
-                    n_zipCode, c_maritalStatus, v_email, v_phoneNumber,
-                    userCreate, d_create, userUpdate, d_update
-                ) VALUES (
-                    @id, @lastNamePat, @lastNameMat, @name,
-                    @paymentPlace, @season, @workGroup, @dinerProvider, @productionLine, @transferLocation,
-                    @imss, @curp, @rfc,
-                    @startDate, @reentryDate, @exitDate, @reasonTerm, @dateBirth,
-                    @stateCode, @stateName, @gender,
-                    @active, @status, @medicalUnit, @observations, @comments, @accident,
-                    @zipCode, @maritalStatus, @email, @phone,
-                    @user, SYSDATETIME(), @user, SYSDATETIME()
-                )
-                """;
-
-            return Execute(sqlText, "Añadir empleado");
+            return ExecuteStored("ADD", "Añadir empleado");
         }
 
         public (bool success, string? id) ModifyProcedure()
         {
             // No se actualizan: n_pairNumber, d_changeFoodServed, d_printingDate, c_copiedValue,
-            // n_pair_sort_order (aún no hay control).
-            const string sqlText = """
-                UPDATE Nom_Employees SET
-                    v_lastNamePat = @lastNamePat,
-                    v_lastNameMat = @lastNameMat,
-                    v_name = @name,
-                    id_paymentPlace = @paymentPlace,
-                    id_season = @season,
-                    id_workGroup = @workGroup,
-                    id_dinerProvider = @dinerProvider,
-                    id_productionLine = @productionLine,
-                    id_transferLocation = @transferLocation,
-                    c_numimss = @imss,
-                    v_curp = @curp,
-                    v_rfcEmp = @rfc,
-                    d_startDate = @startDate,
-                    d_reentrydDate = @reentryDate,
-                    d_exitDate = @exitDate,
-                    c_reasonTerm = @reasonTerm,
-                    d_dateBirth = @dateBirth,
-                    c_stateCode = @stateCode,
-                    v_stateName = @stateName,
-                    c_gender = @gender,
-                    c_active = @active,
-                    c_status = @status,
-                    c_medicalUnit = @medicalUnit,
-                    v_observations = @observations,
-                    v_comments = @comments,
-                    v_accident = @accident,
-                    n_zipCode = @zipCode,
-                    c_maritalStatus = @maritalStatus,
-                    v_email = @email,
-                    v_phoneNumber = @phone,
-                    userUpdate = @user,
-                    d_update = SYSDATETIME()
-                WHERE id_employee = @id
-                """;
-
-            return Execute(sqlText, "Modificar empleado");
+            // n_pair_sort_order, c_emailVerified, c_phoneVerified, v_passwordHash, d_passwordUpdate.
+            return ExecuteStored("MODIFY", "Modificar empleado");
         }
 
         public static bool ActiveProcedure(string id, string activeValue)
@@ -286,19 +254,21 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             try
             {
                 sql.OpenConectionWrite();
-                SqlCommand cmd = new("""
-                    UPDATE Nom_Employees
-                    SET c_active = @active, userUpdate = @user, d_update = SYSDATETIME()
-                    WHERE id_employee = @id
-                    """, sql.cnn);
+                SqlCommand cmd = new("sp_NomEmployeesExecute", sql.cnn)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
+                cmd.Parameters.Add("@action", SqlDbType.VarChar, 10).Value = "STATUS";
                 cmd.Parameters.Add("@id", SqlDbType.VarChar, 6).Value = id.Trim();
                 cmd.Parameters.Add("@active", SqlDbType.Char, 1).Value = activeValue == "1" ? "1" : "0";
                 cmd.Parameters.Add("@user", SqlDbType.VarChar, 12).Value = User.GetUserName();
-                return cmd.ExecuteNonQuery() > 0;
+
+                using SqlDataReader dr = cmd.ExecuteReader();
+                return dr.Read();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.ToString(), "Activar empleado");
+                MessageBoxAntUI.Show(ex.ToString(), "Activar empleado", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
             finally
@@ -307,25 +277,34 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             }
         }
 
-        private (bool success, string? id) Execute(string sqlText, string title)
+        private (bool success, string? id) ExecuteStored(string action, string title)
         {
             SQLControl sql = new();
             try
             {
                 sql.OpenConectionWrite();
-                SqlCommand cmd = new(sqlText, sql.cnn);
+                SqlCommand cmd = new("sp_NomEmployeesExecute", sql.cnn)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
+                cmd.Parameters.Add("@action", SqlDbType.VarChar, 10).Value = action;
                 AddParameters(cmd);
-                int rows = cmd.ExecuteNonQuery();
-                return (rows > 0, IdEmployee);
+
+                using SqlDataReader dr = cmd.ExecuteReader();
+                if (!dr.Read())
+                    return (false, IdEmployee);
+
+                string? id = ReadField(dr, "id_employee");
+                return (true, string.IsNullOrEmpty(id) ? IdEmployee : id);
             }
             catch (SqlException ex) when (ex.Number is 2627 or 2601)
             {
-                MessageBox.Show($"Ya existe un empleado con el código {IdEmployee}.", title);
+                MessageBoxAntUI.Show($"Ya existe un empleado con el código {IdEmployee}.", title, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return (false, IdEmployee);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.ToString(), title);
+                MessageBoxAntUI.Show(ex.ToString(), title, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return (false, IdEmployee);
             }
             finally
@@ -337,16 +316,17 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
         private void AddParameters(SqlCommand cmd)
         {
             cmd.Parameters.Add("@id", SqlDbType.VarChar, 6).Value = IdEmployee ?? "";
+            cmd.Parameters.Add("@active", SqlDbType.Char, 1).Value = Active == "0" ? "0" : "1";
             cmd.Parameters.Add("@lastNamePat", SqlDbType.VarChar, 30).Value = Db(LastNamePat);
             cmd.Parameters.Add("@lastNameMat", SqlDbType.VarChar, 30).Value = Db(LastNameMat);
             cmd.Parameters.Add("@name", SqlDbType.VarChar, 50).Value = Db(Name);
-            cmd.Parameters.Add("@paymentPlace", SqlDbType.Char, 4).Value = Db(IdPaymentPlace);
-            cmd.Parameters.Add("@season", SqlDbType.Char, 2).Value = Db(IdSeason);
-            cmd.Parameters.Add("@workGroup", SqlDbType.Char, 4).Value = Db(IdWorkGroup);
-            cmd.Parameters.Add("@dinerProvider", SqlDbType.Char, 3).Value = Db(IdDinerProvider);
-            cmd.Parameters.Add("@productionLine", SqlDbType.Char, 3).Value = Db(IdProductionLine);
-            cmd.Parameters.Add("@transferLocation", SqlDbType.Char, 2).Value = Db(IdTransferLocation);
-            cmd.Parameters.Add("@imss", SqlDbType.Char, 11).Value = Db(NumImss);
+            cmd.Parameters.Add("@idPaymentPlace", SqlDbType.Char, 4).Value = Db(IdPaymentPlace);
+            cmd.Parameters.Add("@idSeason", SqlDbType.Char, 2).Value = Db(IdSeason);
+            cmd.Parameters.Add("@idWorkGroup", SqlDbType.Char, 4).Value = Db(IdWorkGroup);
+            cmd.Parameters.Add("@idDinerProvider", SqlDbType.Char, 3).Value = Db(IdDinerProvider);
+            cmd.Parameters.Add("@idProductionLine", SqlDbType.Char, 3).Value = Db(IdProductionLine);
+            cmd.Parameters.Add("@idTransferLocation", SqlDbType.Char, 2).Value = Db(IdTransferLocation);
+            cmd.Parameters.Add("@numImss", SqlDbType.Char, 11).Value = Db(NumImss);
             cmd.Parameters.Add("@curp", SqlDbType.VarChar, 18).Value = Db(Curp);
             cmd.Parameters.Add("@rfc", SqlDbType.VarChar, 13).Value = Db(Rfc);
             cmd.Parameters.Add("@startDate", SqlDbType.DateTime).Value = Db(StartDate);
@@ -357,16 +337,19 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             cmd.Parameters.Add("@stateCode", SqlDbType.Char, 2).Value = Db(StateCode);
             cmd.Parameters.Add("@stateName", SqlDbType.VarChar, 50).Value = Db(StateName);
             cmd.Parameters.Add("@gender", SqlDbType.Char, 1).Value = Db(Gender);
-            cmd.Parameters.Add("@active", SqlDbType.Char, 1).Value = Active == "0" ? "0" : "1";
             cmd.Parameters.Add("@status", SqlDbType.Char, 1).Value = Db(Status);
             cmd.Parameters.Add("@medicalUnit", SqlDbType.Char, 4).Value = NormalizeMedicalUnit(MedicalUnit);
             cmd.Parameters.Add("@observations", SqlDbType.VarChar, 250).Value = Db(Observations);
             cmd.Parameters.Add("@comments", SqlDbType.VarChar, 250).Value = Db(Comments);
-            cmd.Parameters.Add("@accident", SqlDbType.VarChar, 50).Value = Db(Accident);
-            cmd.Parameters.Add("@zipCode", SqlDbType.Decimal).Value = ZipCode.HasValue ? ZipCode.Value : DBNull.Value;
+            cmd.Parameters.Add("@emergencyContact", SqlDbType.VarChar, 50).Value = Db(EmergencyContact);
+            cmd.Parameters.Add("@emergencyPhone", SqlDbType.VarChar, 15).Value = Db(EmergencyPhone);
+            SqlParameter zip = cmd.Parameters.Add("@zipCode", SqlDbType.Decimal);
+            zip.Precision = 5;
+            zip.Scale = 0;
+            zip.Value = ZipCode.HasValue ? ZipCode.Value : DBNull.Value;
             cmd.Parameters.Add("@maritalStatus", SqlDbType.Char, 1).Value = Db(MaritalStatus);
             cmd.Parameters.Add("@email", SqlDbType.VarChar, 100).Value = Db(Email);
-            cmd.Parameters.Add("@phone", SqlDbType.VarChar, 15).Value = Db(PhoneNumber);
+            cmd.Parameters.Add("@phoneNumber", SqlDbType.VarChar, 15).Value = Db(PhoneNumber);
             cmd.Parameters.Add("@user", SqlDbType.VarChar, 12).Value = User.GetUserName();
         }
 

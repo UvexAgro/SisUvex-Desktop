@@ -29,6 +29,7 @@
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FrmEmployeesCat));
             DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
@@ -41,23 +42,23 @@
             pnlSearchInput = new AntdUI.Panel();
             txbSearch = new TextBox();
             lblPaymentPlace = new AntdUI.Label();
-            cboPaymentPlace = new Asistencia_AS.AntdMultiSelectComboBox();
+            cboPaymentPlace = new SisUvex.Nomina.Asistencia_AS.AntdMultiSelectComboBox();
             lblSeason = new AntdUI.Label();
-            cboSeason = new Asistencia_AS.AntdSearchComboBox();
+            cboSeason = new SisUvex.Nomina.Asistencia_AS.AntdSearchComboBox();
             lblWorkGroup = new AntdUI.Label();
-            cboWorkGroup = new Asistencia_AS.AntdMultiSelectComboBox();
+            cboWorkGroup = new SisUvex.Nomina.Asistencia_AS.AntdMultiSelectComboBox();
             lblActive = new AntdUI.Label();
-            cboActive = new Asistencia_AS.AntdComboBox();
+            cboActive = new SisUvex.Nomina.Asistencia_AS.AntdComboBox();
             lblProductionLine = new AntdUI.Label();
-            cboProductionLine = new Asistencia_AS.AntdSearchComboBox();
+            cboProductionLine = new SisUvex.Nomina.Asistencia_AS.AntdSearchComboBox();
             lblDinerProvider = new AntdUI.Label();
-            cboDinerProvider = new Asistencia_AS.AntdSearchComboBox();
+            cboDinerProvider = new SisUvex.Nomina.Asistencia_AS.AntdSearchComboBox();
             lblEmployeeType = new AntdUI.Label();
-            cboEmployeeType = new Asistencia_AS.AntdComboBox();
+            cboEmployeeType = new SisUvex.Nomina.Asistencia_AS.AntdComboBox();
             chbFilterByDate = new AntdUI.Checkbox();
-            dtpDateFrom = new Asistencia_AS.AntdDatePicker();
+            dtpDateFrom = new SisUvex.Nomina.Asistencia_AS.AntdDatePicker();
             lblDateTo = new AntdUI.Label();
-            dtpDateTo = new Asistencia_AS.AntdDatePicker();
+            dtpDateTo = new SisUvex.Nomina.Asistencia_AS.AntdDatePicker();
             btnClearFilters = new AntdUI.Button();
             btnSearch = new AntdUI.Button();
             pnlCardActions = new AntdUI.Panel();
@@ -66,7 +67,7 @@
             btnModify = new AntdUI.Button();
             btnRemove = new AntdUI.Button();
             btnRecover = new AntdUI.Button();
-            chbRemoved = new Asistencia_AS.AntdToggleButton();
+            chbRemoved = new SisUvex.Nomina.Asistencia_AS.AntdToggleButton();
             btnExcel = new AntdUI.Button();
             lblTotalCaption = new AntdUI.Label();
             lblTotalCount = new Label();
@@ -101,7 +102,7 @@
             lblTitle.Location = new Point(14, 5);
             lblTitle.Name = "lblTitle";
             lblTitle.PrefixColor = Color.White;
-            lblTitle.PrefixSvg = "<svg viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z\"/></svg>";
+            lblTitle.PrefixSvg = resources.GetString("lblTitle.PrefixSvg");
             lblTitle.Size = new Size(360, 30);
             lblTitle.TabIndex = 0;
             lblTitle.Text = "  Padrón de empleados";
@@ -266,7 +267,7 @@
             lblWorkGroup.Name = "lblWorkGroup";
             lblWorkGroup.Size = new Size(160, 18);
             lblWorkGroup.TabIndex = 7;
-            lblWorkGroup.Text = "Grupo de Trabajo:";
+            lblWorkGroup.Text = "Cuadrilla:";
             // 
             // cboWorkGroup
             // 
@@ -447,7 +448,6 @@
             // 
             // btnClearFilters
             // 
-            btnClearFilters.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnClearFilters.BackActive = Color.FromArgb(225, 210, 245);
             btnClearFilters.BackHover = Color.FromArgb(240, 230, 250);
             btnClearFilters.BorderWidth = 1.5F;
@@ -467,7 +467,6 @@
             // 
             // btnSearch
             // 
-            btnSearch.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnSearch.BackActive = Color.FromArgb(98, 28, 138);
             btnSearch.BackColor = Color.FromArgb(122, 44, 166);
             btnSearch.BackHover = Color.FromArgb(140, 66, 186);
@@ -475,7 +474,7 @@
             btnSearch.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             btnSearch.ForeColor = Color.White;
             btnSearch.IconSize = new Size(16, 16);
-            btnSearch.IconSvg = "<svg viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z\"/></svg>";
+            btnSearch.IconSvg = resources.GetString("btnSearch.IconSvg");
             btnSearch.Location = new Point(1089, 103);
             btnSearch.Name = "btnSearch";
             btnSearch.Radius = 8;
@@ -545,7 +544,7 @@
             btnModify.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             btnModify.ForeColor = Color.FromArgb(122, 44, 166);
             btnModify.IconSize = new Size(16, 16);
-            btnModify.IconSvg = "<svg viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z\"/></svg>";
+            btnModify.IconSvg = resources.GetString("btnModify.IconSvg");
             btnModify.Location = new Point(206, 5);
             btnModify.Name = "btnModify";
             btnModify.Radius = 8;
@@ -583,7 +582,7 @@
             btnRecover.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             btnRecover.ForeColor = Color.FromArgb(122, 44, 166);
             btnRecover.IconSize = new Size(16, 16);
-            btnRecover.IconSvg = "<svg viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18z\"/></svg>";
+            btnRecover.IconSvg = resources.GetString("btnRecover.IconSvg");
             btnRecover.Location = new Point(442, 5);
             btnRecover.Name = "btnRecover";
             btnRecover.Radius = 8;
@@ -602,7 +601,7 @@
             chbRemoved.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             chbRemoved.ForeColor = Color.FromArgb(122, 44, 166);
             chbRemoved.IconSize = new Size(16, 16);
-            chbRemoved.IconSvg = "<svg viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z\"/></svg>";
+            chbRemoved.IconSvg = resources.GetString("chbRemoved.IconSvg");
             chbRemoved.Location = new Point(564, 5);
             chbRemoved.Name = "chbRemoved";
             chbRemoved.Radius = 8;
@@ -615,7 +614,7 @@
             chbRemoved.ToggleFore = Color.White;
             chbRemoved.ToggleForeActive = Color.White;
             chbRemoved.ToggleForeHover = Color.White;
-            chbRemoved.ToggleIconSvg = "<svg viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z\"/></svg>";
+            chbRemoved.ToggleIconSvg = resources.GetString("chbRemoved.ToggleIconSvg");
             chbRemoved.ToggleText = "Eliminados";
             chbRemoved.ToggleType = AntdUI.TTypeMini.Primary;
             // 
@@ -630,7 +629,7 @@
             btnExcel.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             btnExcel.ForeColor = Color.FromArgb(122, 44, 166);
             btnExcel.IconSize = new Size(16, 16);
-            btnExcel.IconSvg = "<svg viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M20 2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM8 20H4v-4h4v4zm0-6H4v-4h4v4zm0-6H4V4h4v4zm6 12h-4v-4h4v4zm0-6h-4v-4h4v4zm0-6h-4V4h4v4zm6 12h-4v-4h4v4zm0-6h-4v-4h4v4zm0-6h-4V4h4v4z\"/></svg>";
+            btnExcel.IconSvg = resources.GetString("btnExcel.IconSvg");
             btnExcel.Location = new Point(690, 5);
             btnExcel.Name = "btnExcel";
             btnExcel.Radius = 8;
@@ -738,6 +737,7 @@
             Controls.Add(pnlCardActions);
             Controls.Add(pnlCardFilters);
             Controls.Add(pnlHeader);
+            Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "FrmEmployeesCat";
             StartPosition = FormStartPosition.CenterParent;
             Text = "Padrón de empleados";

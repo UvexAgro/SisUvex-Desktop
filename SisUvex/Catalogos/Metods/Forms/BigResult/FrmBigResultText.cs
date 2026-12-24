@@ -34,6 +34,16 @@ namespace SisUvex.Catalogos.Metods.Forms.BigResult
         {
             InitializeComponent();
         }
+
+        /// <summary>Copia el ícono de la lista usada por este formulario.</summary>
+        internal static Image? GetIconImage(int index)
+        {
+            using FrmBigResultText form = new();
+            if (index < 0 || index >= form.imageListIcons.Images.Count)
+                return null;
+
+            return (Image)form.imageListIcons.Images[index].Clone();
+        }
         public FrmBigResultText(string TextInBox, string TextTitle, string Descroption, string TitleWindow, int Icon)
         {
             InitializeComponent();

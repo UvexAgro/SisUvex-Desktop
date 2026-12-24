@@ -1,4 +1,6 @@
-﻿using System.Globalization;
+﻿using System.Diagnostics;
+using System.Drawing.Imaging;
+using System.Globalization;
 using System.Media;
 using SisUvex.Catalogos.Metods;
 using SisUvex.Catalogos.Metods.ComboBoxes;
@@ -6,8 +8,11 @@ using SisUvex.Catalogos.Metods.Controls;
 using SisUvex.Catalogos.Metods.DataGridViews;
 using SisUvex.Catalogos.Metods.Extentions;
 using SisUvex.Catalogos.Metods.Images;
+using SisUvex.Catalogos.Metods.Forms.MessageBoxAntUI;
 using SisUvex.Catalogos.Metods.Querys;
+using SisUvex.Catalogos.Metods.Values;
 using SisUvex.Nomina.Asistencia_AS;
+using SisUvex.Nomina.Employees.IdEmployeesGenerator;
 using System.Data;
 using System.Drawing;
 
@@ -20,7 +25,7 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
         public FrmEmployeesCat _frmCat = null!;
         public EEmployees entity = null!;
 
-        // Consulta directa a Nom_Employees (no hay vista ni procedimiento de padrón).
+        // Consulta directa a Nom_Employees. El alta, la modificación y el estatus usan sp_NomEmployeesExecute.
         // La fotografía se lee de la carpeta del parámetro 01/023, no de una columna.
         // Sin columna para código de barras.
         // Sin control: n_pairNumber, d_changeFoodServed, d_printingDate, c_copiedValue, n_pair_sort_order.
@@ -33,7 +38,7 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
                 RTRIM(emp.id_paymentPlace) AS [LP],
                 pay.v_namePlace AS [Lugar de pago],
                 sea.v_nameSeason AS [Temporada],
-                grp.v_nameWorkGroup AS [Grupo],
+                grp.v_nameWorkGroup AS [Cuadrilla],
                 din.v_nameDinerProvider AS [Proveedor],
                 lin.v_pLName AS [Línea],
                 RTRIM(emp.c_numimss) AS [IMSS],
@@ -53,8 +58,9 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
                 CASE RTRIM(emp.c_status) WHEN 'E' THEN 'Eventual' WHEN 'P' THEN 'Planta' ELSE RTRIM(emp.c_status) END AS [Tipo],
                 emp.v_observations AS [Observaciones],
                 emp.v_comments AS [Comentarios],
-                emp.v_accident AS [Accidente],
-                emp.n_zipCode AS [C.P.],
+                emp.v_emergencyContact AS [Contacto de emergencia],
+                emp.v_emergencyPhone AS [Tel. emergencia],
+                CASE WHEN emp.n_zipCode IS NULL OR emp.n_zipCode = 0 THEN NULL ELSE RIGHT('00000' + CAST(CAST(emp.n_zipCode AS int) AS varchar(5)), 5) END AS [C.P.],
                 emp.v_email AS [Correo],
                 emp.v_phoneNumber AS [Teléfono],
                 RTRIM(emp.c_active) AS [Activo],
@@ -68,7 +74,7 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             FROM Nom_Employees emp
             LEFT JOIN Nom_PlacePayment pay ON pay.id_placePayment = emp.id_paymentPlace
             LEFT JOIN Pack_Season sea ON sea.id_season = emp.id_season
-            LEFT JOIN Nom_WorkGroup grp ON grp.id_workGroup = emp.id_workGroup
+            LEFT JOIN Pack_WorkGroup grp ON grp.id_workGroup = emp.id_workGroup
             LEFT JOIN Nom_DinerProvider din ON din.id_dinerProvider = emp.id_dinerProvider
             LEFT JOIN Nom_ProductionLine lin ON lin.id_productionLine = emp.id_productionLine
             LEFT JOIN Info_EstadosMx est ON est.c_stateCode = emp.c_stateCode
@@ -103,14 +109,24 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             dgv.EnableUserLayout("catalogo.employees");
         }
 
+        public bool CatalogReady => dgv != null;
+
         public void BeginFormCat()
         {
             _frmCat ??= new();
             _frmCat.cls ??= this;
 
             LoadCatalogFilters();
+        }
 
-            dtCatalog = ClsQuerysDB.GetDataTable(queryCatalog);
+        public DataTable QueryCatalogTable()
+        {
+            return ClsQuerysDB.GetDataTable(queryCatalog);
+        }
+
+        public void BindCatalogTable(DataTable table)
+        {
+            dtCatalog = table;
             if (!dtCatalog.Columns.Contains(ClsObject.Column.active))
                 return;
 
@@ -125,9 +141,11 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
 
             if (IsAddOrModify)
             {
+                _frmAdd.txbIdEmployee.Clear();
                 _frmAdd.txbIdEmployee.ReadOnly = false;
                 _frmAdd.txbIdEmployee.Tag = "sixDigit";
                 _frmAdd.chbActive.Checked = true;
+                LoadEmployeePhoto();
             }
             else
             {
@@ -141,7 +159,7 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
         {
             controlList = new ClsControls();
             controlList.ChangeHeadMessage("Para guardar el empleado debe:\n");
-            controlList.Add(_frmAdd.txbIdEmployee, "Ingresar el código del empleado (6 caracteres).");
+            controlList.Add(_frmAdd.txbIdEmployee, "Ingresar un código del empleado válido.");
             controlList.Add(_frmAdd.txbName, "Ingresar el nombre.");
             controlList.Add(_frmAdd.txbLastNamePat, "Ingresar el apellido paterno.");
             controlList.Add(_frmAdd.cboPaymentPlace, "Seleccionar el lugar de pago.");
@@ -149,13 +167,13 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
 
         private void LoadControls()
         {
-            // Grupo de trabajo: Nom_WorkGroup. Si el FK fuera la cuadrilla de campo, usar ClsObject.WorkGroup.Cbo.
             ClsComboBoxes.CboLoadAll(_frmAdd.cboPaymentPlace, ClsObject.PlacePayment.Cbo);
             ClsComboBoxes.CboLoadAll(_frmAdd.cboSeason, ClsObject.Season.Cbo);
-            ClsComboBoxes.CboLoadAll(_frmAdd.cboWorkGroup, ClsObject.Nom_WorkGroup.Cbo);
+            ClsComboBoxes.CboLoadAll(_frmAdd.cboWorkGroup, ClsObject.WorkGroup.Cbo);
             ClsComboBoxes.CboLoadAll(_frmAdd.cboDinerProvider, ClsObject.DinerProvider.Cbo);
             ClsComboBoxes.CboLoadAll(_frmAdd.cboProductionLine, ClsObject.ProductionLine.Cbo);
             ClsComboBoxes.CboLoadAll(_frmAdd.cboStateName, ClsObject.StateMx.Cbo);
+            BindWorkGroupSeasonFilter(_frmAdd.cboSeason, _frmAdd.cboWorkGroup);
 
             EEmployees.LoadMaritalStatusCombo(_frmAdd.cboMaritalStatus);
             EEmployees.LoadEmployeeTypeCombo(_frmAdd.cboEmployeeType);
@@ -172,7 +190,8 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             _frmAdd.txbTerminationReason.MaxLength = 50;
             _frmAdd.txbObservations.MaxLength = 250;
             _frmAdd.txbComments.MaxLength = 250;
-            _frmAdd.txbAccident.MaxLength = 50;
+            _frmAdd.txbEmergencyContact.MaxLength = 50;
+            _frmAdd.txbEmergencyPhone.MaxLength = 15;
             _frmAdd.txbEmail.MaxLength = 100;
             _frmAdd.txbPhone.MaxLength = 15;
             _frmAdd.txbZipCode.MaxLength = 5;
@@ -182,11 +201,65 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
         {
             ClsComboBoxes.CboLoadAll(_frmCat.cboPaymentPlace, ClsObject.PlacePayment.Cbo);
             ClsComboBoxes.CboLoadAll(_frmCat.cboSeason, ClsObject.Season.Cbo);
-            ClsComboBoxes.CboLoadAll(_frmCat.cboWorkGroup, ClsObject.Nom_WorkGroup.Cbo);
+            ClsComboBoxes.CboLoadAll(_frmCat.cboWorkGroup, ClsObject.WorkGroup.Cbo);
             ClsComboBoxes.CboLoadAll(_frmCat.cboDinerProvider, ClsObject.DinerProvider.Cbo);
             ClsComboBoxes.CboLoadAll(_frmCat.cboProductionLine, ClsObject.ProductionLine.Cbo);
             EEmployees.LoadEmployeeTypeCombo(_frmCat.cboEmployeeType);
             EEmployees.LoadActiveFilterCombo(_frmCat.cboActive);
+            BindWorkGroupSeasonFilter(_frmCat.cboSeason, _frmCat.cboWorkGroup);
+        }
+
+        private static void BindWorkGroupSeasonFilter(ComboBox cboSeason, ComboBox cboWorkGroup)
+        {
+            cboSeason.SelectedValueChanged += (_, _) => FilterWorkGroupBySeason(cboSeason, cboWorkGroup);
+            FilterWorkGroupBySeason(cboSeason, cboWorkGroup);
+        }
+
+        /// <summary>
+        /// Deja en la cuadrilla solo las de la temporada elegida.
+        /// Sin temporada se muestran todas, igual que al cargar el catálogo completo.
+        /// </summary>
+        private static void FilterWorkGroupBySeason(ComboBox cboSeason, ComboBox cboWorkGroup)
+        {
+            if (cboWorkGroup.DataSource is not DataTable dt || !dt.Columns.Contains(ClsObject.Season.ColumnId))
+                return;
+
+            string? idSeason = cboSeason.ComboValueOrNull();
+            string? previous = cboWorkGroup is AntdMultiSelectComboBox ? null : cboWorkGroup.ComboValueOrNull();
+            List<string>? previousMulti = cboWorkGroup is AntdMultiSelectComboBox multiBefore
+                ? multiBefore.SelectedValues.ToList()
+                : null;
+
+            if (string.IsNullOrEmpty(idSeason))
+                dt.DefaultView.RowFilter = null;
+            else
+            {
+                string esc = idSeason.Replace("'", "''");
+                dt.DefaultView.RowFilter =
+                    $"TRIM([{ClsObject.Season.ColumnId}]) = '{esc}' OR [{ClsObject.Column.name}] = '{ClsComboBoxes.textSelect}'";
+            }
+
+            cboWorkGroup.DataSource = dt;
+
+            if (cboWorkGroup is AntdMultiSelectComboBox multi)
+            {
+                HashSet<string> visible = new(StringComparer.OrdinalIgnoreCase);
+                foreach (DataRowView row in dt.DefaultView)
+                {
+                    string? id = row[ClsObject.Column.id]?.ToString()?.Trim();
+                    if (!string.IsNullOrEmpty(id))
+                        visible.Add(id);
+                }
+
+                multi.SetSelectedValues((previousMulti ?? []).Where(visible.Contains));
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(previous))
+                ClsComboBoxes.CboSelectIndexWithTextInValueMember(cboWorkGroup, previous);
+
+            if (cboWorkGroup.ComboValueOrNull() != previous)
+                cboWorkGroup.SelectedIndex = cboWorkGroup.Items.Count > 0 ? 0 : -1;
         }
 
         private void LoadControlsModify()
@@ -201,13 +274,16 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             _frmAdd.txbCurp.Text = entity.Curp ?? "";
             _frmAdd.txbRfc.Text = entity.Rfc ?? "";
             _frmAdd.txbImss.Text = entity.NumImss ?? "";
-            _frmAdd.txbTerminationReason.Text = entity.ReasonTerm ?? "";
+            _frmAdd.txbTerminationReason.Text = (entity.ReasonTerm ?? "").Trim();
             _frmAdd.txbObservations.Text = entity.Observations ?? "";
             _frmAdd.txbComments.Text = entity.Comments ?? "";
-            _frmAdd.txbAccident.Text = entity.Accident ?? "";
+            _frmAdd.txbEmergencyContact.Text = entity.EmergencyContact ?? "";
+            _frmAdd.txbEmergencyPhone.Text = entity.EmergencyPhone ?? "";
             _frmAdd.txbEmail.Text = entity.Email ?? "";
             _frmAdd.txbPhone.Text = entity.PhoneNumber ?? "";
-            _frmAdd.txbZipCode.Text = entity.ZipCode?.ToString() ?? "";
+            _frmAdd.txbZipCode.Text = entity.ZipCode is > 0
+                ? ClsValues.FormatZeros(entity.ZipCode.Value.ToString(CultureInfo.InvariantCulture), "00000")
+                : "";
             _frmAdd.chbActive.Checked = entity.Active != "0";
             _frmAdd.rdbFemale.Checked = entity.Gender == "F";
             _frmAdd.rdbMale.Checked = entity.Gender != "F";
@@ -232,19 +308,327 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
         }
 
         private Image? employeePhoto;
-        private Image? placeholderPhoto;
+        private Image? fittedPhoto;
+        private Rectangle? employeeFace;
+        private bool employeeFaceSearched;
+        private bool photoPending;
+        private Size fittedSize;
+
+        public bool HasPendingPhoto => photoPending;
 
         public void LoadEmployeePhoto()
         {
-            placeholderPhoto ??= _frmAdd.picPhoto.Image;
-
+            photoPending = false;
             string? path = EEmployees.GetPhotoPath(_frmAdd.txbIdEmployee.Text);
             Image? next = string.IsNullOrEmpty(path) ? null : ClsImages.GetImageFromPath(path);
+            ShowEmployeePhoto(next);
+        }
 
+        public void RefreshEmployeePhoto()
+        {
+            if (!TryGetPhotoEmployeeId(out _))
+                return;
+
+            LoadEmployeePhoto();
+        }
+
+        private void ShowEmployeePhoto(Image? next)
+        {
             Image? previous = employeePhoto;
             employeePhoto = next;
-            _frmAdd.picPhoto.Image = next ?? placeholderPhoto;
+            employeeFace = null;
+            employeeFaceSearched = false;
+            fittedSize = Size.Empty;
+            RefitEmployeePhoto();
             previous?.Dispose();
+        }
+
+        public void RefitEmployeePhoto()
+        {
+            if (employeePhoto == null)
+            {
+                ReplaceFitted(null);
+                _frmAdd.picPhoto.Image = null;
+                _frmAdd.ShowPhotoPlaceholder(true);
+                return;
+            }
+
+            _frmAdd.ShowPhotoPlaceholder(false);
+
+            Size frame = _frmAdd.picPhoto.ClientSize;
+            if (frame.Width < 8 || frame.Height < 8)
+                frame = _frmAdd.picPhoto.Size;
+            if (frame == fittedSize && fittedPhoto != null)
+                return;
+
+            Image fitted = ClsEmployeePhoto.FitToFrame(
+                employeePhoto,
+                frame,
+                _frmAdd.PhotoCornerRadius,
+                _frmAdd.PhotoFrameColor,
+                ref employeeFace,
+                ref employeeFaceSearched);
+            fittedSize = frame;
+            ReplaceFitted(fitted);
+            _frmAdd.picPhoto.SizeMode = PictureBoxSizeMode.Zoom;
+            _frmAdd.picPhoto.Image = fitted;
+        }
+
+        private void ReplaceFitted(Image? next)
+        {
+            Image? previous = fittedPhoto;
+            fittedPhoto = next;
+            previous?.Dispose();
+        }
+
+        public void DownloadEmployeePhoto()
+        {
+            if (!TryGetPhotoEmployeeId(out string id))
+                return;
+
+            string? source = photoPending ? null : EEmployees.GetExistingPhotoPath(id);
+            if (!photoPending && source == null)
+            {
+                ShowPhotoMessage("Este empleado no tiene fotografía.", MessageBoxIcon.Warning);
+                return;
+            }
+
+            using SaveFileDialog dialog = new()
+            {
+                Title = "Descargar fotografía",
+                FileName = id + (source == null ? ".jpg" : Path.GetExtension(source)),
+                Filter = ClsImages.Filter,
+                AddExtension = true,
+                OverwritePrompt = true
+            };
+
+            if (dialog.ShowDialog(_frmAdd) != DialogResult.OK)
+                return;
+
+            try
+            {
+                if (photoPending && employeePhoto != null)
+                    SaveImageAsJpeg(employeePhoto, dialog.FileName);
+                else if (source != null)
+                    File.Copy(source, dialog.FileName, overwrite: true);
+            }
+            catch (Exception ex)
+            {
+                ShowPhotoMessage("No se pudo descargar la fotografía.\n" + ex.Message, MessageBoxIcon.Error);
+            }
+        }
+
+        public void LoadEmployeePhotoFromFile()
+        {
+            if (!TryGetPhotoEmployeeId(out string id))
+                return;
+
+            using OpenFileDialog dialog = new()
+            {
+                Title = "Subir fotografía",
+                Filter = ClsImages.Filter,
+                CheckFileExists = true,
+                Multiselect = false
+            };
+
+            if (dialog.ShowDialog(_frmAdd) != DialogResult.OK)
+                return;
+
+            if (employeePhoto != null || EEmployees.GetExistingPhotoPath(id) != null)
+            {
+                DialogResult replace = MessageBoxAntUI.Show(
+                    _frmAdd,
+                    "Este empleado ya tiene fotografía. La nueva se guardará cuando guardes el empleado. ¿Deseas reemplazarla?",
+                    "Subir fotografía",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question);
+                if (replace != DialogResult.Yes)
+                    return;
+            }
+
+            try
+            {
+                using FileStream input = new(dialog.FileName, FileMode.Open, FileAccess.Read, FileShare.Read);
+                using Image image = Image.FromStream(input);
+                photoPending = true;
+                ShowEmployeePhoto(new Bitmap(image));
+            }
+            catch (Exception ex)
+            {
+                ShowPhotoMessage("No se pudo subir la fotografía.\n" + ex.Message, MessageBoxIcon.Error);
+            }
+        }
+
+        private bool CommitPendingPhoto(string? idEmployee)
+        {
+            if (!photoPending || employeePhoto == null)
+                return true;
+
+            string id = (idEmployee ?? _frmAdd.txbIdEmployee.Text).Trim().ToUpperInvariant();
+            string folder = EEmployees.GetPhotoFolder();
+            if (folder.Length == 0 || !Directory.Exists(folder))
+            {
+                ShowPhotoMessage("El empleado se guardó, pero no se pudo guardar la fotografía porque no se encontró la carpeta.", MessageBoxIcon.Warning);
+                return false;
+            }
+
+            string destination = folder + id + ".jpg";
+            try
+            {
+                SaveImageAsJpeg(employeePhoto, destination);
+                foreach (string extension in EEmployees.PhotoFileExtensions)
+                {
+                    string other = folder + id + extension;
+                    if (!string.Equals(other, destination, StringComparison.OrdinalIgnoreCase) && File.Exists(other))
+                        File.Delete(other);
+                }
+
+                photoPending = false;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                ShowPhotoMessage("El empleado se guardó, pero no se pudo guardar la fotografía.\n" + ex.Message, MessageBoxIcon.Error);
+                return false;
+            }
+        }
+
+        public void OpenEmployeePhotoFolder()
+        {
+            if (!TryGetPhotoEmployeeId(out string id))
+                return;
+
+            string folder = EEmployees.GetPhotoFolder();
+            if (folder.Length == 0)
+            {
+                ShowPhotoMessage("No está configurada la carpeta de fotografías.", MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (!Directory.Exists(folder))
+            {
+                ShowPhotoMessage("No se encontró la carpeta de fotografías.", MessageBoxIcon.Warning);
+                return;
+            }
+
+            string? photo = EEmployees.GetExistingPhotoPath(id);
+            try
+            {
+                if (photo != null)
+                {
+                    Process.Start(new ProcessStartInfo
+                    {
+                        FileName = "explorer.exe",
+                        Arguments = "/select,\"" + photo + "\"",
+                        UseShellExecute = true
+                    });
+                    return;
+                }
+
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = folder,
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception ex)
+            {
+                ShowPhotoMessage("No se pudo abrir la carpeta de fotografías.\n" + ex.Message, MessageBoxIcon.Error);
+            }
+        }
+
+        private bool TryGetPhotoEmployeeId(out string id)
+        {
+            id = _frmAdd.txbIdEmployee.Text.Trim().ToUpperInvariant();
+            if (ClsIdEmployeeGenerator.IsValidEmployeeId(id, out _))
+                return true;
+
+            SystemSounds.Hand.Play();
+            _frmAdd.txbIdEmployee.Focus();
+            return false;
+        }
+
+        private void ShowPhotoMessage(string message, MessageBoxIcon icon)
+        {
+            MessageBoxAntUI.Show(_frmAdd, message, "Fotografía", MessageBoxButtons.OK, icon);
+        }
+
+        private static void SaveImageAsJpeg(Image image, string destination)
+        {
+            using Bitmap copy = new(image);
+            ImageCodecInfo? jpeg = ImageCodecInfo.GetImageEncoders()
+                .FirstOrDefault(codec => codec.FormatID == ImageFormat.Jpeg.Guid);
+            if (jpeg == null)
+            {
+                copy.Save(destination, ImageFormat.Jpeg);
+                return;
+            }
+
+            using EncoderParameters parameters = new(1);
+            parameters.Param[0] = new EncoderParameter(Encoder.Quality, 90L);
+            copy.Save(destination, jpeg, parameters);
+        }
+
+        private bool ValidateNewEmployeeId(bool showMessage)
+        {
+            string id = _frmAdd.txbIdEmployee.Text.Trim().ToUpperInvariant();
+            _frmAdd.txbIdEmployee.Text = id;
+
+            if (!ClsIdEmployeeGenerator.IsValidEmployeeId(id, out string message))
+            {
+                if (showMessage)
+                {
+                    SystemSounds.Exclamation.Play();
+                    MessageBoxAntUI.Show(message, "Añadir empleado", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    _frmAdd.txbIdEmployee.Focus();
+                }
+                return false;
+            }
+
+            if (EEmployees.EmployeeExists(id))
+            {
+                if (showMessage)
+                {
+                    SystemSounds.Hand.Play();
+                    MessageBoxAntUI.Show($"Ya existe un empleado con el código {id}.", "Añadir empleado", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    _frmAdd.txbIdEmployee.Focus();
+                }
+                return false;
+            }
+
+            return true;
+        }
+
+        private bool ValidateOptionalFormats()
+        {
+            List<string> errors = new();
+            Control? firstInvalid = null;
+
+            void Check(TextBox textBox, bool valid, string message)
+            {
+                if (valid)
+                    return;
+
+                errors.Add(message);
+                firstInvalid ??= textBox;
+            }
+
+            Check(_frmAdd.txbCurp, ClsEmployeeFieldFormat.IsBlankOrValidCurp(_frmAdd.txbCurp.Text), "La CURP no tiene un formato válido.");
+            Check(_frmAdd.txbRfc, ClsEmployeeFieldFormat.IsBlankOrValidRfc(_frmAdd.txbRfc.Text), "El RFC no tiene un formato válido.");
+            Check(_frmAdd.txbImss, ClsEmployeeFieldFormat.IsBlankOrValidImss(_frmAdd.txbImss.Text), "El número de IMSS no tiene un formato válido.");
+
+            _frmAdd.UpdateFormatBorders();
+            if (errors.Count == 0)
+                return true;
+
+            SystemSounds.Exclamation.Play();
+            MessageBoxAntUI.Show(
+                "Revisa el formato de estos campos:\n\n    " + string.Join("\n    ", errors),
+                IsAddOrModify ? "Añadir empleado" : "Modificar empleado",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
+            firstInvalid?.Focus();
+            return false;
         }
 
         private EEmployees SetEntity()
@@ -260,7 +644,8 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             entity.ReasonTerm = Cut(_frmAdd.txbTerminationReason.Text, 50);
             entity.Observations = Cut(_frmAdd.txbObservations.Text, 250);
             entity.Comments = Cut(_frmAdd.txbComments.Text, 250);
-            entity.Accident = Cut(_frmAdd.txbAccident.Text, 50);
+            entity.EmergencyContact = Cut(_frmAdd.txbEmergencyContact.Text, 50);
+            entity.EmergencyPhone = Cut(_frmAdd.txbEmergencyPhone.Text, 15);
             entity.Email = Cut(_frmAdd.txbEmail.Text, 100);
             entity.PhoneNumber = Cut(_frmAdd.txbPhone.Text, 15);
             entity.ZipCode = int.TryParse(_frmAdd.txbZipCode.Text.Trim(), out int zip) ? zip : null;
@@ -296,6 +681,7 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             _frmAdd.cls = this;
             _frmAdd.Text = "Añadir empleado";
             _frmAdd.lblTitle.Text = "Empleados | Registro";
+            _frmAdd.PrepareForm();
             _frmAdd.ShowDialog();
         }
 
@@ -306,7 +692,7 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             if (string.IsNullOrEmpty(idModify))
             {
                 SystemSounds.Exclamation.Play();
-                MessageBox.Show("No se ha seleccionado un empleado para modificar.", "Modificar empleado");
+                MessageBoxAntUI.Show("No se ha seleccionado un empleado para modificar.", "Modificar empleado", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -315,12 +701,19 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             _frmAdd.cls = this;
             _frmAdd.Text = "Modificar empleado";
             _frmAdd.lblTitle.Text = "Empleados | Edición";
+            _frmAdd.PrepareForm();
             _frmAdd.ShowDialog();
         }
 
-        public void BtnAccept()
+        public void BtnAccept(bool closeForm = true)
         {
-            if (!controlList.ValidateControls())
+            if (!controlList.ValidateControls(true))
+                return;
+
+            if (IsAddOrModify && !ValidateNewEmployeeId(showMessage: true))
+                return;
+
+            if (!ValidateOptionalFormats())
                 return;
 
             if (IsAddOrModify)
@@ -332,13 +725,14 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
 
                 if (IsAddUpdate)
                 {
-                    MessageBox.Show($"Se ha agregado el empleado {EmployeeName(addEntity)} con código: {idAddModify}.", "Añadir empleado");
-                    _frmAdd.Close();
+                    CommitPendingPhoto(idAddModify);
+                    MessageBoxAntUI.ShowSuccess($"Se ha agregado el empleado {EmployeeName(addEntity)} con código: {idAddModify}.", "Añadir empleado");
+                    FinishSave(closeForm, added: true);
                 }
                 else
                 {
                     SystemSounds.Exclamation.Play();
-                    MessageBox.Show("No se pudo agregar el empleado.", "Añadir empleado");
+                    MessageBoxAntUI.Show("No se pudo agregar el empleado.", "Añadir empleado", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
             else
@@ -350,15 +744,38 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
 
                 if (IsModifyUpdate)
                 {
-                    MessageBox.Show($"Se ha modificado el empleado {EmployeeName(modifyEntity)} con código: {idAddModify}.", "Modificar empleado");
-                    _frmAdd.Close();
+                    CommitPendingPhoto(idAddModify);
+                    MessageBoxAntUI.Show($"Se ha modificado el empleado {EmployeeName(modifyEntity)} con código: {idAddModify}.", "Modificar empleado", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    FinishSave(closeForm, added: false);
                 }
                 else
                 {
                     SystemSounds.Exclamation.Play();
-                    MessageBox.Show("No se pudo modificar el empleado.", "Modificar empleado");
+                    MessageBoxAntUI.Show("No se pudo modificar el empleado.", "Modificar empleado", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
+        }
+
+        private void FinishSave(bool closeForm, bool added)
+        {
+            if (closeForm)
+            {
+                _frmAdd.Close();
+                return;
+            }
+
+            if (added)
+                ContinueEditingSavedEmployee();
+        }
+
+        private void ContinueEditingSavedEmployee()
+        {
+            IsAddOrModify = false;
+            _frmAdd.txbIdEmployee.ReadOnly = true;
+            _frmAdd.txbIdEmployee.Tag = null;
+            _frmAdd.Text = "Modificar empleado";
+            _frmAdd.lblTitle.Text = "Empleados | Edición";
+            _frmAdd.UpdateIdEmployeeBorder();
         }
 
         public void BtnActiveProcedure(string id, string activeValue)
@@ -369,15 +786,21 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
 
         public void AddNewRowByIdInDGVCatalog()
         {
+            if (dgv == null)
+                return;
+
             DataTable newIdRow = QueryById(idAddModify);
-            dgv!.AddNewRowToDGV(newIdRow);
+            dgv.AddNewRowToDGV(newIdRow);
             UpdateCount();
         }
 
         public void ModifyRowByIdInDGVCatalog()
         {
+            if (dgv == null)
+                return;
+
             DataTable newIdRow = QueryById(idAddModify);
-            dgv!.ModifyIdRowInDGV(newIdRow);
+            dgv.ModifyIdRowInDGV(newIdRow);
             UpdateCount();
         }
 
@@ -414,7 +837,7 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Filtrar empleados");
+                MessageBoxAntUI.Show(ex.Message, "Filtrar empleados", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
 
             UpdateCount();
@@ -424,8 +847,9 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
         {
             _frmCat.txbSearch.Clear();
             _frmCat.cboPaymentPlace.ClearSelection();
-            _frmCat.cboWorkGroup.ClearSelection();
             SelectFirst(_frmCat.cboSeason);
+            FilterWorkGroupBySeason(_frmCat.cboSeason, _frmCat.cboWorkGroup);
+            _frmCat.cboWorkGroup.ClearSelection();
             SelectFirst(_frmCat.cboProductionLine);
             SelectFirst(_frmCat.cboDinerProvider);
             SelectFirst(_frmCat.cboEmployeeType);
@@ -438,7 +862,7 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
         /// <summary>Pendiente: exportar el padrón filtrado a Excel.</summary>
         public void BtnExcel()
         {
-            MessageBox.Show("La exportación a Excel se agregará después.", "Excel");
+            MessageBoxAntUI.Show("La exportación a Excel se agregará después.", "Excel", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private DataTable QueryById(string? id)

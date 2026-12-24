@@ -16,7 +16,7 @@ namespace SisUvex
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
 			//Application.Run(new FrmManifestCat());
-			Application.Run(new Nomina.Employees.EmployeesCatalog.FrmEmployeesCat());
+			Application.Run(new PantallaCarga());
 
 		}
     }

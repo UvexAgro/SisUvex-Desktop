@@ -992,5 +992,15 @@ namespace SisUvex
             frm.WindowState = FormWindowState.Maximized;
             AbrirVentanaHijo(frm);
         }
+
+        private void padrónToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (!User.HasSysAdminPermission())
+                return;
+
+            Nomina.Employees.EmployeesCatalog.FrmEmployeesCat cat = new();
+            cat.WindowState = FormWindowState.Maximized;
+            AbrirVentanaHijo(cat);
+        }
     }
 }

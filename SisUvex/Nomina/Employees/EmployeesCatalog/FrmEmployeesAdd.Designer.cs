@@ -38,8 +38,14 @@
             lblEmployeeType = new AntdUI.Label();
             cboEmployeeType = new SisUvex.Nomina.Asistencia_AS.AntdComboBox();
             lblMedicalUnit = new AntdUI.Label();
+            lblEmail = new AntdUI.Label();
             cboMedicalUnit = new SisUvex.Nomina.Asistencia_AS.AntdComboBox();
+            pnlEmail = new AntdUI.Panel();
+            txbEmail = new TextBox();
             chbActive = new AntdUI.Checkbox();
+            lblPhone = new AntdUI.Label();
+            pnlPhone = new AntdUI.Panel();
+            txbPhone = new TextBox();
             pnlZipCode = new AntdUI.Panel();
             txbZipCode = new TextBox();
             pnlPhoto = new AntdUI.Panel();
@@ -72,13 +78,8 @@
             pnlRfc = new AntdUI.Panel();
             txbRfc = new TextBox();
             lblImss = new AntdUI.Label();
-            panel1 = new AntdUI.Panel();
-            textBox1 = new TextBox();
             pnlImss = new AntdUI.Panel();
             txbImss = new TextBox();
-            panel2 = new AntdUI.Panel();
-            textBox2 = new TextBox();
-            antdComboBox2 = new SisUvex.Nomina.Asistencia_AS.AntdComboBox();
             lblMaritalStatus = new AntdUI.Label();
             lblZipCode = new AntdUI.Label();
             divPersonal = new AntdUI.Panel();
@@ -120,21 +121,20 @@
             lblComments = new AntdUI.Label();
             pnlComments = new AntdUI.Panel();
             txbComments = new TextBox();
-            lblAccident = new AntdUI.Label();
-            pnlAccident = new AntdUI.Panel();
-            txbAccident = new TextBox();
-            lblEmail = new AntdUI.Label();
-            pnlEmail = new AntdUI.Panel();
-            txbEmail = new TextBox();
-            lblPhone = new AntdUI.Label();
-            pnlPhone = new AntdUI.Panel();
-            txbPhone = new TextBox();
+            lblEmergencyContact = new AntdUI.Label();
+            pnlEmergencyContact = new AntdUI.Panel();
+            txbEmergencyContact = new TextBox();
+            lblEmergencyPhone = new AntdUI.Label();
+            pnlEmergencyPhone = new AntdUI.Panel();
+            txbEmergencyPhone = new TextBox();
             btnCancel = new AntdUI.Button();
             btnSave = new AntdUI.Button();
             btnSaveAndClose = new AntdUI.Button();
             toolTip = new ToolTip(components);
             pnlHeader.SuspendLayout();
             pnlCardPersonal.SuspendLayout();
+            pnlEmail.SuspendLayout();
+            pnlPhone.SuspendLayout();
             pnlZipCode.SuspendLayout();
             pnlPhoto.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)picPhoto).BeginInit();
@@ -145,9 +145,7 @@
             pnlAge.SuspendLayout();
             pnlCurp.SuspendLayout();
             pnlRfc.SuspendLayout();
-            panel1.SuspendLayout();
             pnlImss.SuspendLayout();
-            panel2.SuspendLayout();
             divPersonal.SuspendLayout();
             pnlCardGeneral.SuspendLayout();
             divGeneral.SuspendLayout();
@@ -158,9 +156,8 @@
             divContact.SuspendLayout();
             pnlObservations.SuspendLayout();
             pnlComments.SuspendLayout();
-            pnlAccident.SuspendLayout();
-            pnlEmail.SuspendLayout();
-            pnlPhone.SuspendLayout();
+            pnlEmergencyContact.SuspendLayout();
+            pnlEmergencyPhone.SuspendLayout();
             SuspendLayout();
             // 
             // pnlHeader
@@ -171,7 +168,7 @@
             pnlHeader.Location = new Point(12, 10);
             pnlHeader.Name = "pnlHeader";
             pnlHeader.Radius = 8;
-            pnlHeader.Size = new Size(1013, 38);
+            pnlHeader.Size = new Size(941, 38);
             pnlHeader.TabIndex = 0;
             // 
             // lblTitle
@@ -197,8 +194,12 @@
             pnlCardPersonal.Controls.Add(lblEmployeeType);
             pnlCardPersonal.Controls.Add(cboEmployeeType);
             pnlCardPersonal.Controls.Add(lblMedicalUnit);
+            pnlCardPersonal.Controls.Add(lblEmail);
             pnlCardPersonal.Controls.Add(cboMedicalUnit);
+            pnlCardPersonal.Controls.Add(pnlEmail);
             pnlCardPersonal.Controls.Add(chbActive);
+            pnlCardPersonal.Controls.Add(lblPhone);
+            pnlCardPersonal.Controls.Add(pnlPhone);
             pnlCardPersonal.Controls.Add(pnlZipCode);
             pnlCardPersonal.Controls.Add(pnlPhoto);
             pnlCardPersonal.Controls.Add(lblIdEmployee);
@@ -222,7 +223,6 @@
             pnlCardPersonal.Controls.Add(lblRfc);
             pnlCardPersonal.Controls.Add(pnlRfc);
             pnlCardPersonal.Controls.Add(lblImss);
-            pnlCardPersonal.Controls.Add(panel1);
             pnlCardPersonal.Controls.Add(pnlImss);
             pnlCardPersonal.Controls.Add(lblMaritalStatus);
             pnlCardPersonal.Controls.Add(lblZipCode);
@@ -231,7 +231,7 @@
             pnlCardPersonal.Location = new Point(12, 54);
             pnlCardPersonal.Name = "pnlCardPersonal";
             pnlCardPersonal.Radius = 10;
-            pnlCardPersonal.Size = new Size(1013, 251);
+            pnlCardPersonal.Size = new Size(943, 251);
             pnlCardPersonal.TabIndex = 1;
             pnlCardPersonal.Click += pnlCardPersonal_Click;
             // 
@@ -244,7 +244,7 @@
             cboMaritalStatus.DropDownStyle = ComboBoxStyle.DropDownList;
             cboMaritalStatus.Font = new Font("Segoe UI", 10F);
             cboMaritalStatus.FormattingEnabled = true;
-            cboMaritalStatus.Location = new Point(666, 162);
+            cboMaritalStatus.Location = new Point(705, 162);
             cboMaritalStatus.Margin = new Padding(3, 3, 15, 3);
             cboMaritalStatus.Name = "cboMaritalStatus";
             cboMaritalStatus.OuterColor = Color.White;
@@ -273,7 +273,7 @@
             lblEmployeeType.BackColor = Color.Transparent;
             lblEmployeeType.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             lblEmployeeType.ForeColor = Color.FromArgb(30, 41, 59);
-            lblEmployeeType.Location = new Point(443, 194);
+            lblEmployeeType.Location = new Point(223, 194);
             lblEmployeeType.Name = "lblEmployeeType";
             lblEmployeeType.Size = new Size(100, 18);
             lblEmployeeType.TabIndex = 5;
@@ -289,11 +289,11 @@
             cboEmployeeType.Font = new Font("Segoe UI", 10F);
             cboEmployeeType.FormattingEnabled = true;
             cboEmployeeType.Items.AddRange(new object[] { "PLANTA", "EVENTUAL", "BAJA" });
-            cboEmployeeType.Location = new Point(443, 214);
+            cboEmployeeType.Location = new Point(223, 214);
             cboEmployeeType.Margin = new Padding(3, 3, 15, 3);
             cboEmployeeType.Name = "cboEmployeeType";
             cboEmployeeType.OuterColor = Color.White;
-            cboEmployeeType.Size = new Size(200, 25);
+            cboEmployeeType.Size = new Size(100, 25);
             cboEmployeeType.TabIndex = 6;
             // 
             // lblMedicalUnit
@@ -301,11 +301,22 @@
             lblMedicalUnit.BackColor = Color.Transparent;
             lblMedicalUnit.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             lblMedicalUnit.ForeColor = Color.FromArgb(30, 41, 59);
-            lblMedicalUnit.Location = new Point(223, 194);
+            lblMedicalUnit.Location = new Point(820, 194);
             lblMedicalUnit.Name = "lblMedicalUnit";
             lblMedicalUnit.Size = new Size(102, 18);
             lblMedicalUnit.TabIndex = 1;
             lblMedicalUnit.Text = "Unidad Médica";
+            // 
+            // lblEmail
+            // 
+            lblEmail.BackColor = Color.Transparent;
+            lblEmail.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblEmail.ForeColor = Color.FromArgb(30, 41, 59);
+            lblEmail.Location = new Point(507, 194);
+            lblEmail.Name = "lblEmail";
+            lblEmail.Size = new Size(132, 18);
+            lblEmail.TabIndex = 7;
+            lblEmail.Text = "Correo Electrónico";
             // 
             // cboMedicalUnit
             // 
@@ -317,13 +328,36 @@
             cboMedicalUnit.Font = new Font("Segoe UI", 10F);
             cboMedicalUnit.FormattingEnabled = true;
             cboMedicalUnit.Items.AddRange(new object[] { "0032", "0008" });
-            cboMedicalUnit.Location = new Point(223, 214);
+            cboMedicalUnit.Location = new Point(820, 214);
             cboMedicalUnit.Margin = new Padding(3, 3, 15, 3);
             cboMedicalUnit.Name = "cboMedicalUnit";
             cboMedicalUnit.OuterColor = Color.White;
             cboMedicalUnit.Size = new Size(78, 25);
-            cboMedicalUnit.SelectedIndex = 0;
             cboMedicalUnit.TabIndex = 2;
+            // 
+            // pnlEmail
+            // 
+            pnlEmail.Back = Color.White;
+            pnlEmail.BackColor = Color.Transparent;
+            pnlEmail.BorderColor = Color.FromArgb(206, 212, 224);
+            pnlEmail.BorderWidth = 1F;
+            pnlEmail.Controls.Add(txbEmail);
+            pnlEmail.Location = new Point(507, 213);
+            pnlEmail.Name = "pnlEmail";
+            pnlEmail.Radius = 8;
+            pnlEmail.Size = new Size(295, 26);
+            pnlEmail.TabIndex = 8;
+            // 
+            // txbEmail
+            // 
+            txbEmail.BackColor = Color.White;
+            txbEmail.BorderStyle = BorderStyle.None;
+            txbEmail.Font = new Font("Segoe UI", 9.5F);
+            txbEmail.ForeColor = Color.FromArgb(30, 41, 59);
+            txbEmail.Location = new Point(8, 4);
+            txbEmail.Name = "txbEmail";
+            txbEmail.Size = new Size(169, 17);
+            txbEmail.TabIndex = 0;
             // 
             // chbActive
             // 
@@ -339,6 +373,41 @@
             chbActive.Size = new Size(53, 26);
             chbActive.TabIndex = 4;
             chbActive.Text = "Sí";
+            // 
+            // lblPhone
+            // 
+            lblPhone.BackColor = Color.Transparent;
+            lblPhone.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblPhone.ForeColor = Color.FromArgb(30, 41, 59);
+            lblPhone.Location = new Point(341, 194);
+            lblPhone.Name = "lblPhone";
+            lblPhone.Size = new Size(66, 18);
+            lblPhone.TabIndex = 9;
+            lblPhone.Text = "Teléfono";
+            // 
+            // pnlPhone
+            // 
+            pnlPhone.Back = Color.White;
+            pnlPhone.BackColor = Color.Transparent;
+            pnlPhone.BorderColor = Color.FromArgb(206, 212, 224);
+            pnlPhone.BorderWidth = 1F;
+            pnlPhone.Controls.Add(txbPhone);
+            pnlPhone.Location = new Point(341, 213);
+            pnlPhone.Name = "pnlPhone";
+            pnlPhone.Radius = 8;
+            pnlPhone.Size = new Size(148, 26);
+            pnlPhone.TabIndex = 10;
+            // 
+            // txbPhone
+            // 
+            txbPhone.BackColor = Color.White;
+            txbPhone.BorderStyle = BorderStyle.None;
+            txbPhone.Font = new Font("Segoe UI", 9.5F);
+            txbPhone.ForeColor = Color.FromArgb(30, 41, 59);
+            txbPhone.Location = new Point(8, 4);
+            txbPhone.Name = "txbPhone";
+            txbPhone.Size = new Size(132, 17);
+            txbPhone.TabIndex = 0;
             // 
             // pnlZipCode
             // 
@@ -365,7 +434,6 @@
             txbZipCode.Name = "txbZipCode";
             txbZipCode.Size = new Size(44, 17);
             txbZipCode.TabIndex = 0;
-            txbZipCode.Text = "83620";
             // 
             // pnlPhoto
             // 
@@ -376,19 +444,19 @@
             pnlPhoto.Controls.Add(picPhoto);
             pnlPhoto.Location = new Point(16, 36);
             pnlPhoto.Name = "pnlPhoto";
-            pnlPhoto.Radius = 3;
+            pnlPhoto.Radius = 12;
             pnlPhoto.Size = new Size(176, 176);
             pnlPhoto.TabIndex = 1;
             // 
             // picPhoto
             // 
-            picPhoto.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             picPhoto.BackColor = Color.FromArgb(244, 245, 250);
+            picPhoto.BackgroundImageLayout = ImageLayout.Stretch;
             picPhoto.Cursor = Cursors.Hand;
-            picPhoto.Image = (Image)resources.GetObject("picPhoto.Image");
-            picPhoto.Location = new Point(4, 4);
+            picPhoto.Location = new Point(2, 2);
+            picPhoto.Margin = new Padding(0);
             picPhoto.Name = "picPhoto";
-            picPhoto.Size = new Size(168, 168);
+            picPhoto.Size = new Size(172, 172);
             picPhoto.SizeMode = PictureBoxSizeMode.Zoom;
             picPhoto.TabIndex = 0;
             picPhoto.TabStop = false;
@@ -429,7 +497,6 @@
             txbIdEmployee.ReadOnly = true;
             txbIdEmployee.Size = new Size(79, 17);
             txbIdEmployee.TabIndex = 0;
-            txbIdEmployee.Text = "555555";
             txbIdEmployee.TextAlign = HorizontalAlignment.Center;
             // 
             // lblName
@@ -469,7 +536,6 @@
             txbName.Name = "txbName";
             txbName.Size = new Size(206, 18);
             txbName.TabIndex = 0;
-            txbName.Text = "ANGEL DANIEL";
             // 
             // lblLastNamePat
             // 
@@ -507,7 +573,6 @@
             txbLastNamePat.Name = "txbLastNamePat";
             txbLastNamePat.Size = new Size(206, 18);
             txbLastNamePat.TabIndex = 0;
-            txbLastNamePat.Text = "LIMON";
             // 
             // lblLastNameMat
             // 
@@ -545,7 +610,6 @@
             txbLastNameMat.Name = "txbLastNameMat";
             txbLastNameMat.Size = new Size(206, 18);
             txbLastNameMat.TabIndex = 0;
-            txbLastNameMat.Text = "SOLANO";
             // 
             // lblAge
             // 
@@ -583,7 +647,6 @@
             txbAge.ReadOnly = true;
             txbAge.Size = new Size(28, 18);
             txbAge.TabIndex = 0;
-            txbAge.Text = "27";
             // 
             // lblDateBirth
             // 
@@ -615,7 +678,7 @@
             lblGender.BackColor = Color.Transparent;
             lblGender.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             lblGender.ForeColor = Color.FromArgb(30, 41, 59);
-            lblGender.Location = new Point(684, 194);
+            lblGender.Location = new Point(796, 87);
             lblGender.Name = "lblGender";
             lblGender.Size = new Size(64, 18);
             lblGender.TabIndex = 15;
@@ -628,7 +691,7 @@
             rdbMale.Fill = Color.FromArgb(122, 44, 166);
             rdbMale.Font = new Font("Segoe UI", 10F);
             rdbMale.ForeColor = Color.FromArgb(30, 41, 59);
-            rdbMale.Location = new Point(662, 216);
+            rdbMale.Location = new Point(774, 109);
             rdbMale.Name = "rdbMale";
             rdbMale.Size = new Size(49, 24);
             rdbMale.TabIndex = 16;
@@ -640,7 +703,7 @@
             rdbFemale.Fill = Color.FromArgb(122, 44, 166);
             rdbFemale.Font = new Font("Segoe UI", 10F);
             rdbFemale.ForeColor = Color.FromArgb(30, 41, 59);
-            rdbFemale.Location = new Point(708, 216);
+            rdbFemale.Location = new Point(820, 109);
             rdbFemale.Name = "rdbFemale";
             rdbFemale.Size = new Size(48, 24);
             rdbFemale.TabIndex = 17;
@@ -670,7 +733,7 @@
             // 
             // pnlCurp
             // 
-            pnlCurp.Back = Color.FromArgb(243, 245, 249);
+            pnlCurp.Back = Color.White;
             pnlCurp.BackColor = Color.Transparent;
             pnlCurp.BorderColor = Color.FromArgb(206, 212, 224);
             pnlCurp.BorderWidth = 1F;
@@ -679,12 +742,12 @@
             pnlCurp.Margin = new Padding(3, 3, 15, 3);
             pnlCurp.Name = "pnlCurp";
             pnlCurp.Radius = 8;
-            pnlCurp.Size = new Size(161, 28);
+            pnlCurp.Size = new Size(179, 28);
             pnlCurp.TabIndex = 21;
             // 
             // txbCurp
             // 
-            txbCurp.BackColor = Color.FromArgb(243, 245, 249);
+            txbCurp.BackColor = Color.White;
             txbCurp.BorderStyle = BorderStyle.None;
             txbCurp.CharacterCasing = CharacterCasing.Upper;
             txbCurp.Font = new Font("Segoe UI", 10F);
@@ -692,16 +755,15 @@
             txbCurp.Location = new Point(9, 5);
             txbCurp.MaxLength = 18;
             txbCurp.Name = "txbCurp";
-            txbCurp.Size = new Size(148, 18);
+            txbCurp.Size = new Size(166, 18);
             txbCurp.TabIndex = 0;
-            txbCurp.Text = "LASA990288HSRMMN08";
             // 
             // lblRfc
             // 
             lblRfc.BackColor = Color.Transparent;
             lblRfc.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             lblRfc.ForeColor = Color.FromArgb(30, 41, 59);
-            lblRfc.Location = new Point(402, 141);
+            lblRfc.Location = new Point(420, 141);
             lblRfc.Name = "lblRfc";
             lblRfc.Size = new Size(40, 18);
             lblRfc.TabIndex = 22;
@@ -709,21 +771,21 @@
             // 
             // pnlRfc
             // 
-            pnlRfc.Back = Color.FromArgb(243, 245, 249);
+            pnlRfc.Back = Color.White;
             pnlRfc.BackColor = Color.Transparent;
             pnlRfc.BorderColor = Color.FromArgb(206, 212, 224);
             pnlRfc.BorderWidth = 1F;
             pnlRfc.Controls.Add(txbRfc);
-            pnlRfc.Location = new Point(402, 160);
+            pnlRfc.Location = new Point(420, 160);
             pnlRfc.Margin = new Padding(3, 3, 15, 3);
             pnlRfc.Name = "pnlRfc";
             pnlRfc.Radius = 8;
-            pnlRfc.Size = new Size(122, 28);
+            pnlRfc.Size = new Size(143, 28);
             pnlRfc.TabIndex = 23;
             // 
             // txbRfc
             // 
-            txbRfc.BackColor = Color.FromArgb(243, 245, 249);
+            txbRfc.BackColor = Color.White;
             txbRfc.BorderStyle = BorderStyle.None;
             txbRfc.CharacterCasing = CharacterCasing.Upper;
             txbRfc.Font = new Font("Segoe UI", 10F);
@@ -731,58 +793,28 @@
             txbRfc.Location = new Point(9, 5);
             txbRfc.MaxLength = 13;
             txbRfc.Name = "txbRfc";
-            txbRfc.Size = new Size(104, 18);
+            txbRfc.Size = new Size(125, 18);
             txbRfc.TabIndex = 0;
-            txbRfc.Text = "LISA990211DNA";
             // 
             // lblImss
             // 
             lblImss.BackColor = Color.Transparent;
             lblImss.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             lblImss.ForeColor = Color.FromArgb(30, 41, 59);
-            lblImss.Location = new Point(542, 141);
+            lblImss.Location = new Point(581, 141);
             lblImss.Name = "lblImss";
             lblImss.Size = new Size(63, 18);
             lblImss.TabIndex = 24;
             lblImss.Text = "N.° IMSS";
             // 
-            // panel1
-            // 
-            panel1.Back = Color.FromArgb(243, 245, 249);
-            panel1.BackColor = Color.Transparent;
-            panel1.BorderColor = Color.FromArgb(206, 212, 224);
-            panel1.BorderWidth = 1F;
-            panel1.Controls.Add(textBox1);
-            panel1.Location = new Point(542, 160);
-            panel1.Margin = new Padding(3, 3, 15, 3);
-            panel1.Name = "panel1";
-            panel1.Radius = 8;
-            panel1.Size = new Size(106, 28);
-            panel1.TabIndex = 25;
-            // 
-            // textBox1
-            // 
-            textBox1.BackColor = Color.FromArgb(243, 245, 249);
-            textBox1.BorderStyle = BorderStyle.None;
-            textBox1.Font = new Font("Segoe UI", 10F);
-            textBox1.ForeColor = Color.FromArgb(30, 41, 59);
-            textBox1.Location = new Point(9, 5);
-            textBox1.MaxLength = 11;
-            textBox1.Name = "textBox1";
-            textBox1.Size = new Size(88, 18);
-            textBox1.TabIndex = 0;
-            textBox1.Text = "17169900887";
-            // 
             // pnlImss
             // 
-            pnlImss.Back = Color.FromArgb(243, 245, 249);
+            pnlImss.Back = Color.White;
             pnlImss.BackColor = Color.Transparent;
             pnlImss.BorderColor = Color.FromArgb(206, 212, 224);
             pnlImss.BorderWidth = 1F;
             pnlImss.Controls.Add(txbImss);
-            pnlImss.Controls.Add(panel2);
-            pnlImss.Controls.Add(antdComboBox2);
-            pnlImss.Location = new Point(542, 160);
+            pnlImss.Location = new Point(581, 160);
             pnlImss.Margin = new Padding(3, 3, 15, 3);
             pnlImss.Name = "pnlImss";
             pnlImss.Radius = 8;
@@ -791,7 +823,7 @@
             // 
             // txbImss
             // 
-            txbImss.BackColor = Color.FromArgb(243, 245, 249);
+            txbImss.BackColor = Color.White;
             txbImss.BorderStyle = BorderStyle.None;
             txbImss.Font = new Font("Segoe UI", 10F);
             txbImss.ForeColor = Color.FromArgb(30, 41, 59);
@@ -800,57 +832,13 @@
             txbImss.Name = "txbImss";
             txbImss.Size = new Size(88, 18);
             txbImss.TabIndex = 0;
-            txbImss.Text = "17169900887";
-            // 
-            // panel2
-            // 
-            panel2.Back = Color.FromArgb(243, 245, 249);
-            panel2.BackColor = Color.Transparent;
-            panel2.BorderColor = Color.FromArgb(206, 212, 224);
-            panel2.BorderWidth = 1F;
-            panel2.Controls.Add(textBox2);
-            panel2.Location = new Point(0, 0);
-            panel2.Margin = new Padding(3, 3, 15, 3);
-            panel2.Name = "panel2";
-            panel2.Radius = 8;
-            panel2.Size = new Size(106, 28);
-            panel2.TabIndex = 25;
-            // 
-            // textBox2
-            // 
-            textBox2.BackColor = Color.FromArgb(243, 245, 249);
-            textBox2.BorderStyle = BorderStyle.None;
-            textBox2.Font = new Font("Segoe UI", 10F);
-            textBox2.ForeColor = Color.FromArgb(30, 41, 59);
-            textBox2.Location = new Point(9, 5);
-            textBox2.MaxLength = 11;
-            textBox2.Name = "textBox2";
-            textBox2.Size = new Size(88, 18);
-            textBox2.TabIndex = 0;
-            textBox2.Text = "17169900887";
-            // 
-            // antdComboBox2
-            // 
-            antdComboBox2.BackColor = Color.White;
-            antdComboBox2.BorderColorActive = Color.FromArgb(122, 44, 166);
-            antdComboBox2.BorderColorNormal = Color.FromArgb(206, 212, 224);
-            antdComboBox2.CornerRadius = 6;
-            antdComboBox2.DropDownStyle = ComboBoxStyle.DropDownList;
-            antdComboBox2.Font = new Font("Segoe UI", 10F);
-            antdComboBox2.FormattingEnabled = true;
-            antdComboBox2.Location = new Point(122, 2);
-            antdComboBox2.Margin = new Padding(3, 3, 15, 3);
-            antdComboBox2.Name = "antdComboBox2";
-            antdComboBox2.OuterColor = Color.White;
-            antdComboBox2.Size = new Size(160, 25);
-            antdComboBox2.TabIndex = 27;
             // 
             // lblMaritalStatus
             // 
             lblMaritalStatus.BackColor = Color.Transparent;
             lblMaritalStatus.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             lblMaritalStatus.ForeColor = Color.FromArgb(30, 41, 59);
-            lblMaritalStatus.Location = new Point(666, 141);
+            lblMaritalStatus.Location = new Point(705, 141);
             lblMaritalStatus.Name = "lblMaritalStatus";
             lblMaritalStatus.Size = new Size(73, 18);
             lblMaritalStatus.TabIndex = 26;
@@ -876,7 +864,7 @@
             divPersonal.Location = new Point(1, 1);
             divPersonal.Name = "divPersonal";
             divPersonal.Radius = 8;
-            divPersonal.Size = new Size(1011, 28);
+            divPersonal.Size = new Size(941, 28);
             divPersonal.TabIndex = 0;
             // 
             // lblCardPersonal
@@ -924,7 +912,7 @@
             pnlCardGeneral.Location = new Point(12, 311);
             pnlCardGeneral.Name = "pnlCardGeneral";
             pnlCardGeneral.Radius = 10;
-            pnlCardGeneral.Size = new Size(1013, 141);
+            pnlCardGeneral.Size = new Size(942, 141);
             pnlCardGeneral.TabIndex = 2;
             // 
             // divGeneral
@@ -936,7 +924,7 @@
             divGeneral.Location = new Point(1, 1);
             divGeneral.Name = "divGeneral";
             divGeneral.Radius = 8;
-            divGeneral.Size = new Size(1011, 28);
+            divGeneral.Size = new Size(940, 28);
             divGeneral.TabIndex = 0;
             // 
             // lblCardGeneral
@@ -1017,7 +1005,7 @@
             lblWorkGroup.Name = "lblWorkGroup";
             lblWorkGroup.Size = new Size(160, 18);
             lblWorkGroup.TabIndex = 5;
-            lblWorkGroup.Text = "Grupo de Trabajo";
+            lblWorkGroup.Text = "Cuadrilla";
             // 
             // cboWorkGroup
             // 
@@ -1137,7 +1125,7 @@
             pnlCardWorkDates.Location = new Point(12, 458);
             pnlCardWorkDates.Name = "pnlCardWorkDates";
             pnlCardWorkDates.Radius = 10;
-            pnlCardWorkDates.Size = new Size(393, 151);
+            pnlCardWorkDates.Size = new Size(393, 156);
             pnlCardWorkDates.TabIndex = 3;
             // 
             // divWorkDates
@@ -1170,7 +1158,7 @@
             lblStartDate.BackColor = Color.Transparent;
             lblStartDate.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             lblStartDate.ForeColor = Color.FromArgb(30, 41, 59);
-            lblStartDate.Location = new Point(16, 34);
+            lblStartDate.Location = new Point(14, 34);
             lblStartDate.Name = "lblStartDate";
             lblStartDate.Size = new Size(120, 18);
             lblStartDate.TabIndex = 1;
@@ -1184,7 +1172,7 @@
             dtpStartDate.EnabledValueTextChange = true;
             dtpStartDate.Font = new Font("Segoe UI", 10F);
             dtpStartDate.Format = "dd/MM/yyyy";
-            dtpStartDate.Location = new Point(12, 50);
+            dtpStartDate.Location = new Point(10, 50);
             dtpStartDate.Name = "dtpStartDate";
             dtpStartDate.Size = new Size(124, 34);
             dtpStartDate.TabIndex = 2;
@@ -1194,7 +1182,7 @@
             lblReentryDate.BackColor = Color.Transparent;
             lblReentryDate.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             lblReentryDate.ForeColor = Color.FromArgb(30, 41, 59);
-            lblReentryDate.Location = new Point(141, 34);
+            lblReentryDate.Location = new Point(139, 34);
             lblReentryDate.Name = "lblReentryDate";
             lblReentryDate.Size = new Size(120, 18);
             lblReentryDate.TabIndex = 3;
@@ -1208,7 +1196,7 @@
             dtpReentryDate.EnabledValueTextChange = true;
             dtpReentryDate.Font = new Font("Segoe UI", 10F);
             dtpReentryDate.Format = "dd/MM/yyyy";
-            dtpReentryDate.Location = new Point(137, 50);
+            dtpReentryDate.Location = new Point(135, 50);
             dtpReentryDate.Name = "dtpReentryDate";
             dtpReentryDate.Size = new Size(124, 34);
             dtpReentryDate.TabIndex = 4;
@@ -1218,9 +1206,9 @@
             lblExitDate.BackColor = Color.Transparent;
             lblExitDate.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             lblExitDate.ForeColor = Color.FromArgb(30, 41, 59);
-            lblExitDate.Location = new Point(267, 34);
+            lblExitDate.Location = new Point(265, 34);
             lblExitDate.Name = "lblExitDate";
-            lblExitDate.Size = new Size(140, 18);
+            lblExitDate.Size = new Size(114, 18);
             lblExitDate.TabIndex = 5;
             lblExitDate.Text = "Fecha de Salida";
             // 
@@ -1232,7 +1220,7 @@
             dtpExitDate.EnabledValueTextChange = true;
             dtpExitDate.Font = new Font("Segoe UI", 10F);
             dtpExitDate.Format = "dd/MM/yyyy";
-            dtpExitDate.Location = new Point(263, 50);
+            dtpExitDate.Location = new Point(261, 50);
             dtpExitDate.Name = "dtpExitDate";
             dtpExitDate.Size = new Size(124, 34);
             dtpExitDate.TabIndex = 6;
@@ -1242,7 +1230,7 @@
             lblTerminationReason.BackColor = Color.Transparent;
             lblTerminationReason.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             lblTerminationReason.ForeColor = Color.FromArgb(30, 41, 59);
-            lblTerminationReason.Location = new Point(17, 89);
+            lblTerminationReason.Location = new Point(14, 86);
             lblTerminationReason.Name = "lblTerminationReason";
             lblTerminationReason.Size = new Size(140, 18);
             lblTerminationReason.TabIndex = 7;
@@ -1255,10 +1243,10 @@
             pnlTerminationReason.BorderColor = Color.FromArgb(206, 212, 224);
             pnlTerminationReason.BorderWidth = 1F;
             pnlTerminationReason.Controls.Add(txbTerminationReason);
-            pnlTerminationReason.Location = new Point(17, 108);
+            pnlTerminationReason.Location = new Point(14, 104);
             pnlTerminationReason.Name = "pnlTerminationReason";
             pnlTerminationReason.Radius = 8;
-            pnlTerminationReason.Size = new Size(365, 28);
+            pnlTerminationReason.Size = new Size(365, 38);
             pnlTerminationReason.TabIndex = 8;
             // 
             // txbTerminationReason
@@ -1267,9 +1255,9 @@
             txbTerminationReason.BorderStyle = BorderStyle.None;
             txbTerminationReason.Font = new Font("Segoe UI", 10F);
             txbTerminationReason.ForeColor = Color.FromArgb(30, 41, 59);
-            txbTerminationReason.Location = new Point(9, 5);
+            txbTerminationReason.Location = new Point(4, 6);
             txbTerminationReason.Name = "txbTerminationReason";
-            txbTerminationReason.Size = new Size(353, 18);
+            txbTerminationReason.Size = new Size(357, 18);
             txbTerminationReason.TabIndex = 0;
             // 
             // pnlCardContact
@@ -1282,16 +1270,14 @@
             pnlCardContact.Controls.Add(pnlObservations);
             pnlCardContact.Controls.Add(lblComments);
             pnlCardContact.Controls.Add(pnlComments);
-            pnlCardContact.Controls.Add(lblAccident);
-            pnlCardContact.Controls.Add(pnlAccident);
-            pnlCardContact.Controls.Add(lblEmail);
-            pnlCardContact.Controls.Add(pnlEmail);
-            pnlCardContact.Controls.Add(lblPhone);
-            pnlCardContact.Controls.Add(pnlPhone);
+            pnlCardContact.Controls.Add(lblEmergencyContact);
+            pnlCardContact.Controls.Add(pnlEmergencyContact);
+            pnlCardContact.Controls.Add(lblEmergencyPhone);
+            pnlCardContact.Controls.Add(pnlEmergencyPhone);
             pnlCardContact.Location = new Point(411, 458);
             pnlCardContact.Name = "pnlCardContact";
             pnlCardContact.Radius = 10;
-            pnlCardContact.Size = new Size(614, 151);
+            pnlCardContact.Size = new Size(542, 156);
             pnlCardContact.TabIndex = 5;
             // 
             // divContact
@@ -1303,7 +1289,7 @@
             divContact.Location = new Point(1, 1);
             divContact.Name = "divContact";
             divContact.Radius = 8;
-            divContact.Size = new Size(612, 28);
+            divContact.Size = new Size(540, 28);
             divContact.TabIndex = 0;
             // 
             // lblCardContact
@@ -1315,9 +1301,9 @@
             lblCardContact.Name = "lblCardContact";
             lblCardContact.PrefixColor = Color.FromArgb(122, 44, 166);
             lblCardContact.PrefixSvg = "<svg viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z\"/></svg>";
-            lblCardContact.Size = new Size(260, 24);
+            lblCardContact.Size = new Size(341, 24);
             lblCardContact.TabIndex = 0;
-            lblCardContact.Text = "  Observaciones y contacto";
+            lblCardContact.Text = "  Observaciones y contacto de emergencia";
             // 
             // lblObservations
             // 
@@ -1326,7 +1312,7 @@
             lblObservations.ForeColor = Color.FromArgb(30, 41, 59);
             lblObservations.Location = new Point(16, 33);
             lblObservations.Name = "lblObservations";
-            lblObservations.Size = new Size(140, 18);
+            lblObservations.Size = new Size(109, 18);
             lblObservations.TabIndex = 1;
             lblObservations.Text = "Observaciones";
             // 
@@ -1340,7 +1326,7 @@
             pnlObservations.Location = new Point(16, 51);
             pnlObservations.Name = "pnlObservations";
             pnlObservations.Radius = 8;
-            pnlObservations.Size = new Size(185, 38);
+            pnlObservations.Size = new Size(253, 38);
             pnlObservations.TabIndex = 2;
             // 
             // txbObservations
@@ -1352,7 +1338,7 @@
             txbObservations.Location = new Point(7, 4);
             txbObservations.Multiline = true;
             txbObservations.Name = "txbObservations";
-            txbObservations.Size = new Size(171, 30);
+            txbObservations.Size = new Size(241, 30);
             txbObservations.TabIndex = 0;
             // 
             // lblComments
@@ -1360,9 +1346,9 @@
             lblComments.BackColor = Color.Transparent;
             lblComments.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             lblComments.ForeColor = Color.FromArgb(30, 41, 59);
-            lblComments.Location = new Point(215, 33);
+            lblComments.Location = new Point(275, 33);
             lblComments.Name = "lblComments";
-            lblComments.Size = new Size(140, 18);
+            lblComments.Size = new Size(96, 18);
             lblComments.TabIndex = 3;
             lblComments.Text = "Comentarios";
             // 
@@ -1373,10 +1359,10 @@
             pnlComments.BorderColor = Color.FromArgb(206, 212, 224);
             pnlComments.BorderWidth = 1F;
             pnlComments.Controls.Add(txbComments);
-            pnlComments.Location = new Point(215, 51);
+            pnlComments.Location = new Point(275, 51);
             pnlComments.Name = "pnlComments";
             pnlComments.Radius = 8;
-            pnlComments.Size = new Size(185, 38);
+            pnlComments.Size = new Size(252, 38);
             pnlComments.TabIndex = 4;
             // 
             // txbComments
@@ -1385,117 +1371,81 @@
             txbComments.BorderStyle = BorderStyle.None;
             txbComments.Font = new Font("Segoe UI", 9F);
             txbComments.ForeColor = Color.FromArgb(30, 41, 59);
-            txbComments.Location = new Point(7, 4);
+            txbComments.Location = new Point(4, 4);
             txbComments.Multiline = true;
             txbComments.Name = "txbComments";
-            txbComments.Size = new Size(171, 30);
+            txbComments.Size = new Size(244, 30);
             txbComments.TabIndex = 0;
             // 
-            // lblAccident
+            // lblEmergencyContact
             // 
-            lblAccident.BackColor = Color.Transparent;
-            lblAccident.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            lblAccident.ForeColor = Color.FromArgb(30, 41, 59);
-            lblAccident.Location = new Point(414, 33);
-            lblAccident.Name = "lblAccident";
-            lblAccident.Size = new Size(140, 18);
-            lblAccident.TabIndex = 5;
-            lblAccident.Text = "Accidente";
+            lblEmergencyContact.BackColor = Color.Transparent;
+            lblEmergencyContact.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblEmergencyContact.ForeColor = Color.FromArgb(30, 41, 59);
+            lblEmergencyContact.Location = new Point(16, 95);
+            lblEmergencyContact.Name = "lblEmergencyContact";
+            lblEmergencyContact.Size = new Size(164, 18);
+            lblEmergencyContact.TabIndex = 11;
+            lblEmergencyContact.Text = "Contacto de emergencia";
             // 
-            // pnlAccident
+            // pnlEmergencyContact
             // 
-            pnlAccident.Back = Color.White;
-            pnlAccident.BackColor = Color.Transparent;
-            pnlAccident.BorderColor = Color.FromArgb(206, 212, 224);
-            pnlAccident.BorderWidth = 1F;
-            pnlAccident.Controls.Add(txbAccident);
-            pnlAccident.Location = new Point(414, 51);
-            pnlAccident.Name = "pnlAccident";
-            pnlAccident.Radius = 8;
-            pnlAccident.Size = new Size(184, 38);
-            pnlAccident.TabIndex = 6;
+            pnlEmergencyContact.Back = Color.White;
+            pnlEmergencyContact.BackColor = Color.Transparent;
+            pnlEmergencyContact.BorderColor = Color.FromArgb(206, 212, 224);
+            pnlEmergencyContact.BorderWidth = 1F;
+            pnlEmergencyContact.Controls.Add(txbEmergencyContact);
+            pnlEmergencyContact.Location = new Point(16, 116);
+            pnlEmergencyContact.Name = "pnlEmergencyContact";
+            pnlEmergencyContact.Radius = 8;
+            pnlEmergencyContact.Size = new Size(302, 26);
+            pnlEmergencyContact.TabIndex = 12;
             // 
-            // txbAccident
+            // txbEmergencyContact
             // 
-            txbAccident.BackColor = Color.White;
-            txbAccident.BorderStyle = BorderStyle.None;
-            txbAccident.Font = new Font("Segoe UI", 9F);
-            txbAccident.ForeColor = Color.FromArgb(30, 41, 59);
-            txbAccident.Location = new Point(7, 4);
-            txbAccident.Multiline = true;
-            txbAccident.Name = "txbAccident";
-            txbAccident.Size = new Size(170, 30);
-            txbAccident.TabIndex = 0;
+            txbEmergencyContact.BackColor = Color.White;
+            txbEmergencyContact.BorderStyle = BorderStyle.None;
+            txbEmergencyContact.Font = new Font("Segoe UI", 9.5F);
+            txbEmergencyContact.ForeColor = Color.FromArgb(30, 41, 59);
+            txbEmergencyContact.Location = new Point(8, 4);
+            txbEmergencyContact.Name = "txbEmergencyContact";
+            txbEmergencyContact.Size = new Size(290, 17);
+            txbEmergencyContact.TabIndex = 0;
             // 
-            // lblEmail
+            // lblEmergencyPhone
             // 
-            lblEmail.BackColor = Color.Transparent;
-            lblEmail.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            lblEmail.ForeColor = Color.FromArgb(30, 41, 59);
-            lblEmail.Location = new Point(215, 92);
-            lblEmail.Name = "lblEmail";
-            lblEmail.Size = new Size(160, 18);
-            lblEmail.TabIndex = 7;
-            lblEmail.Text = "Correo Electrónico";
+            lblEmergencyPhone.BackColor = Color.Transparent;
+            lblEmergencyPhone.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblEmergencyPhone.ForeColor = Color.FromArgb(30, 41, 59);
+            lblEmergencyPhone.Location = new Point(342, 96);
+            lblEmergencyPhone.Name = "lblEmergencyPhone";
+            lblEmergencyPhone.Size = new Size(148, 18);
+            lblEmergencyPhone.TabIndex = 13;
+            lblEmergencyPhone.Text = "Teléfono de emergencia";
             // 
-            // pnlEmail
+            // pnlEmergencyPhone
             // 
-            pnlEmail.Back = Color.White;
-            pnlEmail.BackColor = Color.Transparent;
-            pnlEmail.BorderColor = Color.FromArgb(206, 212, 224);
-            pnlEmail.BorderWidth = 1F;
-            pnlEmail.Controls.Add(txbEmail);
-            pnlEmail.Location = new Point(215, 110);
-            pnlEmail.Name = "pnlEmail";
-            pnlEmail.Radius = 8;
-            pnlEmail.Size = new Size(295, 26);
-            pnlEmail.TabIndex = 8;
+            pnlEmergencyPhone.Back = Color.White;
+            pnlEmergencyPhone.BackColor = Color.Transparent;
+            pnlEmergencyPhone.BorderColor = Color.FromArgb(206, 212, 224);
+            pnlEmergencyPhone.BorderWidth = 1F;
+            pnlEmergencyPhone.Controls.Add(txbEmergencyPhone);
+            pnlEmergencyPhone.Location = new Point(342, 116);
+            pnlEmergencyPhone.Name = "pnlEmergencyPhone";
+            pnlEmergencyPhone.Radius = 8;
+            pnlEmergencyPhone.Size = new Size(185, 26);
+            pnlEmergencyPhone.TabIndex = 14;
             // 
-            // txbEmail
+            // txbEmergencyPhone
             // 
-            txbEmail.BackColor = Color.White;
-            txbEmail.BorderStyle = BorderStyle.None;
-            txbEmail.Font = new Font("Segoe UI", 9.5F);
-            txbEmail.ForeColor = Color.FromArgb(30, 41, 59);
-            txbEmail.Location = new Point(8, 4);
-            txbEmail.Name = "txbEmail";
-            txbEmail.Size = new Size(169, 17);
-            txbEmail.TabIndex = 0;
-            // 
-            // lblPhone
-            // 
-            lblPhone.BackColor = Color.Transparent;
-            lblPhone.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            lblPhone.ForeColor = Color.FromArgb(30, 41, 59);
-            lblPhone.Location = new Point(16, 92);
-            lblPhone.Name = "lblPhone";
-            lblPhone.Size = new Size(140, 18);
-            lblPhone.TabIndex = 9;
-            lblPhone.Text = "Teléfono";
-            // 
-            // pnlPhone
-            // 
-            pnlPhone.Back = Color.White;
-            pnlPhone.BackColor = Color.Transparent;
-            pnlPhone.BorderColor = Color.FromArgb(206, 212, 224);
-            pnlPhone.BorderWidth = 1F;
-            pnlPhone.Controls.Add(txbPhone);
-            pnlPhone.Location = new Point(16, 110);
-            pnlPhone.Name = "pnlPhone";
-            pnlPhone.Radius = 8;
-            pnlPhone.Size = new Size(185, 26);
-            pnlPhone.TabIndex = 10;
-            // 
-            // txbPhone
-            // 
-            txbPhone.BackColor = Color.White;
-            txbPhone.BorderStyle = BorderStyle.None;
-            txbPhone.Font = new Font("Segoe UI", 9.5F);
-            txbPhone.ForeColor = Color.FromArgb(30, 41, 59);
-            txbPhone.Location = new Point(8, 4);
-            txbPhone.Name = "txbPhone";
-            txbPhone.Size = new Size(169, 17);
-            txbPhone.TabIndex = 0;
+            txbEmergencyPhone.BackColor = Color.White;
+            txbEmergencyPhone.BorderStyle = BorderStyle.None;
+            txbEmergencyPhone.Font = new Font("Segoe UI", 9.5F);
+            txbEmergencyPhone.ForeColor = Color.FromArgb(30, 41, 59);
+            txbEmergencyPhone.Location = new Point(8, 4);
+            txbEmergencyPhone.Name = "txbEmergencyPhone";
+            txbEmergencyPhone.Size = new Size(169, 17);
+            txbEmergencyPhone.TabIndex = 0;
             // 
             // btnCancel
             // 
@@ -1510,7 +1460,7 @@
             btnCancel.ForeColor = Color.FromArgb(51, 65, 85);
             btnCancel.IconSize = new Size(15, 15);
             btnCancel.IconSvg = "<svg viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z\"/></svg>";
-            btnCancel.Location = new Point(623, 618);
+            btnCancel.Location = new Point(547, 620);
             btnCancel.Name = "btnCancel";
             btnCancel.Radius = 8;
             btnCancel.Size = new Size(113, 36);
@@ -1528,7 +1478,7 @@
             btnSave.ForeColor = Color.White;
             btnSave.IconSize = new Size(16, 16);
             btnSave.IconSvg = resources.GetString("btnSave.IconSvg");
-            btnSave.Location = new Point(746, 618);
+            btnSave.Location = new Point(670, 620);
             btnSave.Name = "btnSave";
             btnSave.Radius = 8;
             btnSave.Size = new Size(113, 36);
@@ -1548,7 +1498,7 @@
             btnSaveAndClose.ForeColor = Color.White;
             btnSaveAndClose.IconSize = new Size(16, 16);
             btnSaveAndClose.IconSvg = "<svg viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z\"/></svg>";
-            btnSaveAndClose.Location = new Point(869, 618);
+            btnSaveAndClose.Location = new Point(793, 620);
             btnSaveAndClose.Name = "btnSaveAndClose";
             btnSaveAndClose.Radius = 8;
             btnSaveAndClose.Size = new Size(160, 36);
@@ -1560,10 +1510,8 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            AutoScroll = true;
-            AutoScrollMinSize = new Size(1233, 757);
             BackColor = Color.FromArgb(244, 245, 250);
-            ClientSize = new Size(1042, 668);
+            ClientSize = new Size(964, 667);
             Controls.Add(btnSaveAndClose);
             Controls.Add(btnSave);
             Controls.Add(btnCancel);
@@ -1572,11 +1520,16 @@
             Controls.Add(pnlCardGeneral);
             Controls.Add(pnlCardPersonal);
             Controls.Add(pnlHeader);
+            Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "FrmEmployeesAdd";
             StartPosition = FormStartPosition.CenterParent;
-            Text = "Empleados | Registro / Edición";
+            Text = "S";
             pnlHeader.ResumeLayout(false);
             pnlCardPersonal.ResumeLayout(false);
+            pnlEmail.ResumeLayout(false);
+            pnlEmail.PerformLayout();
+            pnlPhone.ResumeLayout(false);
+            pnlPhone.PerformLayout();
             pnlZipCode.ResumeLayout(false);
             pnlZipCode.PerformLayout();
             pnlPhoto.ResumeLayout(false);
@@ -1595,12 +1548,8 @@
             pnlCurp.PerformLayout();
             pnlRfc.ResumeLayout(false);
             pnlRfc.PerformLayout();
-            panel1.ResumeLayout(false);
-            panel1.PerformLayout();
             pnlImss.ResumeLayout(false);
             pnlImss.PerformLayout();
-            panel2.ResumeLayout(false);
-            panel2.PerformLayout();
             divPersonal.ResumeLayout(false);
             pnlCardGeneral.ResumeLayout(false);
             divGeneral.ResumeLayout(false);
@@ -1614,12 +1563,10 @@
             pnlObservations.PerformLayout();
             pnlComments.ResumeLayout(false);
             pnlComments.PerformLayout();
-            pnlAccident.ResumeLayout(false);
-            pnlAccident.PerformLayout();
-            pnlEmail.ResumeLayout(false);
-            pnlEmail.PerformLayout();
-            pnlPhone.ResumeLayout(false);
-            pnlPhone.PerformLayout();
+            pnlEmergencyContact.ResumeLayout(false);
+            pnlEmergencyContact.PerformLayout();
+            pnlEmergencyPhone.ResumeLayout(false);
+            pnlEmergencyPhone.PerformLayout();
             ResumeLayout(false);
         }
 
@@ -1708,9 +1655,12 @@
         private AntdUI.Label lblComments;
         private AntdUI.Panel pnlComments;
         public TextBox txbComments;
-        private AntdUI.Label lblAccident;
-        private AntdUI.Panel pnlAccident;
-        public TextBox txbAccident;
+        private AntdUI.Label lblEmergencyContact;
+        private AntdUI.Panel pnlEmergencyContact;
+        public TextBox txbEmergencyContact;
+        private AntdUI.Label lblEmergencyPhone;
+        private AntdUI.Panel pnlEmergencyPhone;
+        public TextBox txbEmergencyPhone;
         private AntdUI.Label lblEmail;
         private AntdUI.Panel pnlEmail;
         public TextBox txbEmail;
@@ -1725,10 +1675,5 @@
         public AntdUI.Button btnSaveAndClose;
         private ToolTip toolTip;
         public Asistencia_AS.AntdSearchComboBox cboStateName;
-        private AntdUI.Panel panel1;
-        public TextBox textBox1;
-        private AntdUI.Panel panel2;
-        public TextBox textBox2;
-        public Asistencia_AS.AntdComboBox antdComboBox2;
     }
 }

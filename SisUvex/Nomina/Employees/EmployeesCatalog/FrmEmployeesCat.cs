@@ -1,7 +1,11 @@
 ﻿using System.Media;
 using SisUvex.Catalogos.Metods;
+using SisUvex.Catalogos.Metods.Forms.MessageBoxAntUI;
 using SisUvex.Nomina.Asistencia_AS;
 using System;
+using System.Data;
+using System.Drawing;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace SisUvex.Nomina.Employees.EmployeesCatalog
@@ -9,11 +13,15 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
     public partial class FrmEmployeesCat : Form
     {
         internal ClsEmployees cls = null!;
+        private bool initialLoadDone;
+        private bool catalogRowsRequested;
+        private AntdUI.Spin? gridSpin;
 
         public FrmEmployeesCat()
         {
             AntdTheme.Apply();
             InitializeComponent();
+            DoubleBuffered = true;
             ApplyAntdLook();
 
             Load += FrmEmployeesCat_Load;
@@ -39,14 +47,130 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
 
         private void FrmEmployeesCat_Load(object? sender, EventArgs e)
         {
+            PrepareCatalog();
+        }
+
+        /// <summary>
+        /// Carga los filtros antes de mostrar el catálogo. El listado se consulta después, porque son muchos registros.
+        /// </summary>
+        private void PrepareCatalog()
+        {
+            if (initialLoadDone)
+                return;
+
+            initialLoadDone = true;
             cls ??= new();
             cls._frmCat ??= this;
-            cls.BeginFormCat();
+
+            SuspendLayout();
+            try
+            {
+                cls.BeginFormCat();
+                ShowCatalogLoading(true);
+            }
+            finally
+            {
+                ResumeLayout(true);
+            }
+        }
+
+        private void StartCatalogRowsLoad()
+        {
+            if (catalogRowsRequested || IsDisposed || !IsHandleCreated)
+                return;
+
+            BeginInvoke(async () => await LoadCatalogRowsAsync());
+        }
+
+        private async Task LoadCatalogRowsAsync()
+        {
+            if (catalogRowsRequested)
+                return;
+
+            catalogRowsRequested = true;
+            ShowCatalogLoading(true);
+            try
+            {
+                DataTable table = await Task.Run(() => cls.QueryCatalogTable());
+                if (IsDisposed)
+                    return;
+
+                cls.BindCatalogTable(table);
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed)
+                    MessageBoxAntUI.Show(ex.Message, "Padrón de empleados", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                if (!IsDisposed)
+                    ShowCatalogLoading(false);
+            }
+        }
+
+        private void ShowCatalogLoading(bool show)
+        {
+            EnsureGridSpin();
+            gridSpin!.Visible = show;
+            if (show)
+                gridSpin.BringToFront();
+
+            dgvCatalog.Visible = !show;
+            btnSearch.Loading = show;
+            btnAdd.Enabled = !show;
+            btnModify.Enabled = !show;
+            btnRemove.Enabled = !show;
+            btnRecover.Enabled = !show;
+            btnExcel.Enabled = !show;
+        }
+
+        private void EnsureGridSpin()
+        {
+            if (gridSpin != null)
+                return;
+
+            gridSpin = new AntdUI.Spin
+            {
+                Name = "spinCatalog",
+                Dock = DockStyle.Fill,
+                Text = "Cargando empleados...",
+                BackColor = Color.White,
+                ForeColor = AntdTheme.Primary,
+                Font = new Font("Segoe UI", 10F),
+                Visible = false
+            };
+            pnlGrid.Controls.Add(gridSpin);
+        }
+
+        protected override void SetVisibleCore(bool value)
+        {
+            if (value && !initialLoadDone)
+            {
+                if (!IsHandleCreated)
+                    CreateHandle();
+                PrepareCatalog();
+            }
+
+            base.SetVisibleCore(value);
+
+            if (value)
+                StartCatalogRowsLoad();
+        }
+
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                CreateParams cp = base.CreateParams;
+                cp.ExStyle |= 0x02000000;
+                return cp;
+            }
         }
 
         private void OpenFrmModifyFromCat()
         {
-            if (dgvCatalog.SelectedRows.Count == 0)
+            if (!cls.CatalogReady || dgvCatalog.SelectedRows.Count == 0)
             {
                 SystemSounds.Exclamation.Play();
                 return;
@@ -59,7 +183,7 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
 
         private void ChangeActive(string activeValue)
         {
-            if (dgvCatalog.SelectedRows.Count == 0)
+            if (!cls.CatalogReady || dgvCatalog.SelectedRows.Count == 0)
             {
                 SystemSounds.Exclamation.Play();
                 return;
