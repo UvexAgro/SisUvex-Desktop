@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using SisUvex.Catalogos.Metods.Forms.MessageBoxAntUI;
 
 namespace SisUvex.Catalogos.Metods.Controls
 {
@@ -24,6 +25,16 @@ namespace SisUvex.Catalogos.Metods.Controls
         }
 
         public bool ValidateControls()
+        {
+            return ValidateControls(false);
+        }
+
+        /// <summary>
+        /// Igual que <see cref="ValidateControls()"/>, pero muestra los faltantes con
+        /// <see cref="MessageBoxAntUI"/> cuando <paramref name="useMessageBoxAntUI"/> es verdadero.
+        /// El aviso clásico se conserva para los formularios que ya lo usan.
+        /// </summary>
+        public bool ValidateControls(bool useMessageBoxAntUI)
         {
             bool isValid = true;
             string showMessage = string.Empty;
@@ -147,7 +158,11 @@ namespace SisUvex.Catalogos.Metods.Controls
 
             if (!isValid)
             {
-                MessageBox.Show(errorMessage + showMessage, "Campos vacíos", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                string text = errorMessage + showMessage;
+                if (useMessageBoxAntUI)
+                    MessageBoxAntUI.Show(text, "Campos vacíos", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                else
+                    MessageBox.Show(text, "Campos vacíos", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
 
             return isValid;

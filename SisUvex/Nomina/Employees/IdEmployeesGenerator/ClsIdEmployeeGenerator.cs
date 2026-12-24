@@ -53,6 +53,74 @@ namespace SisUvex.Nomina.Employees.IdEmployeesGenerator
         }
 
         /// <summary>
+        /// Valida un código de alta con las mismas reglas del generador:
+        /// 6 caracteres; si es numérico, el último dígito debe cumplir Luhn;
+        /// si es externo, letras al inicio y después solo dígitos.
+        /// </summary>
+        public static bool IsValidEmployeeId(string? employeeId, out string message)
+        {
+            message = string.Empty;
+
+            if (string.IsNullOrWhiteSpace(employeeId))
+            {
+                message = "Ingresar el código del empleado (6 caracteres).";
+                return false;
+            }
+
+            string trimmed = employeeId.Trim().ToUpperInvariant();
+            if (trimmed.Length != EmployeeIdLength)
+            {
+                message = "El código del empleado debe tener 6 caracteres.";
+                return false;
+            }
+
+            if (trimmed.All(char.IsAsciiDigit))
+            {
+                if (!IsValidLuhnEmployeeId(trimmed))
+                {
+                    message = "El código del empleado no es válido para el dígito verificador.";
+                    return false;
+                }
+
+                return true;
+            }
+
+            if (!char.IsAsciiLetter(trimmed[0]))
+            {
+                message = "El código del empleado debe ser numérico o iniciar con letras seguidas de dígitos (ej. MC0001).";
+                return false;
+            }
+
+            int prefixLen = 0;
+            while (prefixLen < trimmed.Length && char.IsAsciiLetter(trimmed[prefixLen]))
+                prefixLen++;
+
+            if (prefixLen >= EmployeeIdLength || !trimmed[prefixLen..].All(char.IsAsciiDigit))
+            {
+                message = "Para empleados externos, después de las letras del prefijo solo pueden ir dígitos (ej. MC0001 o MCPR01).";
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Un código interno de 6 dígitos es válido cuando el último dígito coincide con Luhn de los primeros 5.
+        /// </summary>
+        public static bool IsValidLuhnEmployeeId(string? employeeId)
+        {
+            if (string.IsNullOrWhiteSpace(employeeId))
+                return false;
+
+            string trimmed = employeeId.Trim();
+            if (trimmed.Length != EmployeeIdLength || !trimmed.All(char.IsAsciiDigit))
+                return false;
+
+            int expected = CalculateLuhnCheckDigit(trimmed[..PrefixLength]);
+            return trimmed[PrefixLength] - '0' == expected;
+        }
+
+        /// <summary>
         /// Genera un listado de códigos de empleado disponibles de 6 caracteres a partir del código indicado:
         /// - Empleados internos (solo dígitos): comienza desde el prefijo de 5 dígitos indicado (inclusive) + dígito verificador Luhn,
         ///   omitiendo cualquier prefijo de 5 dígitos ya registrado en Nom_Employees.

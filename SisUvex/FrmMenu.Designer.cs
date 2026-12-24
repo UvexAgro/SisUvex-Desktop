@@ -125,6 +125,7 @@ namespace SisUvex
             nóminaExcelToolStripMenuItem = new ToolStripMenuItem();
             nóminaToolStripMenuItem = new ToolStripMenuItem();
             modificacionesToolStripMenuItem = new ToolStripMenuItem();
+            padrónToolStripMenuItem = new ToolStripMenuItem();
             actualizarEmpleadosSisUvexToolStripMenuItem = new ToolStripMenuItem();
             actualizarDatosDeEmpleadosPorExcelAgrosmartToolStripMenuItem = new ToolStripMenuItem();
             altaDeEmpleadosSinRegistroToolStripMenuItem = new ToolStripMenuItem();
@@ -847,10 +848,17 @@ namespace SisUvex
             // 
             // modificacionesToolStripMenuItem
             // 
-            modificacionesToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { actualizarEmpleadosSisUvexToolStripMenuItem, actualizarDatosDeEmpleadosPorExcelAgrosmartToolStripMenuItem, altaDeEmpleadosSinRegistroToolStripMenuItem, sUAToolStripMenuItem, generarCódigosDeEmpleadosToolStripMenuItem });
+            modificacionesToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { padrónToolStripMenuItem, actualizarEmpleadosSisUvexToolStripMenuItem, actualizarDatosDeEmpleadosPorExcelAgrosmartToolStripMenuItem, altaDeEmpleadosSinRegistroToolStripMenuItem, sUAToolStripMenuItem, generarCódigosDeEmpleadosToolStripMenuItem });
             modificacionesToolStripMenuItem.Name = "modificacionesToolStripMenuItem";
             modificacionesToolStripMenuItem.Size = new Size(189, 22);
             modificacionesToolStripMenuItem.Text = "Padrón de empleados";
+            // 
+            // padrónToolStripMenuItem
+            // 
+            padrónToolStripMenuItem.Name = "padrónToolStripMenuItem";
+            padrónToolStripMenuItem.Size = new Size(352, 22);
+            padrónToolStripMenuItem.Text = "Padrón de empledos";
+            padrónToolStripMenuItem.Click += padrónToolStripMenuItem_Click;
             // 
             // actualizarEmpleadosSisUvexToolStripMenuItem
             // 
@@ -1537,5 +1545,6 @@ namespace SisUvex
 		private ToolStripMenuItem generarRecibosToolStripMenuItem;
         private ToolStripMenuItem generarCódigosDeEmpleadosToolStripMenuItem;
         private ToolStripMenuItem registroPlantasPorLoteToolStripMenuItem;
+        private ToolStripMenuItem padrónToolStripMenuItem;
     }
 }
