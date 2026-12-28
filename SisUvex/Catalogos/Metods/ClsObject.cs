@@ -612,6 +612,20 @@ namespace SisUvex.Catalogos.Metods
             public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
         }
 
+        public static class Department
+        {
+            public const string TableName = "Cat_Departament";
+            public const string ColumnName = "Departamento";
+            public const string ColumnId = "idDepartment";
+            public const string ColumnCode = "codeDepartment";
+            public const string ColumnActive = "ActiveDepartment";
+            public const string Cbo = "CboDepartment";
+            public const string DgvCatalog = "DgvCatalogDepartment";
+            public const string QueryCbo = $" SELECT id_department AS [{Column.id}], c_name AS [{Column.name}], CASE WHEN b_active = 1 THEN '1' ELSE '0' END AS [{Column.active}], c_name AS [{ColumnName}], c_code AS [{ColumnCode}] FROM Cat_Departament ORDER BY [{Column.name}] ";
+
+            public static readonly ClsCatalog Catalog = ClsCatalog.Of(TableName, Cbo, QueryCbo);
+        }
+
         public static class Consignee
         {
             public const string TableName = "Pack_Consignee";

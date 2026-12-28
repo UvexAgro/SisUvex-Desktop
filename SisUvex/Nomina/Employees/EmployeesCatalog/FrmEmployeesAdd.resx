@@ -123,6 +123,9 @@
   <data name="lblCardGeneral.PrefixSvg" xml:space="preserve">
     <value>&lt;svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"&gt;&lt;path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z"/&gt;&lt;/svg&gt;</value>
   </data>
+  <data name="lblCardDocuments.PrefixSvg" xml:space="preserve">
+    <value>&lt;svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"&gt;&lt;path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm-2 16l-4-4 1.41-1.41L12 15.17l4.59-4.58L18 12l-6 6zm1-9V3.5L18.5 9H13z"/&gt;&lt;/svg&gt;</value>
+  </data>
   <data name="lblCardWorkDates.PrefixSvg" xml:space="preserve">
     <value>&lt;svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"&gt;&lt;path d="M19 4h-1V2h-2v2H8V2H6v2H5C3.89 4 3.01 4.9 3.01 6L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zM5 8V6h14v2H5zm2 4h4v4H7z"/&gt;&lt;/svg&gt;</value>
   </data>

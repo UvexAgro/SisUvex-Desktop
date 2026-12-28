@@ -56,7 +56,6 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
                     WHEN 'H' THEN 'SOLTERO/A CON HIJOS' WHEN 'U' THEN 'UNION LIBRE' WHEN 'V' THEN 'VIUDO/A'
                     ELSE RTRIM(emp.c_maritalStatus) END AS [Estado civil],
                 CASE RTRIM(emp.c_status) WHEN 'E' THEN 'Eventual' WHEN 'P' THEN 'Planta' ELSE RTRIM(emp.c_status) END AS [Tipo],
-                emp.v_observations AS [Observaciones],
                 emp.v_comments AS [Comentarios],
                 emp.v_emergencyContact AS [Contacto de emergencia],
                 emp.v_emergencyPhone AS [Tel. emergencia],
@@ -70,7 +69,12 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
                 RTRIM(emp.id_productionLine) AS [idProductionLine],
                 RTRIM(emp.id_dinerProvider) AS [idDinerProvider],
                 RTRIM(emp.c_status) AS [cStatus],
-                CAST(emp.d_startDate AS date) AS [StartDate]
+                CAST(emp.d_startDate AS date) AS [StartDate],
+                ' ' + CONCAT_WS(' ',
+                    NULLIF(LTRIM(RTRIM(emp.v_lastNamePat)), ''),
+                    NULLIF(LTRIM(RTRIM(emp.v_lastNameMat)), ''),
+                    NULLIF(LTRIM(RTRIM(emp.v_name)), '')
+                ) AS [fullName]
             FROM Nom_Employees emp
             LEFT JOIN Nom_PlacePayment pay ON pay.id_placePayment = emp.id_paymentPlace
             LEFT JOIN Pack_Season sea ON sea.id_season = emp.id_season
@@ -101,6 +105,7 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             dgv.AddHideColumn("idDinerProvider");
             dgv.AddHideColumn("cStatus");
             dgv.AddHideColumn("StartDate");
+            dgv.AddHideColumn("fullName");
             dgv.HideColumnsList();
             dgv.SetColumnWidth("LP", 52);
 
@@ -145,6 +150,12 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
                 _frmAdd.txbIdEmployee.ReadOnly = false;
                 _frmAdd.txbIdEmployee.Tag = "sixDigit";
                 _frmAdd.chbActive.Checked = true;
+                _frmAdd.txbBeneficiaryName.Clear();
+                SetPicker(_frmAdd.dtpStartDate, DateTime.Today);
+                SetPicker(_frmAdd.dtpReentryDate, null);
+                SetPicker(_frmAdd.dtpExitDate, null);
+                _frmAdd.SetDateLocked(_frmAdd.dtpStartDate, false);
+                ApplyEmployeeDocuments(new ClsEmployeeDocuments());
                 LoadEmployeePhoto();
             }
             else
@@ -179,6 +190,7 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             EEmployees.LoadEmployeeTypeCombo(_frmAdd.cboEmployeeType);
             EEmployees.LoadMedicalUnitCombo(_frmAdd.cboMedicalUnit);
             ClsComboBoxes.CboLoadActives(_frmAdd.cboTransferPlace, ClsObject.TransferLocation.Cbo);
+            ClsComboBoxes.CboLoadActives(_frmAdd.cboDepartment, ClsObject.Department.Cbo);
 
             _frmAdd.txbIdEmployee.MaxLength = 6;
             _frmAdd.txbLastNamePat.MaxLength = 30;
@@ -188,7 +200,7 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             _frmAdd.txbCurp.MaxLength = 18;
             _frmAdd.txbRfc.MaxLength = 13;
             _frmAdd.txbTerminationReason.MaxLength = 50;
-            _frmAdd.txbObservations.MaxLength = 250;
+            _frmAdd.txbDocOther.MaxLength = ClsEmployeeDocuments.MaxOtherLength;
             _frmAdd.txbComments.MaxLength = 250;
             _frmAdd.txbEmergencyContact.MaxLength = 50;
             _frmAdd.txbEmergencyPhone.MaxLength = 15;
@@ -275,7 +287,7 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             _frmAdd.txbRfc.Text = entity.Rfc ?? "";
             _frmAdd.txbImss.Text = entity.NumImss ?? "";
             _frmAdd.txbTerminationReason.Text = (entity.ReasonTerm ?? "").Trim();
-            _frmAdd.txbObservations.Text = entity.Observations ?? "";
+            ApplyEmployeeDocuments(ClsEmployeeDocuments.Deserialize(entity.Observations));
             _frmAdd.txbComments.Text = entity.Comments ?? "";
             _frmAdd.txbEmergencyContact.Text = entity.EmergencyContact ?? "";
             _frmAdd.txbEmergencyPhone.Text = entity.EmergencyPhone ?? "";
@@ -292,6 +304,8 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             SetPicker(_frmAdd.dtpStartDate, entity.StartDate);
             SetPicker(_frmAdd.dtpReentryDate, entity.ReentryDate);
             SetPicker(_frmAdd.dtpExitDate, entity.ExitDate);
+            _frmAdd.SetDateLocked(_frmAdd.dtpStartDate, true);
+            _frmAdd.txbBeneficiaryName.Clear();
             _frmAdd.RefreshAge();
 
             ClsComboBoxes.CboSelectIndexWithTextInValueMember(_frmAdd.cboPaymentPlace, entity.IdPaymentPlace);
@@ -642,7 +656,7 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             entity.Rfc = Cut(_frmAdd.txbRfc.Text, 13);
             entity.NumImss = Cut(_frmAdd.txbImss.Text, 11);
             entity.ReasonTerm = Cut(_frmAdd.txbTerminationReason.Text, 50);
-            entity.Observations = Cut(_frmAdd.txbObservations.Text, 250);
+            entity.Observations = ClsEmployeeDocuments.Serialize(ReadEmployeeDocuments());
             entity.Comments = Cut(_frmAdd.txbComments.Text, 250);
             entity.EmergencyContact = Cut(_frmAdd.txbEmergencyContact.Text, 50);
             entity.EmergencyPhone = Cut(_frmAdd.txbEmergencyPhone.Text, 15);
@@ -775,6 +789,7 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             _frmAdd.txbIdEmployee.Tag = null;
             _frmAdd.Text = "Modificar empleado";
             _frmAdd.lblTitle.Text = "Empleados | Edición";
+            _frmAdd.SetDateLocked(_frmAdd.dtpStartDate, true);
             _frmAdd.UpdateIdEmployeeBorder();
         }
 
@@ -882,11 +897,26 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             if (text.Length == 0)
                 return;
 
-            string s = text.Replace("'", "''").Replace("[", "[[]").Replace("%", "[%]").Replace("*", "[*]");
-            parts.Add("(" + string.Join(" OR ", new[]
+            string s = EscapeLike(text);
+            List<string> conditions = new[]
             {
                 "Código", "A. Paterno", "A. Materno", "Nombre", "CURP", "RFC", "IMSS"
-            }.Select(col => $"[{col}] LIKE '%{s}%'")) + ")");
+            }.Select(col => $"[{col}] LIKE '%{s}%'").ToList();
+
+            string[] words = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            if (words.Length > 1 && dtCatalog.Columns.Contains("fullName"))
+            {
+                string normalized = EscapeLike(string.Join(" ", words));
+                conditions.Add($"[fullName] LIKE '%{normalized}%'");
+                conditions.Add("(" + string.Join(" AND ", words.Select(w => $"[fullName] LIKE '% {EscapeLike(w)}%'")) + ")");
+            }
+
+            parts.Add("(" + string.Join(" OR ", conditions) + ")");
+        }
+
+        private static string EscapeLike(string value)
+        {
+            return value.Replace("'", "''").Replace("[", "[[]").Replace("%", "[%]").Replace("*", "[*]");
         }
 
         private static void AddIn(List<string> parts, string column, IReadOnlyList<string> values)
@@ -916,7 +946,7 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             if (value.HasValue)
                 dtp.Value = value.Value;
             else
-                dtp.Text = string.Empty;
+                dtp.ClearValue();
         }
 
         private static DateTime? ReadPicker(AntdDatePicker dtp)
@@ -932,6 +962,36 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
                 return null;
             value = value.Trim();
             return value.Length <= max ? value : value[..max];
+        }
+
+        private void ApplyEmployeeDocuments(ClsEmployeeDocuments docs)
+        {
+            _frmAdd.chbDocIne.Checked = docs.Ine;
+            _frmAdd.chbDocCurp.Checked = docs.Curp;
+            _frmAdd.chbDocBirthCert.Checked = docs.BirthCert;
+            _frmAdd.chbDocNss.Checked = docs.Nss;
+            _frmAdd.chbDocTaxStatus.Checked = docs.TaxStatus;
+            _frmAdd.chbDocPhotoId.Checked = docs.PhotoId;
+            _frmAdd.chbDocAddressProof.Checked = docs.AddressProof;
+            _frmAdd.chbDocOther.Checked = docs.OtherChecked;
+            _frmAdd.txbDocOther.Text = docs.OtherText;
+            _frmAdd.UpdateDocOtherState(focusIfChecked: false);
+        }
+
+        private ClsEmployeeDocuments ReadEmployeeDocuments()
+        {
+            return new ClsEmployeeDocuments
+            {
+                Ine = _frmAdd.chbDocIne.Checked,
+                Curp = _frmAdd.chbDocCurp.Checked,
+                BirthCert = _frmAdd.chbDocBirthCert.Checked,
+                Nss = _frmAdd.chbDocNss.Checked,
+                TaxStatus = _frmAdd.chbDocTaxStatus.Checked,
+                PhotoId = _frmAdd.chbDocPhotoId.Checked,
+                AddressProof = _frmAdd.chbDocAddressProof.Checked,
+                OtherChecked = _frmAdd.chbDocOther.Checked,
+                OtherText = _frmAdd.txbDocOther.Text
+            };
         }
 
         private static string EmployeeName(EEmployees employee)

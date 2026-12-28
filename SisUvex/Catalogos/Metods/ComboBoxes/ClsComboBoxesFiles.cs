@@ -47,6 +47,7 @@ namespace SisUvex.Catalogos.Metods.ComboBoxes
             Register(ClsObject.City.Catalog);
             Register(ClsObject.StateMx.Catalog);
             Register(ClsObject.TransferLocation.Catalog);
+            Register(ClsObject.Department.Catalog);
             Register(ClsObject.Consignee.Catalog);
             Register(ClsObject.AgencyTradeUS.Catalog);
             Register(ClsObject.AgencyTradeMX.Catalog);

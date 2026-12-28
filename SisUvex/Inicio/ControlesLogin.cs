@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+using System.Runtime.InteropServices;
 
 namespace SisUvex.Inicio
 {
@@ -308,5 +309,306 @@ namespace SisUvex.Inicio
                 g.DrawLine(lapiz, cx - medio, cy + medio, cx + medio, cy - medio);
             }
         }
+    }
+
+    /// <summary>
+    /// Ventana layered sin foco ni interacción que proyecta una sombra gaussiana suave
+    /// (con desplazamiento hacia abajo y a la derecha) detrás de un formulario sin bordes.
+    /// </summary>
+    internal sealed class SombraVentana : Form
+    {
+        private const int WS_EX_LAYERED = 0x00080000;
+        private const int WS_EX_TRANSPARENT = 0x00000020;
+        private const int WS_EX_TOOLWINDOW = 0x00000080;
+        private const int WS_EX_NOACTIVATE = 0x08000000;
+        private const int SW_HIDE = 0;
+        private const int SW_SHOWNOACTIVATE = 4;
+        private const uint SWP_NOSIZE = 0x0001;
+        private const uint SWP_NOACTIVATE = 0x0010;
+        private const byte AC_SRC_OVER = 0x00;
+        private const byte AC_SRC_ALPHA = 0x01;
+        private const int ULW_ALPHA = 0x02;
+
+        private readonly Form _dueno;
+        private int _radio;
+        private readonly int _desplazamientoX;
+        private readonly int _desplazamientoY;
+        private readonly int _difuminado;
+        private readonly byte _opacidadMaxima;
+
+        private int _margenIzq;
+        private int _margenArr;
+        private int _margenDer;
+        private int _margenAba;
+        private Size _ultimoTamanoDueno;
+
+        public SombraVentana(
+            Form dueno,
+            int radio = 14,
+            int desplazamientoX = 5,
+            int desplazamientoY = 6,
+            int difuminado = 10,
+            byte opacidadMaxima = 85)
+        {
+            _dueno = dueno;
+            _radio = radio;
+            _desplazamientoX = desplazamientoX;
+            _desplazamientoY = desplazamientoY;
+            _difuminado = difuminado;
+            _opacidadMaxima = opacidadMaxima;
+
+            FormBorderStyle = FormBorderStyle.None;
+            ShowInTaskbar = false;
+            StartPosition = FormStartPosition.Manual;
+            Enabled = false;
+            TabStop = false;
+
+            int radioBlur = Math.Max(1, _difuminado / 2);
+            int alcanceBlur = (radioBlur * 3) + 2;
+            _margenIzq = Math.Max(4, alcanceBlur - _desplazamientoX);
+            _margenArr = Math.Max(4, alcanceBlur - _desplazamientoY);
+            _margenDer = alcanceBlur + Math.Max(0, _desplazamientoX);
+            _margenAba = alcanceBlur + Math.Max(0, _desplazamientoY);
+        }
+
+        public int Radio
+        {
+            get => _radio;
+            set
+            {
+                if (_radio == value)
+                    return;
+                _radio = Math.Max(0, value);
+                _ultimoTamanoDueno = Size.Empty;
+            }
+        }
+
+        protected override bool ShowWithoutActivation => true;
+
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                CreateParams cp = base.CreateParams;
+                cp.ExStyle |= WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
+                return cp;
+            }
+        }
+
+        public void Sincronizar(bool forzarRedibujo = false)
+        {
+            if (IsDisposed || _dueno.IsDisposed || !_dueno.IsHandleCreated)
+                return;
+
+            if (!_dueno.Visible || _dueno.WindowState == FormWindowState.Minimized)
+            {
+                if (IsHandleCreated)
+                    ShowWindow(Handle, SW_HIDE);
+                return;
+            }
+
+            if (!IsHandleCreated)
+                CreateHandle();
+
+            int ancho = _dueno.Width + _margenIzq + _margenDer;
+            int alto = _dueno.Height + _margenArr + _margenAba;
+            int x = _dueno.Left - _margenIzq;
+            int y = _dueno.Top - _margenArr;
+
+            if (forzarRedibujo || _ultimoTamanoDueno != _dueno.Size)
+            {
+                _ultimoTamanoDueno = _dueno.Size;
+                RenderizarSombra(ancho, alto, x, y);
+            }
+
+            ShowWindow(Handle, SW_SHOWNOACTIVATE);
+            SetWindowPos(Handle, _dueno.Handle, x, y, ancho, alto, SWP_NOACTIVATE | SWP_NOSIZE);
+        }
+
+        public void Ocultar()
+        {
+            if (!IsDisposed && IsHandleCreated)
+                ShowWindow(Handle, SW_HIDE);
+        }
+
+        private void RenderizarSombra(int ancho, int alto, int x, int y)
+        {
+            if (ancho <= 0 || alto <= 0)
+                return;
+
+            using Bitmap bmp = CrearMapaSombra(ancho, alto);
+            IntPtr screenDc = GetDC(IntPtr.Zero);
+            IntPtr memDc = CreateCompatibleDC(screenDc);
+            IntPtr hBitmap = IntPtr.Zero;
+            IntPtr oldBitmap = IntPtr.Zero;
+
+            try
+            {
+                hBitmap = bmp.GetHbitmap(Color.FromArgb(0));
+                oldBitmap = SelectObject(memDc, hBitmap);
+
+                SIZE size = new SIZE { cx = ancho, cy = alto };
+                POINT pointSource = new POINT { x = 0, y = 0 };
+                POINT topPos = new POINT { x = x, y = y };
+                BLENDFUNCTION blend = new BLENDFUNCTION
+                {
+                    BlendOp = AC_SRC_OVER,
+                    BlendFlags = 0,
+                    SourceConstantAlpha = 255,
+                    AlphaFormat = AC_SRC_ALPHA
+                };
+
+                UpdateLayeredWindow(Handle, screenDc, ref topPos, ref size, memDc, ref pointSource, 0, ref blend, ULW_ALPHA);
+            }
+            finally
+            {
+                if (oldBitmap != IntPtr.Zero)
+                    SelectObject(memDc, oldBitmap);
+                if (hBitmap != IntPtr.Zero)
+                    DeleteObject(hBitmap);
+                DeleteDC(memDc);
+                ReleaseDC(IntPtr.Zero, screenDc);
+            }
+        }
+
+        private Bitmap CrearMapaSombra(int ancho, int alto)
+        {
+            using Bitmap mascara = new Bitmap(ancho, alto, PixelFormat.Format32bppArgb);
+            using (Graphics g = Graphics.FromImage(mascara))
+            {
+                g.Clear(Color.Transparent);
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+
+                // Silueta desplazada hacia el lado inferior derecho.
+                RectangleF rectSombra = new RectangleF(
+                    _margenIzq + _desplazamientoX,
+                    _margenArr + _desplazamientoY,
+                    _dueno.Width,
+                    _dueno.Height);
+                using GraphicsPath pathSombra = GraficosLogin.RectanguloRedondeado(rectSombra, _radio);
+                using SolidBrush pincelSombra = new SolidBrush(Color.FromArgb(_opacidadMaxima, 0, 0, 0));
+                g.FillPath(pincelSombra, pathSombra);
+            }
+
+            // Extrae el canal alfa y aplica 3 pasadas de box blur separable (aproxima un blur gaussiano suave).
+            byte[] alpha = new byte[ancho * alto];
+            Rectangle area = new Rectangle(0, 0, ancho, alto);
+            BitmapData srcData = mascara.LockBits(area, ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+            try
+            {
+                int stride = srcData.Stride;
+                byte[] row = new byte[stride];
+                for (int y = 0; y < alto; y++)
+                {
+                    Marshal.Copy(IntPtr.Add(srcData.Scan0, y * stride), row, 0, stride);
+                    int dstOffset = y * ancho;
+                    for (int x = 0; x < ancho; x++)
+                        alpha[dstOffset + x] = row[(x * 4) + 3];
+                }
+            }
+            finally
+            {
+                mascara.UnlockBits(srcData);
+            }
+
+            int radioBlur = Math.Max(1, _difuminado / 2);
+            byte[] temp = new byte[alpha.Length];
+            for (int pasada = 0; pasada < 3; pasada++)
+            {
+                BoxBlurHorizontal(alpha, temp, ancho, alto, radioBlur);
+                BoxBlurVertical(temp, alpha, ancho, alto, radioBlur);
+            }
+
+            // Genera el bitmap final premultiplicado (para negro RGB=0, premultiplicado es simplemente (0,0,0,alpha)).
+            Bitmap resultado = new Bitmap(ancho, alto, PixelFormat.Format32bppPArgb);
+            BitmapData dstData = resultado.LockBits(area, ImageLockMode.WriteOnly, PixelFormat.Format32bppPArgb);
+            try
+            {
+                int stride = dstData.Stride;
+                byte[] row = new byte[stride];
+                for (int y = 0; y < alto; y++)
+                {
+                    Array.Clear(row, 0, row.Length);
+                    int srcOffset = y * ancho;
+                    for (int x = 0; x < ancho; x++)
+                        row[(x * 4) + 3] = alpha[srcOffset + x];
+                    Marshal.Copy(row, 0, IntPtr.Add(dstData.Scan0, y * stride), stride);
+                }
+            }
+            finally
+            {
+                resultado.UnlockBits(dstData);
+            }
+
+            return resultado;
+        }
+
+        private static void BoxBlurHorizontal(byte[] origen, byte[] destino, int ancho, int alto, int radio)
+        {
+            float divisor = 1F / ((radio * 2) + 1);
+            for (int y = 0; y < alto; y++)
+            {
+                int fila = y * ancho;
+                int suma = origen[fila] * (radio + 1);
+                for (int x = 1; x <= radio; x++)
+                    suma += origen[fila + Math.Min(x, ancho - 1)];
+
+                for (int x = 0; x < ancho; x++)
+                {
+                    destino[fila + x] = (byte)Math.Clamp((int)(suma * divisor + 0.5F), 0, 255);
+                    int sale = Math.Max(0, x - radio);
+                    int entra = Math.Min(ancho - 1, x + radio + 1);
+                    suma += origen[fila + entra] - origen[fila + sale];
+                }
+            }
+        }
+
+        private static void BoxBlurVertical(byte[] origen, byte[] destino, int ancho, int alto, int radio)
+        {
+            float divisor = 1F / ((radio * 2) + 1);
+            for (int x = 0; x < ancho; x++)
+            {
+                int suma = origen[x] * (radio + 1);
+                for (int y = 1; y <= radio; y++)
+                    suma += origen[Math.Min(y, alto - 1) * ancho + x];
+
+                for (int y = 0; y < alto; y++)
+                {
+                    destino[y * ancho + x] = (byte)Math.Clamp((int)(suma * divisor + 0.5F), 0, 255);
+                    int sale = Math.Max(0, y - radio);
+                    int entra = Math.Min(alto - 1, y + radio + 1);
+                    suma += origen[entra * ancho + x] - origen[sale * ancho + x];
+                }
+            }
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct POINT { public int x, y; }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct SIZE { public int cx, cy; }
+
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        private struct BLENDFUNCTION
+        {
+            public byte BlendOp;
+            public byte BlendFlags;
+            public byte SourceConstantAlpha;
+            public byte AlphaFormat;
+        }
+
+        [DllImport("user32.dll", SetLastError = true)]
+        private static extern bool UpdateLayeredWindow(
+            IntPtr hwnd, IntPtr hdcDst, ref POINT pptDst, ref SIZE psize,
+            IntPtr hdcSrc, ref POINT pprSrc, int crKey, ref BLENDFUNCTION pblend, int dwFlags);
+
+        [DllImport("user32.dll")] private static extern IntPtr GetDC(IntPtr hWnd);
+        [DllImport("user32.dll")] private static extern int ReleaseDC(IntPtr hWnd, IntPtr hDC);
+        [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+        [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
+        [DllImport("gdi32.dll")] private static extern IntPtr CreateCompatibleDC(IntPtr hDC);
+        [DllImport("gdi32.dll")] private static extern bool DeleteDC(IntPtr hdc);
+        [DllImport("gdi32.dll")] private static extern IntPtr SelectObject(IntPtr hDC, IntPtr hObject);
+        [DllImport("gdi32.dll")] private static extern bool DeleteObject(IntPtr hObject);
     }
 }

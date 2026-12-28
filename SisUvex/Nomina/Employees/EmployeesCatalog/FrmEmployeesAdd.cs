@@ -1,6 +1,8 @@
-﻿using SisUvex.Nomina.Asistencia_AS;
+﻿using SisUvex.Catalogos.Metods.Forms.Password;
+using SisUvex.Nomina.Asistencia_AS;
 using SisUvex.Nomina.Employees.IdEmployeesGenerator;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -11,7 +13,13 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
         internal ClsEmployees cls = null!;
         private AntdUI.Avatar avaPhoto = null!;
         private Form? photoMenu;
+        private Form? dateUnlockMenu;
+        private readonly Dictionary<AntdDatePicker, string> dateUnlockTitles = new();
+        private readonly HashSet<AntdDatePicker> lockedDatePickers = new();
         private bool initialLoadDone;
+
+        private const string UnlockSvg =
+            "<svg viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M12 17c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6-9h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6h1.9c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm0 12H6V10h12v10z\"/></svg>";
 
         private const string PhotoDownloadSvg =
             "<svg viewBox=\"0 0 24 24\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z\"/></svg>";
@@ -60,15 +68,30 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             ApplyPhotoFrame();
             ShowPhotoPlaceholder(true);
             BindPhotoClicks();
-            MouseDown += (_, _) => ClosePhotoMenu();
+            BindLockedDatePicker(dtpStartDate, "Cambiar fecha de inicio");
+            MouseDown += (_, _) =>
+            {
+                ClosePhotoMenu();
+                CloseDateUnlockMenu();
+            };
             Deactivate += (_, _) =>
             {
                 if (photoMenu != null && !photoMenu.IsDisposed && photoMenu.ContainsFocus)
                     return;
+                if (dateUnlockMenu != null && !dateUnlockMenu.IsDisposed && dateUnlockMenu.ContainsFocus)
+                    return;
                 ClosePhotoMenu();
+                CloseDateUnlockMenu();
             };
             rdbMale.CheckedChanged += (_, _) => { if (rdbMale.Checked) rdbFemale.Checked = false; };
             rdbFemale.CheckedChanged += (_, _) => { if (rdbFemale.Checked) rdbMale.Checked = false; };
+            chbDocOther.CheckedChanged += (_, _) => UpdateDocOtherState(focusIfChecked: true);
+            pnlDocOther.MouseDown += (_, _) =>
+            {
+                if (!chbDocOther.Checked)
+                    chbDocOther.Checked = true;
+            };
+            UpdateDocOtherState(focusIfChecked: false);
         }
 
         private void FrmEmployeesAdd_Load(object? sender, EventArgs e)
@@ -272,7 +295,11 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
                 if (child == pnlPhoto || child == picPhoto || child == avaPhoto)
                     continue;
 
-                child.MouseDown += (_, _) => ClosePhotoMenu();
+                child.MouseDown += (_, _) =>
+                {
+                    ClosePhotoMenu();
+                    CloseDateUnlockMenu();
+                };
                 if (child.HasChildren)
                     BindPhotoDismissClicks(child);
             }
@@ -339,6 +366,93 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             photoMenu = null;
         }
 
+        internal void SetDateLocked(AntdDatePicker picker, bool locked)
+        {
+            if (locked)
+                lockedDatePickers.Add(picker);
+            else
+                lockedDatePickers.Remove(picker);
+
+            picker.ReadOnly = locked;
+            picker.AllowClear = !locked;
+            picker.UseContextMenu = !locked;
+            picker.BackColor = locked ? Color.FromArgb(238, 240, 244) : Color.White;
+            picker.BorderColor = Color.FromArgb(206, 212, 224);
+            picker.BorderHover = locked ? Color.FromArgb(206, 212, 224) : Color.FromArgb(140, 66, 186);
+            picker.BorderActive = locked ? Color.FromArgb(206, 212, 224) : Color.FromArgb(122, 44, 166);
+            toolTip.SetToolTip(
+                picker,
+                locked
+                    ? "Fecha bloqueada. Doble clic o clic derecho para desbloquear."
+                    : string.Empty);
+        }
+
+        private bool IsDateLocked(AntdDatePicker picker) => lockedDatePickers.Contains(picker);
+
+        private void BindLockedDatePicker(AntdDatePicker picker, string unlockTitle)
+        {
+            dateUnlockTitles[picker] = unlockTitle;
+            picker.MouseDown += (_, e) =>
+            {
+                if (!IsDateLocked(picker))
+                    return;
+
+                if (e.Button == MouseButtons.Left && e.Clicks == 2)
+                    BeginInvoke(() => TryUnlockDatePicker(picker));
+            };
+
+            picker.MouseUp += (_, e) =>
+            {
+                if (!IsDateLocked(picker) || e.Button != MouseButtons.Right)
+                    return;
+
+                ShowDateUnlockMenu(picker);
+            };
+        }
+
+        private void ShowDateUnlockMenu(AntdDatePicker picker)
+        {
+            ClosePhotoMenu();
+            CloseDateUnlockMenu();
+
+            AntdUI.IContextMenuStripItem[] items =
+            [
+                new AntdUI.ContextMenuStripItem("Desbloquear").SetIcon(UnlockSvg).SetID("unlock")
+            ];
+
+            dateUnlockMenu = AntdUI.ContextMenuStrip.open(picker, item =>
+            {
+                if (item.ID == "unlock")
+                    BeginInvoke(() => TryUnlockDatePicker(picker));
+            }, items);
+        }
+
+        private void CloseDateUnlockMenu()
+        {
+            if (dateUnlockMenu == null || dateUnlockMenu.IsDisposed)
+            {
+                dateUnlockMenu = null;
+                return;
+            }
+
+            dateUnlockMenu.Close();
+            dateUnlockMenu = null;
+        }
+
+        private void TryUnlockDatePicker(AntdDatePicker picker)
+        {
+            if (!IsDateLocked(picker))
+                return;
+
+            CloseDateUnlockMenu();
+            dateUnlockTitles.TryGetValue(picker, out string? title);
+            if (!FrmPasswordConfirm.Confirm(this, title))
+                return;
+
+            SetDateLocked(picker, false);
+            picker.Focus();
+        }
+
         internal void RefreshAge()
         {
             if (string.IsNullOrWhiteSpace(dtpDateBirth.Text))
@@ -360,6 +474,19 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             txbAge.Text = age.ToString();
         }
 
+        internal void UpdateDocOtherState(bool focusIfChecked)
+        {
+            bool enabled = chbDocOther.Checked;
+            Color back = enabled ? Color.White : Color.FromArgb(238, 240, 244);
+
+            txbDocOther.Enabled = enabled;
+            txbDocOther.BackColor = back;
+            pnlDocOther.Back = back;
+
+            if (enabled && focusIfChecked && Visible)
+                txbDocOther.Focus();
+        }
+
         private void ApplyAntdLook()
         {
             AntdInputHost.Bind(pnlName, txbName);
@@ -368,11 +495,12 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             AntdInputHost.Bind(pnlCurp, txbCurp, () => !ClsEmployeeFieldFormat.IsBlankOrValidCurp(txbCurp.Text));
             AntdInputHost.Bind(pnlRfc, txbRfc, () => !ClsEmployeeFieldFormat.IsBlankOrValidRfc(txbRfc.Text));
             AntdInputHost.Bind(pnlImss, txbImss, () => !ClsEmployeeFieldFormat.IsBlankOrValidImss(txbImss.Text));
+            AntdInputHost.Bind(pnlDocOther, txbDocOther);
             AntdInputHost.Bind(pnlTerminationReason, txbTerminationReason);
-            AntdInputHost.Bind(pnlObservations, txbObservations);
             AntdInputHost.Bind(pnlComments, txbComments);
             AntdInputHost.Bind(pnlEmergencyContact, txbEmergencyContact);
             AntdInputHost.Bind(pnlEmergencyPhone, txbEmergencyPhone);
+            AntdInputHost.Bind(pnlBeneficiaryName, txbBeneficiaryName);
             AntdInputHost.Bind(pnlEmail, txbEmail);
             AntdInputHost.Bind(pnlPhone, txbPhone);
             AntdInputHost.Bind(pnlZipCode, txbZipCode);
