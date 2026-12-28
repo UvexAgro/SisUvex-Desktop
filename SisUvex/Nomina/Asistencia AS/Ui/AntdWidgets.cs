@@ -24,13 +24,62 @@ namespace SisUvex.Nomina.Asistencia_AS
 
         private static bool _applied;
 
-        /// <summary>Aplica una sola vez el color primario de AntdUI (calendario, foco, botones primarios).</summary>
+        /// <summary>Aplica una sola vez el color primario y el idioma español de AntdUI (calendario, foco, botones).</summary>
         public static void Apply()
         {
+            ApplyLocalization();
             if (_applied) return;
             _applied = true;
             AntdUI.Style.SetPrimary(Primary);
         }
+
+        /// <summary>Registra el proveedor de idioma español en AntdUI (p. ej. "Hoy", días de la semana, "Aceptar").</summary>
+        public static void ApplyLocalization()
+        {
+            AntdUI.Localization.Provider ??= new AntdSpanishLocalization();
+        }
+    }
+
+    internal sealed class AntdSpanishLocalization : AntdUI.ILocalization
+    {
+        public string? GetLocalizedString(string key) => key switch
+        {
+            "ToDay" => "Hoy",
+            "Now" => "Ahora",
+            "OK" => "Aceptar",
+            "Cancel" => "Cancelar",
+            "Mon" => "Lun",
+            "Tue" => "Mar",
+            "Wed" => "Mié",
+            "Thu" => "Jue",
+            "Fri" => "Vie",
+            "Sat" => "Sáb",
+            "Sun" => "Dom",
+            "NoData" => "Sin datos",
+            "Filter" => "Filtrar",
+            "Filter.Search" => "Buscar",
+            "ItemsPerPage" => "/ pág.",
+            "All Files" => "Todos los archivos",
+            "Picture Files" => "Imágenes",
+            "Video Files" => "Videos",
+            "Preview.CopySuccess" => "Copiado",
+            "Transfer.Source" => "Origen",
+            "Transfer.Target" => "Destino",
+            "Table.Edit.Action" => "Acciones",
+            "Table.Edit.Edit" => "Editar",
+            "Table.Edit.Save" => "Guardar",
+            "Table.Edit.Cancel" => "Cancelar",
+            "Table.Edit.Delete" => "Eliminar",
+            "Table.Edit.Copy" => "Copiar",
+            "Table.Edit.DeleteOk" => "Eliminar",
+            "Table.Edit.DeleteTitle" => "Confirmar eliminación",
+            "Table.Edit.DeleteText" => "¿Deseas eliminar este registro?",
+            "Table.Edit.Required" => "{0} es obligatorio",
+            "Table.Edit.Min" => "{0} no puede ser menor que {1}",
+            "Table.Edit.Max" => "{0} no puede ser mayor que {1}",
+            "Table.Edit.MaxLength" => "{0} excede la longitud máxima de {1}",
+            _ => null
+        };
     }
 
     /// <summary>Iconos SVG (24x24, un solo trazo relleno) para los botones AntdUI del formulario.</summary>
@@ -290,44 +339,8 @@ namespace SisUvex.Nomina.Asistencia_AS
         [DllImport("user32.dll")] private static extern bool GetComboBoxInfo(IntPtr hwndCombo, ref COMBOBOXINFO pcbi);
     }
 
-    /// <summary>
-    /// <see cref="AntdUI.DatePicker"/> que expone <see cref="Value"/> como <see cref="DateTime"/> (igual que
-    /// <see cref="DateTimePicker"/>), para que el resto del código no cambie.
-    /// </summary>
-    public class AntdDatePicker : AntdUI.DatePicker
-    {
-        public AntdDatePicker()
-        {
-            // Sin esto, al escribir la fecha con el teclado el valor interno no cambia hasta confirmar la fecha
-            // completa, y un botón (que no quita el foco) leía todavía la fecha anterior.
-            EnabledValueTextChange = true;
-        }
-
-        [Browsable(false)]
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public new DateTime Value
-        {
-            get => TryParseTypedText(out DateTime typed) ? typed : (base.Value ?? DateTime.Today);
-            set => base.Value = value;
-        }
-
-        /// <summary>
-        /// Si lo que se ve escrito en el cuadro es una fecha completa y válida (aunque el control todavía no la haya
-        /// confirmado), se usa esa: lo que el usuario ve es lo que se consulta.
-        /// </summary>
-        private bool TryParseTypedText(out DateTime date)
-        {
-            date = default;
-            string text = (Text ?? string.Empty).Trim();
-            if (text.Length == 0) return false;
-
-            string format = string.IsNullOrWhiteSpace(Format) ? "dd/MM/yyyy" : Format;
-            string shortFormat = format.Replace("dd", "d").Replace("MM", "M");
-            return DateTime.TryParseExact(text, new[] { format, shortFormat },
-                System.Globalization.CultureInfo.InvariantCulture,
-                System.Globalization.DateTimeStyles.None, out date);
-        }
-    }
+    // AntdDatePicker vive ahora en SisUvex\Cuadro de herramientas\AntdDatePicker\AntdDatePicker.cs
+    // (mismo namespace SisUvex.Nomina.Asistencia_AS para mantener compatibilidad y exponerlo en el Cuadro de herramientas).
 
     /// <summary>
     /// Botón AntdUI que se queda presionado (alternancia). Expone <see cref="Checked"/> y

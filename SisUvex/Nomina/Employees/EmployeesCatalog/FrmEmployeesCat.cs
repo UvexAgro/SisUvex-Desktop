@@ -26,6 +26,15 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
 
             Load += FrmEmployeesCat_Load;
             btnSearch.Click += (_, _) => cls.ApplyCatalogFilter();
+            txbSearch.KeyDown += (_, e) =>
+            {
+                if (e.KeyCode != Keys.Enter)
+                    return;
+
+                e.SuppressKeyPress = true;
+                e.Handled = true;
+                cls.ApplyCatalogFilter();
+            };
             btnClearFilters.Click += (_, _) => cls.ClearFilters();
             btnAdd.Click += (_, _) =>
             {
