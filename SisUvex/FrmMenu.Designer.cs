@@ -223,7 +223,7 @@ namespace SisUvex
             // 
             // menuStrip1
             // 
-            menuStrip1.ImageScalingSize = new Size(40, 40);
+            menuStrip1.ImageScalingSize = new Size(16, 16);
             menuStrip1.Items.AddRange(new ToolStripItem[] { administrarToolStripMenuItem1, catálogosToolStripMenuItem, configuraciónToolStripMenuItem, reportesToolStripMenuItem, nóminaToolStripMenuItem, consultasToolStripMenuItem, operaciónToolStripMenuItem });
             menuStrip1.Location = new Point(0, 0);
             menuStrip1.Name = "menuStrip1";
