@@ -1,0 +1,101 @@
+{
+    "packageFormatVersion":  1,
+    "packageId":  "sisuvex-db-migrations",
+    "releaseId":  "db-2026.12.27-2",
+    "sourceCommit":  "7e331a41259f84caa1b723aee0f5d2dfbc4cc515",
+    "sourceBranch":  "main",
+    "createdAt":  "2026-12-27T20:04:50-07:00",
+    "baselineVersion":  "20261224.1225",
+    "baselineDescription":  "Baseline_SisUvex_20261225",
+    "targetVersion":  "20261224.1225",
+    "flyway":  {
+                   "table":  "flyway_schema_history",
+                   "defaultSchema":  "dbo",
+                   "outOfOrder":  false,
+                   "baselineOnMigrate":  false,
+                   "validateOnMigrate":  true,
+                   "validateMigrationNaming":  true,
+                   "cleanDisabled":  true
+               },
+    "baseline":  {
+                     "version":  "20261224.1225",
+                     "description":  "Baseline_SisUvex_20261225",
+                     "schemaFingerprintAlgorithm":  "sisuvex-schema-fingerprint-v2",
+                     "schemaFingerprint":  "sha256:add7612e181eea73daa71b89a98b40fcbef45b6c1deb7b9b5bf3622c031ae1fa",
+                     "bootstrapScript":  "bootstrap/BaseSchema_20261224_1225.sql",
+                     "bootstrapSha256":  "e326ec827a4a67ae5c9ab9825cecbe10539612dbe1522bf72eff6a3f448c922d"
+                 },
+    "compatibility":  {
+                          "api":  {
+                                      "min":  "1.0.0",
+                                      "max":  "1.0.0"
+                                  },
+                          "desktop":  {
+                                          "min":  "1.0.0",
+                                          "max":  "1.0.0"
+                                      }
+                      },
+    "verification":  [
+                         {
+                             "path":  "verification/Export-Schema.sql",
+                             "file":  "Export-Schema.sql",
+                             "sha256":  "eabb39dd1628ce9636284243b2daa2aebac19709a91b8d28fcd369a6b40fa028"
+                         },
+                         {
+                             "path":  "verification/schema_fingerprint.py",
+                             "file":  "schema_fingerprint.py",
+                             "sha256":  "eb87c395a8cda56d73499aa02df33ef4acf9cfd61a2f616112794ae6ed7c20b1"
+                         }
+                     ],
+    "files":  [
+                  {
+                      "path":  "migrations/R__ufn_RendimientosAgregadosPorVariedadActividad.sql",
+                      "file":  "R__ufn_RendimientosAgregadosPorVariedadActividad.sql",
+                      "type":  "repeatable",
+                      "version":  null,
+                      "description":  "ufn RendimientosAgregadosPorVariedadActividad",
+                      "sha256":  "9a5f45c954890162cfbafaa6008feba2a635ddb30b4e0e46488c662f7df28ef7",
+                      "bytes":  3130
+                  },
+                  {
+                      "path":  "migrations/V20261213_1132__Com_AddColumn_PedidoDestinoEntrega.sql",
+                      "file":  "V20261213_1132__Com_AddColumn_PedidoDestinoEntrega.sql",
+                      "type":  "versioned",
+                      "version":  "20261213.1132",
+                      "rawVersion":  "20261213_1132",
+                      "description":  "Com AddColumn PedidoDestinoEntrega",
+                      "sha256":  "94a32d00209285637d28b6f4ac845daf45ad1e5d2e8ecafa10d9d3bcdfe04fe0",
+                      "bytes":  3836
+                  },
+                  {
+                      "path":  "migrations/V20261214_1418__Com_PedidoItem_DestinoEntrega.sql",
+                      "file":  "V20261214_1418__Com_PedidoItem_DestinoEntrega.sql",
+                      "type":  "versioned",
+                      "version":  "20261214.1418",
+                      "rawVersion":  "20261214_1418",
+                      "description":  "Com PedidoItem DestinoEntrega",
+                      "sha256":  "408cbc8f11bf95eea6599dc6e3a9dc06cfdefd8c78eca16f6d77070ed58f8a38",
+                      "bytes":  8105
+                  },
+                  {
+                      "path":  "migrations/V20261214_1422__Com_PedidoItem_CantidadCancelada.sql",
+                      "file":  "V20261214_1422__Com_PedidoItem_CantidadCancelada.sql",
+                      "type":  "versioned",
+                      "version":  "20261214.1422",
+                      "rawVersion":  "20261214_1422",
+                      "description":  "Com PedidoItem CantidadCancelada",
+                      "sha256":  "9e3b863e41e2aaa7de3b196bf2994e65dcf8621d6e0ede5f243b5464ac801dd1",
+                      "bytes":  2424
+                  },
+                  {
+                      "path":  "migrations/V20261224_1225__Schema_Sync_To_20261224_100922.sql",
+                      "file":  "V20261224_1225__Schema_Sync_To_20261224_100922.sql",
+                      "type":  "versioned",
+                      "version":  "20261224.1225",
+                      "rawVersion":  "20261224_1225",
+                      "description":  "Schema Sync To 20261224 100922",
+                      "sha256":  "2873a6ec2a942e128ad7fe37534797a9196fd4059765666ebd31a95b53645b6a",
+                      "bytes":  272413
+                  }
+              ]
+}

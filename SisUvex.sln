@@ -5,6 +5,8 @@ VisualStudioVersion = 17.10.35122.118
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SisUvex", "SisUvex\SisUvex.csproj", "{A709E118-5464-4329-91D5-9F6961E985FC}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SisUvex.Migraciones.Tests", "SisUvex.Migraciones.Tests\SisUvex.Migraciones.Tests.csproj", "{8F3E833D-2139-4C9E-BCC6-E0C425158DBB}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +17,10 @@ Global
 		{A709E118-5464-4329-91D5-9F6961E985FC}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A709E118-5464-4329-91D5-9F6961E985FC}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A709E118-5464-4329-91D5-9F6961E985FC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8F3E833D-2139-4C9E-BCC6-E0C425158DBB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8F3E833D-2139-4C9E-BCC6-E0C425158DBB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8F3E833D-2139-4C9E-BCC6-E0C425158DBB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8F3E833D-2139-4C9E-BCC6-E0C425158DBB}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

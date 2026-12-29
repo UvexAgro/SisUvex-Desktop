@@ -8,6 +8,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationIcon>uvexvertical.ico</ApplicationIcon>
     <DebugType>full</DebugType>
+    <!-- Se compara con compatibility.desktop del paquete de migraciones (ver Migraciones\README.md). No es la versión de ClickOnce. -->
+    <Version>1.0.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
@@ -51,6 +53,14 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="uvexvertical.ico" />
+  </ItemGroup>
+
+  <!-- Paquete de migraciones de la base de datos: se reemplaza completo, no se edita (ver Migraciones\README.md). -->
+  <ItemGroup>
+    <None Remove="DatabaseMigrations\**" />
+    <Content Include="DatabaseMigrations\**">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>
