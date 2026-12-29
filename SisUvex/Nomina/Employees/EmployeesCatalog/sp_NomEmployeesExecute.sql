@@ -1,5 +1,3 @@
-USE [SisUvex]
-GO
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -17,6 +15,7 @@ CREATE OR ALTER PROC [dbo].[sp_NomEmployeesExecute]
     @idDinerProvider      CHAR(3)       = NULL,
     @idProductionLine     CHAR(3)       = NULL,
     @idTransferLocation   CHAR(2)       = NULL,
+    @idDepartment         CHAR(3)       = NULL,
     @numImss              CHAR(11)      = NULL,
     @curp                 VARCHAR(18)   = NULL,
     @rfc                  VARCHAR(13)   = NULL,
@@ -34,6 +33,7 @@ CREATE OR ALTER PROC [dbo].[sp_NomEmployeesExecute]
     @comments             VARCHAR(250)  = NULL,
     @emergencyContact     VARCHAR(50)   = NULL,
     @emergencyPhone       VARCHAR(15)   = NULL,
+    @beneficiaryName      VARCHAR(200)  = NULL,
     @zipCode              NUMERIC(5, 0) = NULL,
     @maritalStatus        CHAR(1)       = NULL,
     @email                VARCHAR(100)  = NULL,
@@ -53,6 +53,7 @@ BEGIN
     SET @idDinerProvider = NULLIF(LTRIM(RTRIM(@idDinerProvider)), '');
     SET @idProductionLine = NULLIF(LTRIM(RTRIM(@idProductionLine)), '');
     SET @idTransferLocation = NULLIF(LTRIM(RTRIM(@idTransferLocation)), '');
+    SET @idDepartment = NULLIF(LTRIM(RTRIM(@idDepartment)), '');
     SET @numImss = NULLIF(LTRIM(RTRIM(@numImss)), '');
     SET @curp = NULLIF(LTRIM(RTRIM(@curp)), '');
     SET @rfc = NULLIF(LTRIM(RTRIM(@rfc)), '');
@@ -66,6 +67,7 @@ BEGIN
     SET @comments = NULLIF(LTRIM(RTRIM(@comments)), '');
     SET @emergencyContact = NULLIF(LTRIM(RTRIM(@emergencyContact)), '');
     SET @emergencyPhone = NULLIF(LTRIM(RTRIM(@emergencyPhone)), '');
+    SET @beneficiaryName = NULLIF(LTRIM(RTRIM(@beneficiaryName)), '');
     SET @maritalStatus = NULLIF(LTRIM(RTRIM(@maritalStatus)), '');
     SET @email = NULLIF(LTRIM(RTRIM(@email)), '');
     SET @phoneNumber = NULLIF(LTRIM(RTRIM(@phoneNumber)), '');
@@ -87,6 +89,7 @@ BEGIN
             id_dinerProvider,
             id_productionLine,
             id_transferLocation,
+            id_department,
             c_numimss,
             v_curp,
             v_rfcEmp,
@@ -105,6 +108,7 @@ BEGIN
             v_comments,
             v_emergencyContact,
             v_emergencyPhone,
+            v_beneficiaryName,
             n_zipCode,
             c_maritalStatus,
             v_email,
@@ -126,6 +130,7 @@ BEGIN
             @idDinerProvider,
             @idProductionLine,
             @idTransferLocation,
+            @idDepartment,
             @numImss,
             @curp,
             @rfc,
@@ -144,6 +149,7 @@ BEGIN
             @comments,
             @emergencyContact,
             @emergencyPhone,
+            @beneficiaryName,
             @zipCode,
             @maritalStatus,
             @email,
@@ -171,6 +177,7 @@ BEGIN
             id_dinerProvider    = @idDinerProvider,
             id_productionLine   = @idProductionLine,
             id_transferLocation = @idTransferLocation,
+            id_department       = @idDepartment,
             c_numimss           = @numImss,
             v_curp              = @curp,
             v_rfcEmp            = @rfc,
@@ -189,6 +196,7 @@ BEGIN
             v_comments          = @comments,
             v_emergencyContact  = @emergencyContact,
             v_emergencyPhone    = @emergencyPhone,
+            v_beneficiaryName   = @beneficiaryName,
             n_zipCode           = @zipCode,
             c_maritalStatus     = @maritalStatus,
             v_email             = @email,

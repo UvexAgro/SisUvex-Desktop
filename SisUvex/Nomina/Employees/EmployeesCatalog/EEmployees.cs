@@ -22,6 +22,7 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
         public string? IdDinerProvider { get; set; }
         public string? IdProductionLine { get; set; }
         public string? IdTransferLocation { get; set; }
+        public string? IdDepartment { get; set; }
         public string? NumImss { get; set; }
         public string? Curp { get; set; }
         public string? Rfc { get; set; }
@@ -39,6 +40,7 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
         public string? Comments { get; set; }
         public string? EmergencyContact { get; set; }
         public string? EmergencyPhone { get; set; }
+        public string? BeneficiaryName { get; set; }
         public int? ZipCode { get; set; }
         public string? MaritalStatus { get; set; }
         public string? Email { get; set; }
@@ -191,6 +193,7 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
                 IdDinerProvider = ReadField(dr, "id_dinerProvider");
                 IdProductionLine = ReadField(dr, "id_productionLine");
                 IdTransferLocation = ReadField(dr, "id_transferLocation");
+                IdDepartment = ReadField(dr, "id_department");
                 NumImss = ReadField(dr, "c_numimss");
                 Curp = ReadField(dr, "v_curp");
                 Rfc = ReadField(dr, "v_rfcEmp");
@@ -208,6 +211,7 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
                 Comments = ReadField(dr, "v_comments");
                 EmergencyContact = ReadField(dr, "v_emergencyContact");
                 EmergencyPhone = ReadField(dr, "v_emergencyPhone");
+                BeneficiaryName = ReadField(dr, "v_beneficiaryName");
                 ZipCode = ReadZip(dr, "n_zipCode");
                 MaritalStatus = ReadField(dr, "c_maritalStatus");
                 MedicalUnit = NormalizeMedicalUnit(ReadField(dr, "c_medicalUnit"));
@@ -326,6 +330,7 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             cmd.Parameters.Add("@idDinerProvider", SqlDbType.Char, 3).Value = Db(IdDinerProvider);
             cmd.Parameters.Add("@idProductionLine", SqlDbType.Char, 3).Value = Db(IdProductionLine);
             cmd.Parameters.Add("@idTransferLocation", SqlDbType.Char, 2).Value = Db(IdTransferLocation);
+            cmd.Parameters.Add("@idDepartment", SqlDbType.Char, 3).Value = Db(IdDepartment);
             cmd.Parameters.Add("@numImss", SqlDbType.Char, 11).Value = Db(NumImss);
             cmd.Parameters.Add("@curp", SqlDbType.VarChar, 18).Value = Db(Curp);
             cmd.Parameters.Add("@rfc", SqlDbType.VarChar, 13).Value = Db(Rfc);
@@ -343,6 +348,7 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             cmd.Parameters.Add("@comments", SqlDbType.VarChar, 250).Value = Db(Comments);
             cmd.Parameters.Add("@emergencyContact", SqlDbType.VarChar, 50).Value = Db(EmergencyContact);
             cmd.Parameters.Add("@emergencyPhone", SqlDbType.VarChar, 15).Value = Db(EmergencyPhone);
+            cmd.Parameters.Add("@beneficiaryName", SqlDbType.VarChar, 200).Value = Db(BeneficiaryName);
             SqlParameter zip = cmd.Parameters.Add("@zipCode", SqlDbType.Decimal);
             zip.Precision = 5;
             zip.Scale = 0;
