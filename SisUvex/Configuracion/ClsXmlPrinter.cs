@@ -9,7 +9,7 @@ namespace SisUvex.Configuracion
     public class ClsXmlPrinter
     {
         //Definicion de la ruta del archivo XML
-        public static string dataDirectory = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        public static string dataDirectory = ClsRutasDatos.DataDirectory;
         public static string path = Path.Combine(dataDirectory, "configprinters.xml");
 
 
