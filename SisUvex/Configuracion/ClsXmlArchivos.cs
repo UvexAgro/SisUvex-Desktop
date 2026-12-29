@@ -6,7 +6,7 @@ namespace SisUvex.Configuracion
 {
     public class ClsXmlArchivos
     {
-        public static string dataDirectory = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        public static string dataDirectory = ClsRutasDatos.DataDirectory;
         public static string rutaConf = Path.Combine(dataDirectory, "configuracion.xml");
         public static string rutaTemp = Path.Combine(dataDirectory, "XmlConTemp.xml");
         private static string key = "b14ca5898a4e4133bbce2ea2315a1916";
@@ -97,6 +97,8 @@ namespace SisUvex.Configuracion
         {
             if (!File.Exists(rutaConf))
             {
+                Directory.CreateDirectory(dataDirectory);
+
                 //1.- Crear xmlTemp
                 XDocument doc = new XDocument(
                     new XElement("Configuracion",

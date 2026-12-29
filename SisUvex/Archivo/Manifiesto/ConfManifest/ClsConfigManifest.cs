@@ -1,4 +1,5 @@
 ﻿using SisUvex.Catalogos.Metods.Querys;
+using SisUvex.Configuracion;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -25,9 +26,8 @@ namespace SisUvex.Archivo.Manifiesto.ConfManifest
         public string? transportTransportType { get; set; }
         public string? manifestFolderPath { get; set; }
 
-        // Archivo fijo en AppData\Roaming\SisUvex\ — no se borra al actualizar la app.
-        private static readonly string AppDataFolder =
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SisUvex");
+        // Archivo fijo en AppData\Roaming\[ensamblado]\ — no se borra al actualizar la app.
+        private static readonly string AppDataFolder = ClsRutasDatos.AppDataFolder;
         private static readonly string ManifestPathFile =
             Path.Combine(AppDataFolder, "manifest_folder_path.txt");
 
@@ -38,7 +38,7 @@ namespace SisUvex.Archivo.Manifiesto.ConfManifest
 
         /// <summary>
         /// Lee la ruta guardada. Orden de prioridad:
-        ///   1. Archivo en AppData\Roaming\SisUvex\ (persiste entre actualizaciones).
+        ///   1. Archivo en AppData\Roaming\[ensamblado]\ (persiste entre actualizaciones).
         ///   2. Properties.Settings (versión anterior antes de migrar).
         ///   3. Escritorio como valor por defecto.
         /// </summary>
