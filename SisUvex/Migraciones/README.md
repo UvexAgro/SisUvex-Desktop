@@ -52,8 +52,8 @@ misma versión final y distinta `R__`, cada aplicación reemplazaría la de la o
 
 ## Versión de Desktop
 
-La que se compara con el paquete es `<Version>` en `SisUvex.csproj` (hoy `1.0.0`), igual que hace la API con la suya.
-No es la versión de publicación de ClickOnce. Debe tener tres partes: `1.0.0.0` se considera mayor que `1.0.0`.
+La que se compara con el paquete es `<Version>` en `SisUvex.csproj` (hoy `26.5.20`), igual que hace la API con la suya.
+No es la versión de publicación de ClickOnce. Debe tener tres partes: `26.5.20.0` se considera mayor que `26.5.20`.
 
 ## Volver a la publicación anterior
 

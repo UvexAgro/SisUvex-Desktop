@@ -1,13 +1,13 @@
 {
     "packageFormatVersion":  1,
     "packageId":  "sisuvex-db-migrations",
-    "releaseId":  "db-2026.12.27-2",
-    "sourceCommit":  "7e331a41259f84caa1b723aee0f5d2dfbc4cc515",
+    "releaseId":  "db-2026.12.30-2",
+    "sourceCommit":  "d4ad51c4ad144c193b0e6c32b8cfdb11edae73d1",
     "sourceBranch":  "main",
-    "createdAt":  "2026-12-27T20:04:50-07:00",
+    "createdAt":  "2026-12-30T13:54:26-07:00",
     "baselineVersion":  "20261224.1225",
     "baselineDescription":  "Baseline_SisUvex_20261225",
-    "targetVersion":  "20261224.1225",
+    "targetVersion":  "20261230.1355",
     "flyway":  {
                    "table":  "flyway_schema_history",
                    "defaultSchema":  "dbo",
@@ -23,7 +23,7 @@
                      "schemaFingerprintAlgorithm":  "sisuvex-schema-fingerprint-v2",
                      "schemaFingerprint":  "sha256:add7612e181eea73daa71b89a98b40fcbef45b6c1deb7b9b5bf3622c031ae1fa",
                      "bootstrapScript":  "bootstrap/BaseSchema_20261224_1225.sql",
-                     "bootstrapSha256":  "e326ec827a4a67ae5c9ab9825cecbe10539612dbe1522bf72eff6a3f448c922d"
+                     "bootstrapSha256":  "5b00ec631e5a353857f01081925d0d22652cc65e157e6d6b3a702bdae71e2c0f"
                  },
     "compatibility":  {
                           "api":  {
@@ -31,8 +31,8 @@
                                       "max":  "1.0.0"
                                   },
                           "desktop":  {
-                                          "min":  "1.0.0",
-                                          "max":  "1.0.0"
+                                          "min":  "26.5.20",
+                                          "max":  "26.5.20"
                                       }
                       },
     "verification":  [
@@ -96,6 +96,26 @@
                       "description":  "Schema Sync To 20261224 100922",
                       "sha256":  "2873a6ec2a942e128ad7fe37534797a9196fd4059765666ebd31a95b53645b6a",
                       "bytes":  272413
+                  },
+                  {
+                      "path":  "migrations/V20261229_1300__Com_ComparacionInicial.sql",
+                      "file":  "V20261229_1300__Com_ComparacionInicial.sql",
+                      "type":  "versioned",
+                      "version":  "20261229.1300",
+                      "rawVersion":  "20261229_1300",
+                      "description":  "Com ComparacionInicial",
+                      "sha256":  "dd6b5413d60c140ff8158485d5fc8a94a280892987a9023fe6279a12ce1c8ce7",
+                      "bytes":  9419
+                  },
+                  {
+                      "path":  "migrations/V20261230_1355__Db_FixBaselineLegacyObjects.sql",
+                      "file":  "V20261230_1355__Db_FixBaselineLegacyObjects.sql",
+                      "type":  "versioned",
+                      "version":  "20261230.1355",
+                      "rawVersion":  "20261230_1355",
+                      "description":  "Db FixBaselineLegacyObjects",
+                      "sha256":  "7ed285d17ddd8ad2ddcee34bef1e40d987e671826d6aeffcaeaf3a21498b9d05",
+                      "bytes":  86126
                   }
               ]
 }
