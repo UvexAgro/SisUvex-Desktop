@@ -38,31 +38,31 @@
             pnlExcelPath = new AntdUI.Panel();
             txbExcelPath = new TextBox();
             btnSearchExcel = new AntdUI.Button();
-            btnTemplate = new AntdUI.Button();
             lblSheetExcel = new AntdUI.Label();
             cboSheetsExcel = new SisUvex.Nomina.Asistencia_AS.AntdComboBox();
             lblSheetExcelInfo = new AntdUI.Label();
-            pnlHeader = new AntdUI.Panel();
-            lblTitle = new AntdUI.Label();
             pnlGrid = new AntdUI.Panel();
-            dgvPlants = new DataGridView();
+            dgvEmployees = new DataGridView();
             pnlErrors = new AntdUI.Panel();
             rtbErrors = new RichTextBox();
             panel1 = new AntdUI.Panel();
             label2 = new AntdUI.Label();
             txbSumSelect = new TextBox();
             label1 = new AntdUI.Label();
-            txbCountSelected = new TextBox();
+            txbTotal = new TextBox();
             btnSavePlants = new AntdUI.Button();
             panel2 = new AntdUI.Panel();
+            pnlHeader = new AntdUI.Panel();
+            lblTitle = new AntdUI.Label();
+            btnTemplate = new AntdUI.Button();
             pnlCardExcel.SuspendLayout();
             pnlExcelPath.SuspendLayout();
-            pnlHeader.SuspendLayout();
             pnlGrid.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)dgvPlants).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)dgvEmployees).BeginInit();
             pnlErrors.SuspendLayout();
             panel1.SuspendLayout();
             panel2.SuspendLayout();
+            pnlHeader.SuspendLayout();
             SuspendLayout();
             // 
             // pnlCardExcel
@@ -82,7 +82,7 @@
             pnlCardExcel.Location = new Point(12, 60);
             pnlCardExcel.Name = "pnlCardExcel";
             pnlCardExcel.Radius = 10;
-            pnlCardExcel.Size = new Size(1118, 100);
+            pnlCardExcel.Size = new Size(1152, 100);
             pnlCardExcel.TabIndex = 4;
             // 
             // lblCardExcel
@@ -144,33 +144,16 @@
             btnSearchExcel.DefaultBorderColor = Color.FromArgb(122, 44, 166);
             btnSearchExcel.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             btnSearchExcel.ForeColor = Color.FromArgb(122, 44, 166);
+            btnSearchExcel.IconGap = 0.7F;
+            btnSearchExcel.IconRatio = 0.25F;
             btnSearchExcel.IconSize = new Size(16, 16);
             btnSearchExcel.IconSvg = resources.GetString("btnSearchExcel.IconSvg");
             btnSearchExcel.Location = new Point(486, 27);
             btnSearchExcel.Name = "btnSearchExcel";
             btnSearchExcel.Radius = 8;
-            btnSearchExcel.Size = new Size(99, 36);
+            btnSearchExcel.Size = new Size(111, 36);
             btnSearchExcel.TabIndex = 3;
             btnSearchExcel.Text = "Examinar";
-            // 
-            // btnTemplate
-            // 
-            btnTemplate.BackActive = Color.FromArgb(98, 28, 138);
-            btnTemplate.BackColor = Color.FromArgb(122, 44, 166);
-            btnTemplate.BackHover = Color.FromArgb(140, 66, 186);
-            btnTemplate.Cursor = Cursors.Hand;
-            btnTemplate.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            btnTemplate.ForeColor = Color.White;
-            btnTemplate.IconGap = 0.5F;
-            btnTemplate.IconSize = new Size(16, 16);
-            btnTemplate.IconSvg = resources.GetString("btnTemplate.IconSvg");
-            btnTemplate.Location = new Point(615, 57);
-            btnTemplate.Name = "btnTemplate";
-            btnTemplate.Radius = 8;
-            btnTemplate.Size = new Size(157, 34);
-            btnTemplate.TabIndex = 4;
-            btnTemplate.Text = "Descargar plantilla";
-            btnTemplate.Type = AntdUI.TTypeMini.Primary;
             // 
             // lblSheetExcel
             // 
@@ -209,33 +192,10 @@
             lblSheetExcelInfo.Location = new Point(486, 71);
             lblSheetExcelInfo.Margin = new Padding(3, 0, 3, 3);
             lblSheetExcelInfo.Name = "lblSheetExcelInfo";
-            lblSheetExcelInfo.Size = new Size(1783, 20);
+            lblSheetExcelInfo.Size = new Size(1817, 20);
             lblSheetExcelInfo.TabIndex = 7;
             lblSheetExcelInfo.Text = "";
             lblSheetExcelInfo.Visible = false;
-            // 
-            // pnlHeader
-            // 
-            pnlHeader.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            pnlHeader.Back = Color.FromArgb(122, 44, 166);
-            pnlHeader.Controls.Add(lblTitle);
-            pnlHeader.Location = new Point(12, 12);
-            pnlHeader.Name = "pnlHeader";
-            pnlHeader.Radius = 8;
-            pnlHeader.Size = new Size(1077, 40);
-            pnlHeader.TabIndex = 3;
-            // 
-            // lblTitle
-            // 
-            lblTitle.BackColor = Color.Transparent;
-            lblTitle.Font = new Font("Segoe UI", 12.5F, FontStyle.Bold);
-            lblTitle.ForeColor = Color.White;
-            lblTitle.Location = new Point(14, 5);
-            lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(450, 30);
-            lblTitle.TabIndex = 0;
-            lblTitle.Tag = "lotData";
-            lblTitle.Text = "Registro de plantas de lote por excel";
             // 
             // pnlGrid
             // 
@@ -244,23 +204,23 @@
             pnlGrid.BackColor = SystemColors.ControlLightLight;
             pnlGrid.BorderColor = Color.FromArgb(201, 184, 225);
             pnlGrid.BorderWidth = 1F;
-            pnlGrid.Controls.Add(dgvPlants);
-            pnlGrid.Location = new Point(18, 293);
+            pnlGrid.Controls.Add(dgvEmployees);
+            pnlGrid.Location = new Point(11, 47);
             pnlGrid.Name = "pnlGrid";
             pnlGrid.Radius = 8;
-            pnlGrid.Size = new Size(1142, 381);
+            pnlGrid.Size = new Size(1132, 366);
             pnlGrid.TabIndex = 7;
             // 
-            // dgvPlants
+            // dgvEmployees
             // 
-            dgvPlants.AllowUserToAddRows = false;
-            dgvPlants.AllowUserToDeleteRows = false;
-            dgvPlants.AllowUserToResizeColumns = false;
-            dgvPlants.AllowUserToResizeRows = false;
-            dgvPlants.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            dgvPlants.BackgroundColor = Color.White;
-            dgvPlants.BorderStyle = BorderStyle.None;
-            dgvPlants.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
+            dgvEmployees.AllowUserToAddRows = false;
+            dgvEmployees.AllowUserToDeleteRows = false;
+            dgvEmployees.AllowUserToResizeColumns = false;
+            dgvEmployees.AllowUserToResizeRows = false;
+            dgvEmployees.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            dgvEmployees.BackgroundColor = Color.White;
+            dgvEmployees.BorderStyle = BorderStyle.None;
+            dgvEmployees.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
             dataGridViewCellStyle4.Alignment = DataGridViewContentAlignment.MiddleCenter;
             dataGridViewCellStyle4.BackColor = Color.FromArgb(237, 228, 248);
             dataGridViewCellStyle4.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
@@ -268,9 +228,9 @@
             dataGridViewCellStyle4.SelectionBackColor = Color.FromArgb(237, 228, 248);
             dataGridViewCellStyle4.SelectionForeColor = Color.FromArgb(48, 20, 78);
             dataGridViewCellStyle4.WrapMode = DataGridViewTriState.True;
-            dgvPlants.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle4;
-            dgvPlants.ColumnHeadersHeight = 30;
-            dgvPlants.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            dgvEmployees.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle4;
+            dgvEmployees.ColumnHeadersHeight = 30;
+            dgvEmployees.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             dataGridViewCellStyle5.Alignment = DataGridViewContentAlignment.MiddleCenter;
             dataGridViewCellStyle5.BackColor = Color.White;
             dataGridViewCellStyle5.Font = new Font("Segoe UI", 9F);
@@ -278,13 +238,13 @@
             dataGridViewCellStyle5.SelectionBackColor = Color.FromArgb(222, 206, 244);
             dataGridViewCellStyle5.SelectionForeColor = Color.FromArgb(30, 41, 59);
             dataGridViewCellStyle5.WrapMode = DataGridViewTriState.False;
-            dgvPlants.DefaultCellStyle = dataGridViewCellStyle5;
-            dgvPlants.EnableHeadersVisualStyles = false;
-            dgvPlants.GridColor = Color.FromArgb(214, 218, 230);
-            dgvPlants.ImeMode = ImeMode.NoControl;
-            dgvPlants.Location = new Point(4, 4);
-            dgvPlants.Name = "dgvPlants";
-            dgvPlants.ReadOnly = true;
+            dgvEmployees.DefaultCellStyle = dataGridViewCellStyle5;
+            dgvEmployees.EnableHeadersVisualStyles = false;
+            dgvEmployees.GridColor = Color.FromArgb(214, 218, 230);
+            dgvEmployees.ImeMode = ImeMode.NoControl;
+            dgvEmployees.Location = new Point(4, 4);
+            dgvEmployees.Name = "dgvEmployees";
+            dgvEmployees.ReadOnly = true;
             dataGridViewCellStyle6.Alignment = DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle6.BackColor = Color.FromArgb(237, 228, 248);
             dataGridViewCellStyle6.Font = new Font("Segoe UI", 9F);
@@ -292,12 +252,12 @@
             dataGridViewCellStyle6.SelectionBackColor = Color.FromArgb(237, 228, 248);
             dataGridViewCellStyle6.SelectionForeColor = Color.FromArgb(48, 20, 78);
             dataGridViewCellStyle6.WrapMode = DataGridViewTriState.True;
-            dgvPlants.RowHeadersDefaultCellStyle = dataGridViewCellStyle6;
-            dgvPlants.RowHeadersVisible = false;
-            dgvPlants.RowHeadersWidthSizeMode = DataGridViewRowHeadersWidthSizeMode.DisableResizing;
-            dgvPlants.SelectionMode = DataGridViewSelectionMode.CellSelect;
-            dgvPlants.Size = new Size(1134, 373);
-            dgvPlants.TabIndex = 0;
+            dgvEmployees.RowHeadersDefaultCellStyle = dataGridViewCellStyle6;
+            dgvEmployees.RowHeadersVisible = false;
+            dgvEmployees.RowHeadersWidthSizeMode = DataGridViewRowHeadersWidthSizeMode.DisableResizing;
+            dgvEmployees.SelectionMode = DataGridViewSelectionMode.CellSelect;
+            dgvEmployees.Size = new Size(1124, 358);
+            dgvEmployees.TabIndex = 0;
             // 
             // pnlErrors
             // 
@@ -309,7 +269,7 @@
             pnlErrors.Location = new Point(12, 166);
             pnlErrors.Name = "pnlErrors";
             pnlErrors.Radius = 10;
-            pnlErrors.Size = new Size(1044, 74);
+            pnlErrors.Size = new Size(1152, 74);
             pnlErrors.TabIndex = 8;
             pnlErrors.Visible = false;
             // 
@@ -325,7 +285,7 @@
             rtbErrors.Name = "rtbErrors";
             rtbErrors.ReadOnly = true;
             rtbErrors.ScrollBars = RichTextBoxScrollBars.Vertical;
-            rtbErrors.Size = new Size(1025, 64);
+            rtbErrors.Size = new Size(1133, 64);
             rtbErrors.TabIndex = 0;
             rtbErrors.Text = "";
             // 
@@ -338,7 +298,7 @@
             panel1.Controls.Add(label2);
             panel1.Controls.Add(txbSumSelect);
             panel1.Controls.Add(label1);
-            panel1.Controls.Add(txbCountSelected);
+            panel1.Controls.Add(txbTotal);
             panel1.Location = new Point(11, 13);
             panel1.Name = "panel1";
             panel1.Radius = 8;
@@ -384,20 +344,20 @@
             label1.TabIndex = 20;
             label1.Text = "Total:";
             // 
-            // txbCountSelected
+            // txbTotal
             // 
-            txbCountSelected.BackColor = Color.Lavender;
-            txbCountSelected.BorderStyle = BorderStyle.None;
-            txbCountSelected.Enabled = false;
-            txbCountSelected.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold | FontStyle.Italic);
-            txbCountSelected.Location = new Point(50, 6);
-            txbCountSelected.Margin = new Padding(0, 3, 3, 3);
-            txbCountSelected.Name = "txbCountSelected";
-            txbCountSelected.ReadOnly = true;
-            txbCountSelected.Size = new Size(49, 18);
-            txbCountSelected.TabIndex = 1;
-            txbCountSelected.TabStop = false;
-            txbCountSelected.TextAlign = HorizontalAlignment.Center;
+            txbTotal.BackColor = Color.Lavender;
+            txbTotal.BorderStyle = BorderStyle.None;
+            txbTotal.Enabled = false;
+            txbTotal.Font = new Font("Segoe UI Semibold", 9.75F, FontStyle.Bold | FontStyle.Italic);
+            txbTotal.Location = new Point(50, 6);
+            txbTotal.Margin = new Padding(0, 3, 3, 3);
+            txbTotal.Name = "txbTotal";
+            txbTotal.ReadOnly = true;
+            txbTotal.Size = new Size(49, 18);
+            txbTotal.TabIndex = 1;
+            txbTotal.TabStop = false;
+            txbTotal.TextAlign = HorizontalAlignment.Center;
             // 
             // btnSavePlants
             // 
@@ -425,34 +385,78 @@
             panel2.BorderWidth = 1F;
             panel2.Controls.Add(btnSavePlants);
             panel2.Controls.Add(panel1);
-            panel2.Location = new Point(7, 246);
+            panel2.Controls.Add(pnlGrid);
+            panel2.Location = new Point(12, 246);
             panel2.Name = "panel2";
             panel2.Radius = 10;
-            panel2.Size = new Size(1163, 437);
+            panel2.Size = new Size(1152, 428);
             panel2.TabIndex = 11;
+            // 
+            // pnlHeader
+            // 
+            pnlHeader.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            pnlHeader.Back = Color.FromArgb(122, 44, 166);
+            pnlHeader.Controls.Add(lblTitle);
+            pnlHeader.Location = new Point(12, 12);
+            pnlHeader.Name = "pnlHeader";
+            pnlHeader.Radius = 8;
+            pnlHeader.Size = new Size(1152, 38);
+            pnlHeader.TabIndex = 1;
+            // 
+            // lblTitle
+            // 
+            lblTitle.BackColor = Color.Transparent;
+            lblTitle.Font = new Font("Segoe UI", 12.5F, FontStyle.Bold);
+            lblTitle.ForeColor = Color.White;
+            lblTitle.Location = new Point(14, 4);
+            lblTitle.Name = "lblTitle";
+            lblTitle.PrefixColor = Color.White;
+            lblTitle.PrefixSvg = resources.GetString("lblTitle.PrefixSvg");
+            lblTitle.Size = new Size(420, 30);
+            lblTitle.TabIndex = 0;
+            lblTitle.Text = "  Empleados  |  Registro de empleados por excel";
+            // 
+            // btnTemplate
+            // 
+            btnTemplate.BackActive = Color.FromArgb(98, 28, 138);
+            btnTemplate.BackColor = Color.FromArgb(122, 44, 166);
+            btnTemplate.BackHover = Color.FromArgb(140, 66, 186);
+            btnTemplate.Cursor = Cursors.Hand;
+            btnTemplate.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            btnTemplate.ForeColor = Color.White;
+            btnTemplate.IconGap = 0.5F;
+            btnTemplate.IconSize = new Size(16, 16);
+            btnTemplate.IconSvg = resources.GetString("btnTemplate.IconSvg");
+            btnTemplate.Location = new Point(636, 28);
+            btnTemplate.Name = "btnTemplate";
+            btnTemplate.Radius = 8;
+            btnTemplate.Size = new Size(157, 34);
+            btnTemplate.TabIndex = 4;
+            btnTemplate.Text = "Descargar plantilla";
+            btnTemplate.Type = AntdUI.TTypeMini.Primary;
             // 
             // FrmEmployeeExcelImport
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1176, 686);
-            Controls.Add(pnlErrors);
-            Controls.Add(pnlGrid);
-            Controls.Add(pnlCardExcel);
             Controls.Add(pnlHeader);
+            Controls.Add(pnlErrors);
+            Controls.Add(pnlCardExcel);
             Controls.Add(panel2);
+            Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "FrmEmployeeExcelImport";
             Text = "FrmEmployeeExcelImport";
             pnlCardExcel.ResumeLayout(false);
             pnlExcelPath.ResumeLayout(false);
             pnlExcelPath.PerformLayout();
-            pnlHeader.ResumeLayout(false);
             pnlGrid.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)dgvPlants).EndInit();
+            ((System.ComponentModel.ISupportInitialize)dgvEmployees).EndInit();
             pnlErrors.ResumeLayout(false);
             panel1.ResumeLayout(false);
             panel1.PerformLayout();
             panel2.ResumeLayout(false);
+            pnlHeader.ResumeLayout(false);
             ResumeLayout(false);
         }
 
@@ -463,22 +467,22 @@
         private AntdUI.Panel pnlExcelPath;
         public TextBox txbExcelPath;
         private AntdUI.Button btnSearchExcel;
-        private AntdUI.Button btnTemplate;
         private AntdUI.Label lblSheetExcel;
         public Asistencia_AS.AntdComboBox cboSheetsExcel;
         public AntdUI.Label lblSheetExcelInfo;
-        private AntdUI.Panel pnlHeader;
-        public AntdUI.Label lblTitle;
         private AntdUI.Panel pnlGrid;
-        public DataGridView dgvPlants;
+        public DataGridView dgvEmployees;
         public AntdUI.Panel pnlErrors;
         public RichTextBox rtbErrors;
         private AntdUI.Panel panel1;
         private AntdUI.Label label2;
         public TextBox txbSumSelect;
         private AntdUI.Label label1;
-        public TextBox txbCountSelected;
+        public TextBox txbTotal;
         private AntdUI.Button btnSavePlants;
         private AntdUI.Panel panel2;
+        private AntdUI.Panel pnlHeader;
+        public AntdUI.Label lblTitle;
+        private AntdUI.Button btnTemplate;
     }
 }
