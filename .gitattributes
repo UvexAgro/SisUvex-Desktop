@@ -1,0 +1,2 @@
+# El paquete de migraciones se valida por SHA-256: git no debe convertir sus finales de linea.
+SisUvex/DatabaseMigrations/** -text

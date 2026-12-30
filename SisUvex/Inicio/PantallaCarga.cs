@@ -1,6 +1,8 @@
 ﻿using System.Drawing.Drawing2D;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using SisUvex.Configuracion;
+using SisUvex.Migraciones;
 
 namespace SisUvex.Inicio
 {
@@ -156,10 +158,11 @@ namespace SisUvex.Inicio
             txbUser.Text = User.GetLastUser();
         }
 
-        private void PantallaCarga_Shown(object sender, EventArgs e)
+        private async void PantallaCarga_Shown(object sender, EventArgs e)
         {
             _sombra?.Sincronizar(forzarRedibujo: true);
-            ValidarConexion();
+            if (!ValidarConexion() || !await ActualizarBaseDatos())
+                return;
 
             if (string.IsNullOrEmpty(txbUser.Text))
                 txbUser.Focus();
@@ -182,7 +185,7 @@ namespace SisUvex.Inicio
             pnlImagen.ColorFiltro = ClsConfig.NumeroServidorActivo == 1 ? null : activo.ObtenerColor();
         }
 
-        public void ValidarConexion()
+        public bool ValidarConexion()
         {
             SQLControl sql = new SQLControl();
             try
@@ -196,16 +199,85 @@ namespace SisUvex.Inicio
                 {
                     MessageBox.Show("No se pudo conectar a la base de datos.", "Error conexión", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     Application.Exit();
+                    return false;
                 }
+                return true;
             }
             catch (Exception)
             {
                 sql.ChangeConectionSettingsMessege();
+                return false;
             }
             finally
             {
                 sql.CloseConectionRead();
             }
+        }
+
+        /// <summary>
+        /// Revisa y, si hace falta, actualiza la base SisUvex (la de escritura) del servidor en uso con el paquete de
+        /// migraciones de esta publicación. Mientras no termine bien, no se puede iniciar sesión. Cambiar de servidor
+        /// reinicia la aplicación, así que cada servidor se revisa al empezar a usarlo.
+        /// </summary>
+        private async Task<bool> ActualizarBaseDatos()
+        {
+            string textoLogin = btnLogin.Text;
+            HabilitarLogin(false);
+
+            SQLControl sql = new SQLControl();
+            string cadenaConexion = sql.WriteSvr();
+            SQLControl.cadenaConexion = "";     // WriteSvr la deja puesta y la siguiente conexión la reutilizaría
+
+            DatabaseMigrationRunner migraciones = new DatabaseMigrationRunner(
+                cadenaConexion,
+                Path.Combine(AppContext.BaseDirectory, "DatabaseMigrations"),
+                VersionDesktop(),
+                ClsLogMigraciones.Escribir,
+                () => BeginInvoke(() => btnLogin.Text = "Actualizando base…"));
+
+            while (true)
+            {
+                btnLogin.Text = "Verificando base…";
+                try
+                {
+                    await Task.Run(migraciones.Aplicar);
+                    if (IsDisposed)
+                        return false;
+
+                    btnLogin.Text = textoLogin;
+                    HabilitarLogin(true);
+                    return true;
+                }
+                catch (MigracionException ex)
+                {
+                    if (IsDisposed)
+                        return false;
+
+                    btnLogin.Text = "Base no disponible";
+                    btnAjustes.Enabled = true;
+                    string mensaje = $"No se puede iniciar sesión en este servidor.\n\n{ex.Message}\n\nDetalle: {ClsLogMigraciones.RutaArchivo}";
+                    if (MessageBox.Show(this, mensaje, "Actualización de la base de datos", MessageBoxButtons.RetryCancel, MessageBoxIcon.Error) != DialogResult.Retry)
+                        return false;
+                    btnAjustes.Enabled = false;
+                }
+            }
+        }
+
+        private void HabilitarLogin(bool habilitar)
+        {
+            txbUser.Enabled = habilitar;
+            txbPassword.Enabled = habilitar;
+            btnLogin.Enabled = habilitar;
+            btnAjustes.Enabled = habilitar;
+        }
+
+        /// <summary>
+        /// Versión que se compara con la compatibilidad del paquete: Version en SisUvex.csproj, igual que en la API.
+        /// No es la versión de publicación de ClickOnce.
+        /// </summary>
+        private static string VersionDesktop()
+        {
+            return Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
         }
 
         private void btnLogin_Click(object sender, EventArgs e)
