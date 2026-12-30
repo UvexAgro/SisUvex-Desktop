@@ -1,5 +1,6 @@
 
 using SisUvex.Catalogos.Metods.Querys;
+using SisUvex.Configuracion;
 
 using System.Data;
 using System.Text.Json;
@@ -8,7 +9,7 @@ namespace SisUvex.Catalogos.Metods.ComboBoxes
 {
     internal class ClsComboBoxFiles
     {
-        public static string dataDirectory = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        public static string dataDirectory = ClsRutasDatos.DataDirectory;
         private static string rutaConsultaCbo = Path.Combine(dataDirectory, "querys", "cbo");
         private static Dictionary<string, string> cboFiles = new Dictionary<string, string>();
         private static Dictionary<string, string> lastUpdateDates = new Dictionary<string, string>();
@@ -168,6 +169,7 @@ namespace SisUvex.Catalogos.Metods.ComboBoxes
         {
             //GUARDAR EL ARCHIVO DE LAS FECHAS DE ACTUALIZACIONES
             string filePath = Path.Combine(rutaConsultaCbo, "lastUpdateDates.dat");
+            Directory.CreateDirectory(rutaConsultaCbo); //EN EL PRIMER ARRANQUE LA CARPETA AUN NO EXISTE
 
             using (FileStream fileStream = new FileStream(filePath, FileMode.Create))
             {

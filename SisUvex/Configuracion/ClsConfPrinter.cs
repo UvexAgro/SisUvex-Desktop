@@ -15,9 +15,8 @@ namespace SisUvex.Configuracion
         public static string PrintCode { get; set; }
 
         // ── Almacenamiento persistente entre actualizaciones ──────────────────
-        // Archivo fijo en AppData\Roaming\SisUvex\ — no depende de la versión.
-        private static readonly string AppDataFolder =
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SisUvex");
+        // Archivo fijo en AppData\Roaming\[ensamblado]\ — no depende de la versión.
+        private static readonly string AppDataFolder = ClsRutasDatos.AppDataFolder;
         private static readonly string PrintersConfigFile =
             Path.Combine(AppDataFolder, "printers_config.txt");
 

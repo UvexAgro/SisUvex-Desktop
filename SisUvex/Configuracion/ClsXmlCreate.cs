@@ -11,7 +11,7 @@ namespace SisUvex.Configuracion
     internal class ClsXmlCreate
     {
         //public static string  dataDirectory = AppContext.BaseDirectory;
-        public static string dataDirectory = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        public static string dataDirectory = ClsRutasDatos.DataDirectory;
         public static string xmlFilePath = Path.Combine(dataDirectory, "configuracion.xml");
 
         public static void CreateXml()
