@@ -204,6 +204,7 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             _frmAdd.txbComments.MaxLength = 250;
             _frmAdd.txbEmergencyContact.MaxLength = 50;
             _frmAdd.txbEmergencyPhone.MaxLength = 15;
+            _frmAdd.txbBeneficiaryName.MaxLength = 200;
             _frmAdd.txbEmail.MaxLength = 100;
             _frmAdd.txbPhone.MaxLength = 15;
             _frmAdd.txbZipCode.MaxLength = 5;
@@ -305,7 +306,7 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             SetPicker(_frmAdd.dtpReentryDate, entity.ReentryDate);
             SetPicker(_frmAdd.dtpExitDate, entity.ExitDate);
             _frmAdd.SetDateLocked(_frmAdd.dtpStartDate, true);
-            _frmAdd.txbBeneficiaryName.Clear();
+            _frmAdd.txbBeneficiaryName.Text = entity.BeneficiaryName ?? "";
             _frmAdd.RefreshAge();
 
             ClsComboBoxes.CboSelectIndexWithTextInValueMember(_frmAdd.cboPaymentPlace, entity.IdPaymentPlace);
@@ -314,6 +315,7 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             ClsComboBoxes.CboSelectIndexWithTextInValueMember(_frmAdd.cboDinerProvider, entity.IdDinerProvider);
             ClsComboBoxes.CboSelectIndexWithTextInValueMember(_frmAdd.cboProductionLine, entity.IdProductionLine);
             ClsComboBoxes.CboSelectIndexWithTextInValueMember(_frmAdd.cboTransferPlace, entity.IdTransferLocation);
+            ClsComboBoxes.CboSelectIndexWithTextInValueMember(_frmAdd.cboDepartment, entity.IdDepartment);
             ClsComboBoxes.CboSelectIndexWithTextInValueMember(_frmAdd.cboStateName, entity.StateCode);
             ClsComboBoxes.CboSelectIndexWithTextInValueMember(_frmAdd.cboMaritalStatus, entity.MaritalStatus);
             ClsComboBoxes.CboSelectIndexWithTextInValueMember(_frmAdd.cboEmployeeType, entity.Status);
@@ -660,6 +662,7 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             entity.Comments = Cut(_frmAdd.txbComments.Text, 250);
             entity.EmergencyContact = Cut(_frmAdd.txbEmergencyContact.Text, 50);
             entity.EmergencyPhone = Cut(_frmAdd.txbEmergencyPhone.Text, 15);
+            entity.BeneficiaryName = Cut(_frmAdd.txbBeneficiaryName.Text, 200);
             entity.Email = Cut(_frmAdd.txbEmail.Text, 100);
             entity.PhoneNumber = Cut(_frmAdd.txbPhone.Text, 15);
             entity.ZipCode = int.TryParse(_frmAdd.txbZipCode.Text.Trim(), out int zip) ? zip : null;
@@ -678,6 +681,7 @@ namespace SisUvex.Nomina.Employees.EmployeesCatalog
             entity.IdDinerProvider = _frmAdd.cboDinerProvider.ComboValueOrNull();
             entity.IdProductionLine = _frmAdd.cboProductionLine.ComboValueOrNull();
             entity.IdTransferLocation = _frmAdd.cboTransferPlace.ComboValueOrNull();
+            entity.IdDepartment = _frmAdd.cboDepartment.ComboValueOrNull();
             entity.StateCode = _frmAdd.cboStateName.ComboValueOrNull();
             entity.StateName = entity.StateCode == null ? null : Cut(_frmAdd.cboStateName.Text, 50);
             entity.MaritalStatus = _frmAdd.cboMaritalStatus.ComboValueOrNull();

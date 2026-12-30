@@ -1002,5 +1002,15 @@ namespace SisUvex
             cat.WindowState = FormWindowState.Maximized;
             AbrirVentanaHijo(cat);
         }
+
+        private void importarEmpleadosPorExcelToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (!User.HasSysAdminPermission())
+                return;
+
+            Nomina.Employees.EmployeeExcelImport.FrmEmployeeExcelImport cat = new();
+            cat.WindowState = FormWindowState.Maximized;
+            AbrirVentanaHijo(cat);
+        }
     }
 }
