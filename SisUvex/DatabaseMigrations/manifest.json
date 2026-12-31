@@ -1,13 +1,13 @@
 {
     "packageFormatVersion":  1,
     "packageId":  "sisuvex-db-migrations",
-    "releaseId":  "db-2026.12.30-2",
-    "sourceCommit":  "d4ad51c4ad144c193b0e6c32b8cfdb11edae73d1",
+    "releaseId":  "db-2026.12.31-1",
+    "sourceCommit":  "ccbdbc139743a16edba07315fa34de0b0f115647",
     "sourceBranch":  "main",
-    "createdAt":  "2026-12-30T13:54:26-07:00",
+    "createdAt":  "2026-12-31T10:28:37-07:00",
     "baselineVersion":  "20261224.1225",
     "baselineDescription":  "Baseline_SisUvex_20261225",
-    "targetVersion":  "20261230.1355",
+    "targetVersion":  "20261231.0846",
     "flyway":  {
                    "table":  "flyway_schema_history",
                    "defaultSchema":  "dbo",
@@ -39,12 +39,12 @@
                          {
                              "path":  "verification/Export-Schema.sql",
                              "file":  "Export-Schema.sql",
-                             "sha256":  "eabb39dd1628ce9636284243b2daa2aebac19709a91b8d28fcd369a6b40fa028"
+                             "sha256":  "3a8c3b1c0d5500a4168186db82df60967e6e4913e7c52bcbe8b480eaa5e02754"
                          },
                          {
                              "path":  "verification/schema_fingerprint.py",
                              "file":  "schema_fingerprint.py",
-                             "sha256":  "eb87c395a8cda56d73499aa02df33ef4acf9cfd61a2f616112794ae6ed7c20b1"
+                             "sha256":  "656a4d63c393d407358ef0365f91630ce93136451f49c001469f52662c1be2b0"
                          }
                      ],
     "files":  [
@@ -116,6 +116,26 @@
                       "description":  "Db FixBaselineLegacyObjects",
                       "sha256":  "7ed285d17ddd8ad2ddcee34bef1e40d987e671826d6aeffcaeaf3a21498b9d05",
                       "bytes":  86126
+                  },
+                  {
+                      "path":  "migrations/V20261230_1614__Nom_ColumnasBeneficiario.sql",
+                      "file":  "V20261230_1614__Nom_ColumnasBeneficiario.sql",
+                      "type":  "versioned",
+                      "version":  "20261230.1614",
+                      "rawVersion":  "20261230_1614",
+                      "description":  "Nom ColumnasBeneficiario",
+                      "sha256":  "0b499ad00ad8c23910ff1c2f59eeb8e6b373651a0affc6cff47c4f75a0e3f626",
+                      "bytes":  97709
+                  },
+                  {
+                      "path":  "migrations/V20261231_0846__Nom_Correccion.sql",
+                      "file":  "V20261231_0846__Nom_Correccion.sql",
+                      "type":  "versioned",
+                      "version":  "20261231.0846",
+                      "rawVersion":  "20261231_0846",
+                      "description":  "Nom Correccion",
+                      "sha256":  "d388d6678695d0ce5f225fed576d4a7be33d7a44c545203e5c1fd171f5ce92d6",
+                      "bytes":  89432
                   }
               ]
 }
