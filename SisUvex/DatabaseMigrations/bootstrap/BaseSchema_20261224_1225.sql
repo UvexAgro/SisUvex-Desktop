@@ -3,8 +3,9 @@
 -- Este archivo crea el esquema base completo para una base NUEVA.
 -- No es una migracion Flyway: ejecutar antes del baseline 20261224.1225.
 -- Requiere que la base exista con collation Modern_Spanish_CI_AS y
--- compatibilidad 150, y que existan las bases externas referenciadas
--- (AgroSmart_SanAndres, UsuariosSisUvex si aplica).
+-- compatibilidad 150, que existan las bases externas referenciadas
+-- (AgroSmart_SanAndres, UsuariosSisUvex si aplica) y el servidor vinculado
+-- SVRCAMPODONLUIS si se crean los SPs que lo usan.
 -- Limitaciones: no incluye CHECK, ON DELETE/UPDATE, INCLUDE/DESC de indices,
 -- permisos, extended properties ni collation por columna.
 -- ============================================================================
@@ -4720,7 +4721,7 @@ RETURN
         D.id_lot AS IdLote,
 
         /* =========================================================
-           D├ìAS TRABAJADOS EN LA SEMANA
+           DÍAS TRABAJADOS EN LA SEMANA
            ========================================================= */
 
         (
@@ -4769,7 +4770,7 @@ RETURN
 
         CASE
 
-            /* DOMINGO + 7 D├ìAS */
+            /* DOMINGO + 7 DÍAS */
 
             WHEN
                 D.Fecha = DATEADD(DAY, 2, A.d_startDate_per)
@@ -4789,7 +4790,7 @@ RETURN
                 +
                 ISNULL(S7.Valor7DiasTrabajados, 0)
 
-            /* DOMINGO + 6 D├ìAS */
+            /* DOMINGO + 6 DÍAS */
 
             WHEN
                 D.Fecha = DATEADD(DAY, 2, A.d_startDate_per)
@@ -4809,7 +4810,7 @@ RETURN
                 +
                 ISNULL(PD.ValorPrimaDominical, 0)
 
-            /* D├ìA NORMAL */
+            /* DÍA NORMAL */
 
             ELSE
                 ISNULL(PC.PagoDiario, 0)
@@ -4817,7 +4818,7 @@ RETURN
         END AS [Salario Diario],
 
         /* =========================================================
-           PAGO ADICIONAL POR D├ìA FESTIVO
+           PAGO ADICIONAL POR DÍA FESTIVO
            SE MUESTRA POR SEPARADO
            ========================================================= */
 
@@ -4842,7 +4843,7 @@ RETURN
 
             CASE
 
-                /* DOMINGO + 7 D├ìAS */
+                /* DOMINGO + 7 DÍAS */
 
                 WHEN
                     D.Fecha = DATEADD(DAY, 2, A.d_startDate_per)
@@ -4862,7 +4863,7 @@ RETURN
                     +
                     ISNULL(S7.Valor7DiasTrabajados, 0)
 
-                /* DOMINGO + 6 D├ìAS */
+                /* DOMINGO + 6 DÍAS */
 
                 WHEN
                     D.Fecha = DATEADD(DAY, 2, A.d_startDate_per)
@@ -4882,7 +4883,7 @@ RETURN
                     +
                     ISNULL(PD.ValorPrimaDominical, 0)
 
-                /* D├ìA NORMAL */
+                /* DÍA NORMAL */
 
                 ELSE
                     ISNULL(PC.PagoDiario, 0)
@@ -4933,7 +4934,7 @@ RETURN
     FROM dbo.Nom_EmployeeAttendanceWeekly A
 
     /* =============================================================
-       CONVERTIR LA SEMANA EN LOS 7 D├ìAS
+       CONVERTIR LA SEMANA EN LOS 7 DÍAS
        ============================================================= */
 
     CROSS APPLY
@@ -4950,7 +4951,7 @@ RETURN
             A.id_lot_vie
         ),
 
-        /* S├üBADO */
+        /* SÁBADO */
         (
             DATEADD(DAY, 1, A.d_startDate_per),
             A.c_sab,
@@ -4990,7 +4991,7 @@ RETURN
             A.id_lot_mar
         ),
 
-        /* MI├ëRCOLES */
+        /* MIÉRCOLES */
         (
             DATEADD(DAY, 5, A.d_startDate_per),
             A.c_mie,
@@ -5056,7 +5057,7 @@ RETURN
     ) PD
 
     /* =============================================================
-       7 D├ìAS TRABAJADOS
+       7 DÍAS TRABAJADOS
        01 / 018
        ============================================================= */
 
@@ -5096,7 +5097,7 @@ RETURN
     ) FE
 
     /* =============================================================
-       PER├ìODO DE N├ôMINA
+       PERÍODO DE NÓMINA
        ============================================================= */
 
     WHERE A.c_sequence_per =
@@ -5110,7 +5111,7 @@ RETURN
             AND c_active = '1'
     )
 
-    /* SOLO EL D├ìA SOLICITADO */
+    /* SOLO EL DÍA SOLICITADO */
 
     AND D.Fecha = @FechaNomina
 
@@ -5140,6 +5141,7 @@ RETURN
             AND C.id_workGroup = D.id_workGroup
     )
 );
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[fn_EjecutarNominaGeneral]
@@ -5214,7 +5216,7 @@ RETURN
     FROM dbo.Nom_EmployeeAttendanceWeekly A
 
     /* =============================================
-       CONVERTIR LA SEMANA EN LOS 7 D├ìAS
+       CONVERTIR LA SEMANA EN LOS 7 DÍAS
        ============================================= */
 
     CROSS APPLY
@@ -5231,7 +5233,7 @@ RETURN
                 A.hour_vie
             ),
 
-            -- S├üBADO
+            -- SÁBADO
             (
                 DATEADD(DAY, 1, A.d_startDate_per),
                 A.c_sab,
@@ -5275,7 +5277,7 @@ RETURN
                 A.hour_mar
             ),
 
-            -- MI├ëRCOLES
+            -- MIÉRCOLES
             (
                 DATEADD(DAY, 5, A.d_startDate_per),
                 A.c_mie,
@@ -5309,7 +5311,7 @@ RETURN
     )
 
     /* =============================================
-       INFORMACI├ôN DEL D├ìA
+       INFORMACIÓN DEL DÍA
        ============================================= */
 
     CROSS APPLY
@@ -5386,7 +5388,7 @@ RETURN
     ) T
 
     /* =============================================
-       CLASIFICACI├ôN DEL TIPO DE SALARIO
+       CLASIFICACIÓN DEL TIPO DE SALARIO
 
        CON SUELDO EN TABULADOR = SUELDO BASE
        SIN SUELDO EN TABULADOR = SALARIO DIARIO
@@ -5403,7 +5405,7 @@ RETURN
     ) TipoPago
 
     /* =============================================
-       SALARIO M├ìNIMO
+       SALARIO MÍNIMO
        01 / 001
        ============================================= */
 
@@ -5423,7 +5425,7 @@ RETURN
     ) SM
 
     /* =============================================
-       S├ëPTIMO D├ìA
+       SÉPTIMO DÍA
        01 / 007
        ============================================= */
 
@@ -5443,7 +5445,7 @@ RETURN
     ) SD
 
     /* =============================================
-       7 D├ìAS - DOMINGO
+       7 DÍAS - DOMINGO
        01 / 018
        ============================================= */
 
@@ -5534,7 +5536,7 @@ RETURN
     ) Misc
 
     /* =============================================
-       C├üLCULOS SALARIALES
+       CÁLCULOS SALARIALES
        ============================================= */
 
     CROSS APPLY
@@ -5604,7 +5606,7 @@ RETURN
                 THEN
                     ISNULL(FE.ValorFestivo, 0)
 
-                -- DOMINGO + DIARIO + 7 D├ìAS
+                -- DOMINGO + DIARIO + 7 DÍAS
                 WHEN TipoPago.EsDiario = 1
                      AND D.Fecha = DATEADD(
                          DAY, 2, A.d_startDate_per
@@ -5614,7 +5616,7 @@ RETURN
                 THEN
                     ISNULL(S7.Valor7DiasDomingo, 0)
 
-                -- DOMINGO + DIARIO + 6 D├ìAS
+                -- DOMINGO + DIARIO + 6 DÍAS
                 WHEN TipoPago.EsDiario = 1
                      AND D.Fecha = DATEADD(
                          DAY, 2, A.d_startDate_per
@@ -5624,7 +5626,7 @@ RETURN
                 THEN
                     ISNULL(PD.ValorPrimaDominical, 0)
 
-                -- D├ìA NORMAL
+                -- DÍA NORMAL
                 ELSE 0
 
             END AS Extras
@@ -5672,6 +5674,7 @@ RETURN
           AND C.id_workGroup = D.id_workGroup
     )
 );
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[fn_Nom_Employees_WorkGroup]
@@ -5708,6 +5711,7 @@ RETURN
 
     WHERE emp.[id_workGroup] = @id_workGroup
 );
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[fn_PackBulkPerLot]
@@ -5759,6 +5763,7 @@ v_nameCrop,
     CONCAT(lot.id_lot, lot.id_variety)
 
 );
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[fn_PackHorasEmpaque]
@@ -5971,6 +5976,7 @@ RETURN
         AND (@SemanaInicio IS NULL OR p.c_sequence_per >= @SemanaInicio)
         AND (@SemanaFin IS NULL OR p.c_sequence_per <= @SemanaFin)
 );
+
 GO
 
 /*===========================================================================
@@ -5978,7 +5984,7 @@ GO
   ----------------------------------------------------------------------------
   Devuelve pallets disponibles para asignarse a las cargas de una orden.
 
-  Par├ímetros:
+  Parámetros:
     @idPackingOrder    PK de Pack_PackingOrder
     @idSeason          Temporada activa elegida por el cliente (Pack_Season.id_season).
                        Necesario porque Pack_PackingOrder no almacena id_season y
@@ -5987,18 +5993,18 @@ GO
                        is_old = 1 si d_packed < d_orderDate - @oldThresholdDays.
 
   Filtros:
-    ┬À Pack_Pallet.c_active='1' AND c_restowing IS NULL
+    · Pack_Pallet.c_active='1' AND c_restowing IS NULL
         (excluye merma c_restowing IN ('CO','SI','RE'), errores 'ER',
          y pallets en proceso de re-empaque)
-    ┬À Rango de fechas dentro de Pack_Season (@idSeason)
-    ┬À Configuraci├│n compatible con la orden:
+    · Rango de fechas dentro de Pack_Season (@idSeason)
+    · Configuración compatible con la orden:
         gtin.id_distributor       = ord.id_distributor
         gtin.id_price             = ord.id_priceCategory
         wp.id_typeBox             = ord.id_boxCategory
         pres.id_category          = ord.id_presentationCategory
         gtin.id_variety           = ord.id_variety  (o ord.id_variety NULL)
-    ┬À NO consolidado en otra carga (NOT EXISTS en Pack_PalletConsolidation ÔÇö
-      el simple registro indica consolidaci├│n; no hay c_active)
+    · NO consolidado en otra carga (NOT EXISTS en Pack_PalletConsolidation —
+      el simple registro indica consolidación; no hay c_active)
 
   Para FIFO ordenar por (d_packed, c_time, id_pallet) ASC en el llamador o SP.
 ============================================================================*/
@@ -6066,101 +6072,7 @@ RETURN
           WHERE pc.id_pallet = p.id_pallet
       )
 );
-GO
 
-CREATE OR ALTER FUNCTION [dbo].[fn_PackersReportEsparrago]
-(
-@FechaInicio DATE,
-@FechaFin DATE,
-@idProductionLine CHAR(3),
-@idEmpleado INT = NULL
-)
-RETURNS TABLE
-AS
-RETURN
-(
-SELECT
-CAST(pub.d_scan AS DATE) AS Fecha,
-
-    pub.id_employee AS CodigoEmpleado,
-
-    CONCAT(emp.v_lastNamePat,' ',
-           emp.v_lastNameMat,' ',
-           emp.v_name) AS NombreCompleto,
-
-    CASE 
-        WHEN siz.v_sizeValue IN ('LRG','STD','JBO','LRG-L') 
-        THEN 'LRG,STD,JBO,LRG-L'
-        ELSE siz.v_sizeValue
-    END AS Tama├▒o,
-
-    pre.v_namePresentation AS Presentacion,
-
-    COUNT(DISTINCT 
-        IIF(calc.scanDateTime < wtm.d_dateHourEndNormal,
-            pub.id_uniqueBox,
-            NULL)
-    ) AS CajasNormal,
-
-    COUNT(DISTINCT 
-        IIF(calc.scanDateTime >= wtm.d_dateHourEndNormal,
-            pub.id_uniqueBox,
-            NULL)
-    ) AS CajasExtra,
-
-    COUNT(DISTINCT pub.id_uniqueBox) AS TotalCajas
-
-FROM vw_PackedUniqueBoxUnionBackUp pub
-
-    CROSS APPLY
-    (
-        SELECT CAST(pub.d_scan + CAST(pub.c_scan AS DATETIME) AS DATETIME) AS scanDateTime
-    ) calc
-
-    INNER JOIN Nom_Employees emp
-        ON emp.id_employee = pub.id_employee
-
-    INNER JOIN Pack_WorkPlan wpl
-        ON wpl.id_workPlan = pub.id_workPlan
-
-    INNER JOIN Pack_GTIN gtn
-        ON gtn.id_GTIN = wpl.id_GTIN
-
-    INNER JOIN Pack_Presentation pre
-        ON pre.id_presentation = gtn.id_presentation
-
-    INNER JOIN Pack_Variety var
-        ON var.id_variety = gtn.id_variety
-
-    INNER JOIN Nom_WorkTime wtm
-        ON wtm.id_ProductionLine = pub.id_productionLine
-       AND wtm.d_workTime = CAST(pub.d_scan AS DATE)
-
-    INNER JOIN Pack_Size siz
-        ON siz.id_size = wpl.id_size
-
-WHERE
-        (@idProductionLine IS NULL OR pub.id_productionLine = @idProductionLine)
-    AND (@idEmpleado IS NULL OR pub.id_employee = @idEmpleado)
-    AND pub.d_scan >= @FechaInicio
-    AND pub.d_scan < DATEADD(DAY,1,@FechaFin)
-    AND pub.id_pallet IS NOT NULL
-
-GROUP BY
-    CAST(pub.d_scan AS DATE),
-    pub.id_employee,
-    emp.v_lastNamePat,
-    emp.v_lastNameMat,
-    emp.v_name,
-    CASE 
-        WHEN siz.v_sizeValue IN ('LRG','STD','JBO','LRG-L') 
-        THEN 'LRG,STD,JBO,LRG-L'
-        ELSE siz.v_sizeValue
-    END,
-    pre.v_namePresentation,
-    var.v_nameComercial
-
-);
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[fn_PackersReportUVA]
@@ -6252,270 +6164,22 @@ RETURN
         pr.v_descriptionPrice
        
 );
-GO
 
-CREATE OR ALTER FUNCTION [dbo].[fn_ReporteEmpaqueDetallePorEmpleado]
-(
-    @idProductionLine CHAR(3) = NULL, 
-    @Fecha DATE
-)
-RETURNS TABLE
-AS
-RETURN
-(
-    WITH WorkTime AS
-    (
-        SELECT 
-            id_ProductionLine,
-            CAST(d_workTime AS DATE) AS Fecha,
-            d_dateHourBeginNormal,
-            d_dateHourEndNormal,
-            d_dateHourBeginExtra,
-            d_dateHourEndExtra,
-            ISNULL(d_overtime,0) AS HorasExtra
-        FROM Nom_WorkTime
-        WHERE CAST(d_workTime AS DATE) = @Fecha
-    ),
-
-    BaseEmpleados AS
-    (
-        SELECT
-            al.id_employee,
-            al.c_codigo_tab AS Actividad,
-            tab.v_descripcion_tab AS NombreActividad,
-            al.id_productionLine,
-            CAST(al.d_attendence AS DATE) AS Fecha,
-            al.id_attendence
-        FROM Nom_AttendenceList al
-        LEFT JOIN Nom_Tabulador tab 
-            ON tab.c_codigo_tab = al.c_codigo_tab
-      WHERE CAST(al.d_attendence AS DATE) = @Fecha
-    ),
-
-    -- ­ƒö╣ PRODUCCION (CON LINEA)
-    BoxData AS
-    (
-        SELECT
-            b.id_employee AS Codigo,
-
-            CONCAT_WS(' ', emp.v_lastNamePat, emp.v_lastNameMat, emp.v_name) AS Nombre,
-
-            b.Actividad,
-            b.NombreActividad,
-
-            ISNULL(pb.id_ProductLine, b.id_productionLine) AS LineaProduccion,
-
-            ISNULL(pri.v_descriptionPrice, '') AS CategoriaPrecio,
-
-            pb.c_scanned AS d_scanDateTime,
-
-            b.Fecha,
-
-            wt.d_dateHourBeginNormal,
-            wt.d_dateHourEndNormal,
-            wt.d_dateHourBeginExtra,
-            wt.d_dateHourEndExtra,
-            wt.HorasExtra,
-
-            NULL AS Concepto,
-            NULL AS NombreConcepto,
-            NULL AS Unidades
-
-        FROM vw_PackedBox pb
-
-        LEFT JOIN BaseEmpleados b
-        ON pb.c_codigo_emp = b.id_employee
-        AND b.Fecha = CAST(pb.c_scanned AS DATE)
-
-        LEFT JOIN Nom_Employees emp 
-            ON emp.id_employee = b.id_employee
-
-        LEFT JOIN Pack_Pallet pal
-        ON pal.id_pallet = pb.id_pallet
-
-        --  WORKPLAN
-        LEFT JOIN Pack_WorkPlan wpl
-            ON wpl.id_workPlan = pal.id_workPlan
-
-        --  GTIN
-        LEFT JOIN Pack_GTIN gtn 
-            ON gtn.id_GTIN = wpl.id_GTIN
-
-        --  PRECIO
-        LEFT JOIN Pack_Price pri 
-            ON pri.id_price = gtn.id_price
-
-        LEFT JOIN WorkTime wt
-            ON wt.id_ProductionLine = ISNULL(pb.id_ProductLine, b.id_productionLine)
-            AND wt.Fecha = b.Fecha
-
-       WHERE 
-        (@idProductionLine IS NULL 
-        OR ISNULL(pb.id_ProductLine, b.id_productionLine) = @idProductionLine)
-        AND ISNULL(pb.id_ProductLine, b.id_productionLine) IS NOT NULL
-        AND pal.id_workPlan IS NOT NULL
-    ),
-
-  ConceptosSinLinea AS
-(
-    SELECT
-        al.id_employee AS Codigo,
-
-        CONCAT_WS(' ', emp.v_lastNamePat, emp.v_lastNameMat, emp.v_name) AS Nombre,
-
-        NULL AS LineaProduccion,
-
-    
-        al.c_codigo_tab AS Actividad,
-        tab.v_descripcion_tab AS NombreActividad,
-
-        '' AS CategoriaPrecio,
-
-        CAST(al.d_attendence AS DATE) AS Fecha,
-
-        0 AS CajasNormales,
-        0 AS CajasExtras,
-
-        ISNULL(c.n_unit,0) AS HorasExtra,
-
-        NULL AS d_dateHourBeginNormal,
-        NULL AS d_dateHourEndNormal,
-        NULL AS d_dateHourBeginExtra,
-        NULL AS d_dateHourEndExtra,
-
-        c.id_concept AS Concepto,
-        c.v_concept AS NombreConcepto,
-        c.n_unit AS Unidades
-
-    FROM Nom_AttendenceList al
-
-    LEFT JOIN Nom_MiscellaneousIncome mi
-        ON mi.id_attendence = al.id_attendence
-
-    LEFT JOIN Nom_concept c
-        ON c.id_concept = mi.id_concept
-
-    LEFT JOIN Nom_Employees emp
-        ON emp.id_employee = al.id_employee
-
-
-    LEFT JOIN Nom_Tabulador tab
-        ON tab.c_codigo_tab = al.c_codigo_tab
-
-   WHERE CAST(al.d_attendence AS DATE) = @Fecha
-  AND al.id_productionLine IS NULL
-
-  AND NOT EXISTS (
-    SELECT 1
-    FROM vw_PackedBox pb
-    WHERE pb.c_codigo_emp = al.id_employee
-      AND CAST(pb.c_scanned AS DATE) = @Fecha
-      AND pb.id_packedBox IS NOT NULL
-      AND pb.id_ProductLine IS NOT NULL  
-)
-        )
-
-    --  RESULTADO 
-    SELECT
-        bd.Codigo,
-        bd.Nombre,
-        bd.LineaProduccion,
-        bd.Actividad,
-        bd.NombreActividad,
-        bd.CategoriaPrecio,
-        bd.Fecha,
-
-        SUM(bd.CajasNormales) AS CajasNormales,
-        SUM(bd.CajasExtras) AS CajasExtras,
-
-        MAX(ISNULL(bd.HorasExtra,0)) AS HorasExtra,
-
-        MAX(bd.d_dateHourBeginNormal) AS HoraInicioNormal,
-        MAX(bd.d_dateHourEndNormal)   AS HoraFinNormal,
-        MAX(bd.d_dateHourBeginExtra)  AS HoraInicioExtra,
-        MAX(bd.d_dateHourEndExtra)    AS HoraFinExtra,
-
-        MAX(bd.Concepto) AS Concepto,
-        MAX(bd.NombreConcepto) AS NombreConcepto,
-        MAX(bd.Unidades) AS Unidades
-
-    FROM
-    (
-        -- PRODUCCION
-        SELECT
-            bd.Codigo,
-            bd.Nombre,
-            bd.LineaProduccion,
-            bd.Actividad,
-            bd.NombreActividad,
-            bd.CategoriaPrecio,
-            bd.Fecha,
-
-            CASE WHEN bd.d_scanDateTime < bd.d_dateHourEndNormal THEN 1 ELSE 0 END AS CajasNormales,
-            CASE WHEN bd.d_scanDateTime >= bd.d_dateHourEndNormal THEN 1 ELSE 0 END AS CajasExtras,
-
-            bd.HorasExtra,
-
-            bd.d_dateHourBeginNormal,
-            bd.d_dateHourEndNormal,
-            bd.d_dateHourBeginExtra,
-            bd.d_dateHourEndExtra,
-
-            bd.Concepto,
-            bd.NombreConcepto,
-            bd.Unidades
-
-        FROM BoxData bd
-
-        UNION ALL
-
-        -- CONCEPTOS
-        SELECT
-            csl.Codigo,
-            csl.Nombre,
-            csl.LineaProduccion,
-            csl.Actividad,
-            csl.NombreActividad,
-            csl.CategoriaPrecio,
-            csl.Fecha,
-            csl.CajasNormales,
-            csl.CajasExtras,
-            csl.HorasExtra,
-            csl.d_dateHourBeginNormal,
-            csl.d_dateHourEndNormal,
-            csl.d_dateHourBeginExtra,
-            csl.d_dateHourEndExtra,
-            csl.Concepto,
-            csl.NombreConcepto,
-            csl.Unidades
-        FROM ConceptosSinLinea csl
-
-    ) bd
-
-    GROUP BY
-        bd.Codigo,
-        bd.Nombre,
-        bd.LineaProduccion,
-        bd.Actividad,
-        bd.NombreActividad,
-        bd.CategoriaPrecio,
-        bd.Fecha
-);
 GO
 
 /* ============================================================================
-   SECCI├ôN 5 ┬À Ajuste a fn_UserScore
+   SECCIÓN 5 · Ajuste a fn_UserScore
 
-   La funci├│n actual filtra por `LEFT(extra_info,3) LIKE '[AB][0-9]%'` para
+   La función actual filtra por `LEFT(extra_info,3) LIKE '[AB][0-9]%'` para
    detectar actividad sobre racks. Como desde el Hito B empezaremos a insertar
    registros con context='MANIFEST' y extra_info = id_manifest (que puede
-   empezar con 'A' cuando el mercado es Almacenaje), el patr├│n '[AB][0-9]%'
-   dar├¡a falsos positivos.
+   empezar con 'A' cuando el mercado es Almacenaje), el patrón '[AB][0-9]%'
+   daría falsos positivos.
 
-   Se agrega `sh.context = 'RACK'` al filtro de la CTE para aislar la medici├│n
-   a escaneos reales de rack, que es el prop├│sito original de la funci├│n.
+   Se agrega `sh.context = 'RACK'` al filtro de la CTE para aislar la medición
+   a escaneos reales de rack, que es el propósito original de la función.
 
-   Resto de la l├│gica intacta.
+   Resto de la lógica intacta.
 ============================================================================ */
 CREATE OR ALTER FUNCTION [dbo].[fn_UserScore]
 (
@@ -6605,6 +6269,7 @@ RETURN
      WHERE @scan_user IS NULL OR scan_user = @scan_user
      GROUP BY scan_user
 );
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[fn_attendancebyCrew]
@@ -6634,6 +6299,7 @@ RETURN
 
         AND e.d_exitDate IS NULL
 );
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[ufn_AnalisisEmpalmesWorkPlan]
@@ -6697,7 +6363,7 @@ Empalmes AS (
         a.IdContractor          AS IdContractor_A,
         b.id_workGroup          AS IdWorkgroup_B,
         b.IdContractor          AS IdContractor_B,
-        CASE WHEN a.id_workGroup = b.id_workGroup THEN N'S├¡' ELSE N'No' END AS MismoWorkgroup,
+        CASE WHEN a.id_workGroup = b.id_workGroup THEN N'Sí' ELSE N'No' END AS MismoWorkgroup,
         a.d_packedDate          AS Fecha_A,
         b.d_packedDate          AS Fecha_B,
         a.AgarreInicio          AS AgarreInicio_A,
@@ -6708,7 +6374,7 @@ Empalmes AS (
         b.AgarreFin             AS AgarreFin_B,
         b.AgarreMinLine         AS AgarreMinLine_B,
         b.AgarreMaxLine         AS AgarreMaxLine_B,
-        -- Rango solapado: intersecci├│n [MAX(mins), MIN(maxs)] (NULL si solo contiguos)
+        -- Rango solapado: intersección [MAX(mins), MIN(maxs)] (NULL si solo contiguos)
         CASE
             WHEN a.AgarreMinLine <= b.AgarreMaxLine AND a.AgarreMaxLine >= b.AgarreMinLine
             THEN (SELECT MAX(v) FROM (VALUES (a.AgarreMinLine), (b.AgarreMinLine)) AS x(v))
@@ -6794,11 +6460,12 @@ WHERE e.TipoEmpalme = N'Solapamiento';
 -- Ejemplo de uso:
 -- SELECT * FROM dbo.ufn_AnalisisEmpalmesWorkPlan('2026-02-01','2026-02-28', NULL, NULL, NULL, NULL, NULL)
 -- ORDER BY v_nameLotVariety, v_nameActivity, AgarreInicio_A;
+
 GO
 
-CREATE OR ALTER -- ============================================================================
--- Funci├│n: ufn_AnalisisPlanVsRendimiento
--- Descripci├│n: Compara Payroll_WorkPlan vs Payroll_PerformanceRecord.
+-- ============================================================================
+-- Función: ufn_AnalisisPlanVsRendimiento
+-- Descripción: Compara Payroll_WorkPlan vs Payroll_PerformanceRecord.
 --              Detecta coincidencias exactas de surcos, desfases y faltantes.
 --
 -- Criterios de match: id_lot, id_variety, id_workgroup, id_SeasonActivity.
@@ -6807,12 +6474,12 @@ CREATE OR ALTER -- =============================================================
 -- REGLA SUBDIVISIONES/RANGOS CONTINUOS: En ambos (WorkPlan y PerformanceRecord) los
 -- rangos del mismo workgroup solo se agrupan si son CONTINUOS (adyacentes o solapados).
 -- Si hay un hueco entre rangos, se tratan como rangos distintos. Ej: Plan 81-93 + 94-107
--- continuos ÔåÆ rango 81-107; Perf 81-107 ÔåÆ COINCIDENCIA_EXACTA.
+-- continuos → rango 81-107; Perf 81-107 → COINCIDENCIA_EXACTA.
 --
 -- Surcos: rango normalizado (min/max) de n_beginLotLine y n_endLotLine.
 -- COINCIDENCIA_EXACTA: el rango del plan coincide con el span agregado del
 -- rendimiento. El rendimiento puede estar repartido en varios registros.
--- Ejemplo: Plan 15-105, Rendimiento en partes (15-50, 51-72, 73-105) ÔåÆ EXACTA.
+-- Ejemplo: Plan 15-105, Rendimiento en partes (15-50, 51-72, 73-105) → EXACTA.
 --
 -- Estatus posibles:
 --   COINCIDENCIA_EXACTA     - Plan y rendimiento: mismo rango de surcos.
@@ -6822,19 +6489,19 @@ CREATE OR ALTER -- =============================================================
 --   FALTANTE_EN_RENDIMIENTO - Plan existe, no hay registro de rendimiento.
 --   FALTANTE_EN_PLAN        - Rendimiento existe, no hay plan de trabajo.
 --
--- Par├ímetros (opcionales NULL = sin filtro):
+-- Parámetros (opcionales NULL = sin filtro):
 --   @FechaInicial, @FechaFinal, @IdLot, @IdVariety, @IdSeasonActivity,
---   @IdWorkgroup, @IdContractor (v├¡a Pack_WorkGroup en rendimiento)
+--   @IdWorkgroup, @IdContractor (vía Pack_WorkGroup en rendimiento)
 --
 -- Incluye: v_nameContractor, v_nameWorkGroup, v_nameActivity.
--- RangoFaltanteAgarre: surcos del plan no cubiertos por rendimiento (formato "15 a 105" para evitar conversi├│n a fecha en Excel).
+-- RangoFaltanteAgarre: surcos del plan no cubiertos por rendimiento (formato "15 a 105" para evitar conversión a fecha en Excel).
 -- RangoFaltanteRendimiento: surcos del rendimiento no cubiertos por plan.
 --
--- Validaci├│n: solo se consideran planes donde Payroll_WorkPlan.c_active = '1' y
+-- Validación: solo se consideran planes donde Payroll_WorkPlan.c_active = '1' y
 --   existe al menos un registro ACTIVO (c_status = 'A') en PayrollPiece_BoxPerNumber.
 -- ============================================================================
 
-CREATE   FUNCTION [dbo].[ufn_AnalisisPlanVsRendimiento]
+CREATE OR ALTER FUNCTION [dbo].[ufn_AnalisisPlanVsRendimiento]
 (
     @FechaInicial     DATE,
     @FechaFinal       DATE,
@@ -6883,7 +6550,7 @@ WITH PlanNorm AS (
       AND (@IdSeasonActivity IS NULL OR wp.id_SeasonActivity = @IdSeasonActivity)
       AND (@IdWorkgroup      IS NULL OR wp.id_workGroup = @IdWorkgroup)
 ),
--- Plan: rangos continuos por workgroup (misma l├│gica que Perf)
+-- Plan: rangos continuos por workgroup (misma lógica que Perf)
 PlanConPrevMax AS (
     SELECT
         p.id_PayrollWorkPlan,
@@ -7241,8 +6908,9 @@ FROM (
 -- ORDER BY Estatus, IdLot, IdVariety, Fecha;
 --
 -- Nota API: Los endpoints GET /api/revisionrendimientos/desfases y /api/revisionrendimientos/faltantes
--- llaman a esta funci├│n extendiendo @FechaFinal 3 d├¡as (DATEADD(day, 3, fechaFinal)) para incluir
+-- llaman a esta función extendiendo @FechaFinal 3 días (DATEADD(day, 3, fechaFinal)) para incluir
 -- registros de rendimiento cargados con retraso.
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[ufn_Cajas18PalletLoteVariedad]
@@ -7261,9 +6929,9 @@ RETURN
     lot.id_variety           AS CodeVariedad,
 	[var].v_shortName		 AS Variedad,
 	crp.v_nameCrop			 AS Cultivo,
-    -- Para devolver tambi├®n el valor de hect├íreas (opcional):
+    -- Para devolver también el valor de hectáreas (opcional):
     lot.n_ha                 AS Hectareas,
-    -- Suma de libras dividida entre n_ha, evitando divisi├│n por cero:
+    -- Suma de libras dividida entre n_ha, evitando división por cero:
     (SUM(p.n_lbs))/18		 AS LibrasPorHa
   FROM dbo.Pack_Pallet    AS p
   JOIN dbo.Pack_WorkPlan AS wpl ON p.id_workPlan = wpl.id_workPlan
@@ -7283,8 +6951,9 @@ RETURN
     lot.id_variety,
 	[var].v_shortName,
 	crp.v_nameCrop,
-    lot.n_ha    -- al agrupar por n_ha, lo tomamos como valor ├║nico, no se suma
+    lot.n_ha    -- al agrupar por n_ha, lo tomamos como valor único, no se suma
 );
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[ufn_Cajas18PorLoteVariedadFecha]
@@ -7303,7 +6972,7 @@ RETURN
     lot.id_variety           AS CodeVariedad,
 	[var].v_shortName		 AS Variedad,
 	crp.v_nameCrop			 AS Cultivo,
-    -- Para devolver tambi├®n el valor de hect├íreas (opcional):
+    -- Para devolver también el valor de hectáreas (opcional):
     lot.n_ha                 AS Hectareas,           
 	(SUM(brol.n_lbs))/18	 AS Libras
   FROM dbo.Pack_BulkReception     AS br
@@ -7325,6 +6994,7 @@ RETURN
 	lot.n_ha
 
 );
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[ufn_ContinuidadSurcosPerformance]
@@ -7342,7 +7012,7 @@ CREATE OR ALTER FUNCTION [dbo].[ufn_ContinuidadSurcosPerformance]
 RETURNS TABLE
 AS
 RETURN
--- ÔöÇÔöÇ Rango f├¡sico esperado por lote/variedad ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+-- ── Rango físico esperado por lote/variedad ─────────────────────────────
 WITH ExpectedRange AS (
     SELECT
         g.id_lot,
@@ -7354,7 +7024,7 @@ WITH ExpectedRange AS (
       AND (@IdVariety IS NULL OR g.id_variety = @IdVariety)
     GROUP BY g.id_lot, g.id_variety
 ),
--- ÔöÇÔöÇ Todos los PerformanceRecords activos (ventana ampliada) ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+-- ── Todos los PerformanceRecords activos (ventana ampliada) ─────────────
 AllActiveRecords AS (
     SELECT
         pr.id_performanceRecord,
@@ -7388,7 +7058,7 @@ AllActiveRecords AS (
       AND (@IdWorkgroup      IS NULL OR pr.id_workgroup      = @IdWorkgroup)
       AND (@IdContractor     IS NULL OR wg.id_contractor     = @IdContractor)
 ),
--- ÔöÇÔöÇ Fechas distintas por grupo para detectar r├ífagas ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+-- ── Fechas distintas por grupo para detectar ráfagas ────────────────────
 DistinctDates AS (
     SELECT DISTINCT id_lot, id_variety, id_SeasonActivity, d_record
     FROM AllActiveRecords
@@ -7402,7 +7072,7 @@ DateWithPrev AS (
         ) AS PrevDate
     FROM DistinctDates
 ),
--- ÔöÇÔöÇ Asignar BurstId: running SUM que incrementa al detectar un gap ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+-- ── Asignar BurstId: running SUM que incrementa al detectar un gap ──────
 BurstAssign AS (
     SELECT
         id_lot, id_variety, id_SeasonActivity, d_record,
@@ -7417,13 +7087,13 @@ BurstAssign AS (
         ) AS BurstId
     FROM DateWithPrev
 ),
--- ÔöÇÔöÇ R├ífagas que tienen al menos 1 fecha dentro del rango solicitado ÔöÇÔöÇÔöÇÔöÇÔöÇ
+-- ── Ráfagas que tienen al menos 1 fecha dentro del rango solicitado ─────
 RelevantBursts AS (
     SELECT DISTINCT id_lot, id_variety, id_SeasonActivity, BurstId
     FROM BurstAssign
     WHERE d_record >= @FechaInicial AND d_record <= @FechaFinal
 ),
--- ÔöÇÔöÇ Records filtrados: solo los que pertenecen a una r├ífaga relevante ÔöÇÔöÇÔöÇ
+-- ── Records filtrados: solo los que pertenecen a una ráfaga relevante ───
 NormalizedRecords AS (
     SELECT
         ar.id_performanceRecord, ar.d_record,
@@ -7444,7 +7114,7 @@ NormalizedRecords AS (
         AND rb.id_SeasonActivity = ba.id_SeasonActivity
         AND rb.BurstId           = ba.BurstId
 ),
--- ÔöÇÔöÇ Ordenar por surco dentro de cada r├ífaga ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+-- ── Ordenar por surco dentro de cada ráfaga ─────────────────────────────
 Ordered AS (
     SELECT
         ROW_NUMBER() OVER (
@@ -7464,7 +7134,7 @@ Ordered AS (
         MinLine, MaxLine, BurstId
     FROM NormalizedRecords
 ),
--- ÔöÇÔöÇ Combinar registros reales + filas sint├®ticas FALTANTE ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+-- ── Combinar registros reales + filas sintéticas FALTANTE ───────────────
 AllRows AS (
     -- Registros reales
     SELECT
@@ -7493,7 +7163,7 @@ AllRows AS (
 
     UNION ALL
 
-    -- Gap al inicio: primer registro arranca despu├®s de ExpectedMin
+    -- Gap al inicio: primer registro arranca después de ExpectedMin
     SELECT
         CAST(o.id_lot AS CHAR(4)),
         CAST(o.id_variety AS CHAR(2)),
@@ -7545,7 +7215,7 @@ AllRows AS (
 
     UNION ALL
 
-    -- Gap al final: ├║ltimo registro termina antes de ExpectedMax
+    -- Gap al final: último registro termina antes de ExpectedMax
     SELECT
         CAST(o.id_lot AS CHAR(4)),
         CAST(o.id_variety AS CHAR(2)),
@@ -7570,7 +7240,7 @@ AllRows AS (
     WHERE o.RowNum = o.TotalRows
       AND o.MaxLine < er.ExpectedMax
 )
--- ÔöÇÔöÇ Resultado final ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+-- ── Resultado final ─────────────────────────────────────────────────────
 SELECT
     ROW_NUMBER() OVER (
         ORDER BY
@@ -7626,6 +7296,7 @@ LEFT JOIN [dbo].[Pack_Variety] var ON var.id_variety = r.id_variety;
 -- Usar ORDER BY RowOrder para obtener el orden correcto:
 -- SELECT * FROM dbo.ufn_ContinuidadSurcosPerformance('2026-02-16','2026-02-27', NULL, NULL, NULL, NULL, NULL, DEFAULT, DEFAULT)
 -- ORDER BY RowOrder;
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[ufn_ContinuidadSurcosWorkPlan]
@@ -7643,7 +7314,7 @@ CREATE OR ALTER FUNCTION [dbo].[ufn_ContinuidadSurcosWorkPlan]
 RETURNS TABLE
 AS
 RETURN
--- ÔöÇÔöÇ Rango f├¡sico esperado por lote/variedad ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+-- ── Rango físico esperado por lote/variedad ─────────────────────────────
 WITH ExpectedRange AS (
     SELECT
         g.id_lot,
@@ -7655,7 +7326,7 @@ WITH ExpectedRange AS (
       AND (@IdVariety IS NULL OR g.id_variety = @IdVariety)
     GROUP BY g.id_lot, g.id_variety
 ),
--- ÔöÇÔöÇ Todos los WorkPlans activos + con piezas activas (SIN filtro de fecha) ÔöÇÔöÇ
+-- ── Todos los WorkPlans activos + con piezas activas (SIN filtro de fecha) ──
 AllActivePlans AS (
     SELECT
         wp.id_PayrollWorkPlan,
@@ -7690,7 +7361,7 @@ AllActivePlans AS (
       AND (@IdWorkgroup      IS NULL OR wp.id_workGroup      = @IdWorkgroup)
       AND (@IdContractor     IS NULL OR wg.id_contractor     = @IdContractor)
 ),
--- ÔöÇÔöÇ Fechas distintas por grupo para detectar r├ífagas ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+-- ── Fechas distintas por grupo para detectar ráfagas ────────────────────
 DistinctDates AS (
     SELECT DISTINCT id_Lot, id_Variety, id_SeasonActivity, d_packedDate
     FROM AllActivePlans
@@ -7704,7 +7375,7 @@ DateWithPrev AS (
         ) AS PrevDate
     FROM DistinctDates
 ),
--- ÔöÇÔöÇ Asignar BurstId: running SUM que incrementa al detectar un gap ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+-- ── Asignar BurstId: running SUM que incrementa al detectar un gap ──────
 BurstAssign AS (
     SELECT
         id_Lot, id_Variety, id_SeasonActivity, d_packedDate,
@@ -7719,13 +7390,13 @@ BurstAssign AS (
         ) AS BurstId
     FROM DateWithPrev
 ),
--- ÔöÇÔöÇ R├ífagas que tienen al menos 1 fecha dentro del rango solicitado ÔöÇÔöÇÔöÇÔöÇÔöÇ
+-- ── Ráfagas que tienen al menos 1 fecha dentro del rango solicitado ─────
 RelevantBursts AS (
     SELECT DISTINCT id_Lot, id_Variety, id_SeasonActivity, BurstId
     FROM BurstAssign
     WHERE d_packedDate >= @FechaInicial AND d_packedDate <= @FechaFinal
 ),
--- ÔöÇÔöÇ WorkPlans filtrados: solo los que pertenecen a una r├ífaga relevante ÔöÇ
+-- ── WorkPlans filtrados: solo los que pertenecen a una ráfaga relevante ─
 NormalizedPlans AS (
     SELECT
         ap.id_PayrollWorkPlan, ap.d_packedDate,
@@ -7744,7 +7415,7 @@ NormalizedPlans AS (
         AND rb.id_SeasonActivity = ba.id_SeasonActivity
         AND rb.BurstId           = ba.BurstId
 ),
--- ÔöÇÔöÇ Ordenar por surco dentro de cada r├ífaga ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+-- ── Ordenar por surco dentro de cada ráfaga ─────────────────────────────
 Ordered AS (
     SELECT
         ROW_NUMBER() OVER (
@@ -7763,7 +7434,7 @@ Ordered AS (
         MinLine, MaxLine, BurstId
     FROM NormalizedPlans
 ),
--- ÔöÇÔöÇ Combinar registros reales + filas sint├®ticas FALTANTE ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+-- ── Combinar registros reales + filas sintéticas FALTANTE ───────────────
 AllRows AS (
     -- Registros reales
     SELECT
@@ -7788,7 +7459,7 @@ AllRows AS (
 
     UNION ALL
 
-    -- Gap al inicio: primer registro arranca despu├®s de ExpectedMin
+    -- Gap al inicio: primer registro arranca después de ExpectedMin
     SELECT
         CAST(o.id_Lot AS CHAR(4)),
         CAST(o.id_Variety AS CHAR(2)),
@@ -7832,7 +7503,7 @@ AllRows AS (
 
     UNION ALL
 
-    -- Gap al final: ├║ltimo registro termina antes de ExpectedMax
+    -- Gap al final: último registro termina antes de ExpectedMax
     SELECT
         CAST(o.id_Lot AS CHAR(4)),
         CAST(o.id_Variety AS CHAR(2)),
@@ -7853,7 +7524,7 @@ AllRows AS (
     WHERE o.RowNum = o.TotalRows
       AND o.MaxLine < er.ExpectedMax
 )
--- ÔöÇÔöÇ Resultado final ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+-- ── Resultado final ─────────────────────────────────────────────────────
 SELECT
     ROW_NUMBER() OVER (
         ORDER BY
@@ -7912,6 +7583,7 @@ LEFT JOIN [dbo].[Pack_Variety] var ON var.id_variety = r.id_Variety;
 -- Usar ORDER BY RowOrder para obtener el orden correcto:
 -- SELECT * FROM dbo.ufn_ContinuidadSurcosWorkPlan('2026-02-16','2026-02-27', NULL, NULL, NULL, NULL, NULL, DEFAULT, DEFAULT)
 -- ORDER BY RowOrder;
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[ufn_ContinuidadTemporalPerformance]
@@ -7926,7 +7598,7 @@ CREATE OR ALTER FUNCTION [dbo].[ufn_ContinuidadTemporalPerformance]
 RETURNS TABLE
 AS
 RETURN
--- ÔöÇÔöÇ Registros activos en el rango ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+-- ── Registros activos en el rango ───────────────────────────────────────
 WITH ActiveRecords AS (
     SELECT
         pr.id_performanceRecord,
@@ -7948,7 +7620,7 @@ WITH ActiveRecords AS (
       AND (@IdWorkgroup  IS NULL OR pr.id_workgroup  = @IdWorkgroup)
       AND (@IdContractor IS NULL OR wg.id_contractor = @IdContractor)
 ),
--- ÔöÇÔöÇ Ordenar y calcular LAG/LEAD dentro de cada (workgroup, subdivision) ÔöÇ
+-- ── Ordenar y calcular LAG/LEAD dentro de cada (workgroup, subdivision) ─
 Ordered AS (
     SELECT
         -- Secuencia global dentro del grupo (workgroup, subdivision)
@@ -7965,7 +7637,7 @@ Ordered AS (
             PARTITION BY id_workgroup, c_subdivision
             ORDER BY d_record, d_timeIn
         ) AS PrevTimeOut,
-        -- Posici├│n dentro del d├¡a
+        -- Posición dentro del día
         ROW_NUMBER() OVER (
             PARTITION BY id_workgroup, c_subdivision, d_record
             ORDER BY d_timeIn
@@ -7980,7 +7652,7 @@ Ordered AS (
         n_beginLotLine, n_endLotLine
     FROM ActiveRecords
 ),
--- ÔöÇÔöÇ Clasificar cada registro ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+-- ── Clasificar cada registro ────────────────────────────────────────────
 Classified AS (
     SELECT
         o.*,
@@ -8021,7 +7693,7 @@ Classified AS (
         END AS Estatus
     FROM Ordered o
 ),
--- ÔöÇÔöÇ Unir registros reales + filas sint├®ticas GAP ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+-- ── Unir registros reales + filas sintéticas GAP ────────────────────────
 AllRows AS (
     -- Registros reales
     SELECT
@@ -8050,7 +7722,7 @@ AllRows AS (
 
     UNION ALL
 
-    -- 1) GAP inicio de jornada: primer registro del d├¡a empieza tarde
+    -- 1) GAP inicio de jornada: primer registro del día empieza tarde
     SELECT
         CAST(id_workgroup AS CHAR(2)),
         CAST(c_subdivision AS VARCHAR(1)),
@@ -8072,7 +7744,7 @@ AllRows AS (
 
     UNION ALL
 
-    -- 2) GAP mismo d├¡a: hueco entre registros consecutivos
+    -- 2) GAP mismo día: hueco entre registros consecutivos
     SELECT
         CAST(id_workgroup AS CHAR(2)),
         CAST(c_subdivision AS VARCHAR(1)),
@@ -8093,7 +7765,7 @@ AllRows AS (
 
     UNION ALL
 
-    -- 3) GAP fin de jornada: ├║ltimo registro del d├¡a termina antes de JornadaFin
+    -- 3) GAP fin de jornada: último registro del día termina antes de JornadaFin
     SELECT
         CAST(id_workgroup AS CHAR(2)),
         CAST(c_subdivision AS VARCHAR(1)),
@@ -8113,7 +7785,7 @@ AllRows AS (
     WHERE DaySeqNumDesc = 1
       AND d_timeOut < @JornadaFin
 ),
--- ÔöÇÔöÇ Filtrar GAP_SINTETICO cubiertos por otra subdivision del mismo workgroup ÔöÇ
+-- ── Filtrar GAP_SINTETICO cubiertos por otra subdivision del mismo workgroup ─
 FilteredRows AS (
     SELECT r.*
     FROM AllRows r
@@ -8129,7 +7801,7 @@ FilteredRows AS (
         )
     )
 )
--- ÔöÇÔöÇ Resultado final ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+-- ── Resultado final ─────────────────────────────────────────────────────
 SELECT
     ROW_NUMBER() OVER (
         ORDER BY r.id_workgroup, r.c_subdivision, r.d_record, r.d_timeIn,
@@ -8162,108 +7834,7 @@ LEFT JOIN [dbo].[Pack_Variety] var ON var.id_variety = r.id_variety;
 -- Usar ORDER BY RowOrder para obtener el orden correcto:
 -- SELECT * FROM dbo.ufn_ContinuidadTemporalPerformance('2026-02-16','2026-02-27', DEFAULT, DEFAULT, NULL, NULL)
 -- ORDER BY RowOrder;
-GO
 
-CREATE OR ALTER FUNCTION [dbo].[ufn_GetPackingAggregatesCombined] (@TargetDate DATE)
-RETURNS TABLE
-AS
-RETURN
-(
-    WITH cteSeason AS (
-         SELECT TOP (1)
-                sea.id_season,
-                ABS(DATEDIFF(DAY, sea.d_seasonBegins, @TargetDate)) AS diffDays,
-                DENSE_RANK() OVER (ORDER BY ABS(DATEDIFF(DAY, sea.d_seasonBegins, @TargetDate))) AS rnk
-         FROM Pack_BulkReception bulki
-         JOIN Pack_BulkReceptionLots bulkerl ON bulkerl.id_bulk = bulki.id_bulk
-         JOIN [var] ON [var].id_variety = bulkerl.id_variety
-         JOIN Pack_Crop crop ON crop.id_crop = [var].id_crop
-         JOIN Pack_Season sea ON sea.id_crop = crop.id_crop
-         WHERE bulki.d_harvested = @TargetDate
-         ORDER BY diffDays ASC
-    )
-    SELECT 
-        -- Totales de la tabla Pack_Pallet
-        (select count(id_pallet) from vw_PackedUniqueBoxUnionBackUp bx
-            where d_scan = @TargetDate
-            and id_pallet is not null
-            ) AS PalletBoxes,
-        (select sum(gtn.n_lbs) from vw_PackedUniqueBoxUnionBackUp bx
-            left join Pack_WorkPlan wpl on wpl.id_workPlan = bx.id_workPlan
-            left join Pack_GTIN gtn on gtn.id_GTIN = wpl.id_GTIN
-            where d_scan = @TargetDate
-            and id_pallet is not null) AS PalletPounds,
-         
-        -- Totales de la tabla Pack_BulkReception
-        (SELECT ISNULL(SUM(i_boxes), 0) 
-         FROM Pack_BulkReception 
-         WHERE d_harvested = @TargetDate) AS BulkBoxes,
-        (SELECT ISNULL(SUM(n_lbsNetPallet), 0) 
-         FROM Pack_BulkReception 
-         WHERE d_harvested = @TargetDate) AS BulkPounds,
-         
-        -- Seleccionar temporada m├ís cercana
-        s.id_season AS SeasonId,
-
-		-- C├ílculo de WorkedBoxes:
-        ISNULL(
-            (SELECT (i_receivedBoxes - i_carryoverBoxes)
-             FROM Pack_PackingHouseData 
-             WHERE id_workdayRecord = @TargetDate), 0
-        ) +
-        ISNULL(
-            (SELECT i_carryoverBoxes
-             FROM Pack_PackingHouseData 
-             WHERE id_workdayRecord = DATEADD(DAY, -1, @TargetDate)), 0
-        ) AS WorkedBoxes,
-        
-        -- C├ílculo de CarryoverPounds:
-        ISNULL(
-            (SELECT (n_receivedPounds - n_carryoverPounds)
-             FROM Pack_PackingHouseData 
-             WHERE id_workdayRecord = @TargetDate), 0
-        ) +
-        ISNULL(
-            (SELECT n_carryoverPounds
-             FROM Pack_PackingHouseData 
-             WHERE id_workdayRecord = DATEADD(DAY, -1, @TargetDate)), 0
-        ) AS WorkedPounds,
-
-         /*
-        -- C├ílculo de CarryoverBoxes:
-        ISNULL(
-            (SELECT (i_receivedBoxes - i_workedBoxes)
-             FROM Pack_PackingHouseData 
-             WHERE id_workdayRecord = @TargetDate), 0
-        ) +
-        ISNULL(
-            (SELECT i_carryoverBoxes
-             FROM Pack_PackingHouseData 
-             WHERE id_workdayRecord = DATEADD(DAY, -1, @TargetDate)), 0
-        ) AS CarryoverBoxes,
-        
-        -- C├ílculo de CarryoverPounds:
-        ISNULL(
-            (SELECT (n_receivedPounds - n_workedPounds)
-             FROM Pack_PackingHouseData 
-             WHERE id_workdayRecord = @TargetDate), 0
-        ) +
-        ISNULL(
-            (SELECT n_carryoverPounds
-             FROM Pack_PackingHouseData 
-             WHERE id_workdayRecord = DATEADD(DAY, -1, @TargetDate)), 0
-        ) AS CarryoverPounds,
-        */
-        -- C├ílculo de ConversionFactor
-        (SELECT CASE 
-                 WHEN n_packedPounds = 0 THEN 0 
-                 ELSE n_workedPounds / n_packedPounds 
-                END
-         FROM Pack_PackingHouseData
-         WHERE id_workdayRecord = @TargetDate) AS ConversionFactor
-    FROM cteSeason s
-    WHERE s.rnk = 1
-);
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[ufn_LibrasGranelPorLoteVariedadFecha]
@@ -8282,7 +7853,7 @@ RETURN
     lot.id_variety           AS CodeVariedad,
 	[var].v_shortName		 AS Variedad,
 	crp.v_nameCrop			 AS Cultivo,
-    -- Para devolver tambi├®n el valor de hect├íreas (opcional):
+    -- Para devolver también el valor de hectáreas (opcional):
     lot.n_ha                 AS Hectareas,           
 	(SUM(brol.n_lbs) 
       / NULLIF(lot.n_ha, 0))/18 AS Libras
@@ -8303,6 +7874,7 @@ RETURN
 	crp.v_nameCrop,
 	lot.n_ha
 );
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[ufn_LibrasPalletPorLoteVariedadFecha]
@@ -8321,9 +7893,9 @@ RETURN
     lot.id_variety           AS CodeVariedad,
 	[var].v_shortName		 AS Variedad,
 	crp.v_nameCrop			 AS Cultivo,
-    -- Para devolver tambi├®n el valor de hect├íreas (opcional):
+    -- Para devolver también el valor de hectáreas (opcional):
     lot.n_ha                 AS Hectareas,
-    -- Suma de libras dividida entre n_ha, evitando divisi├│n por cero:
+    -- Suma de libras dividida entre n_ha, evitando división por cero:
     (SUM(p.n_lbs) 
       / NULLIF(lot.n_ha, 0))/18  AS LibrasPorHa
   FROM dbo.Pack_Pallet    AS p
@@ -8344,8 +7916,9 @@ RETURN
     lot.id_variety,
 	[var].v_shortName,
 	crp.v_nameCrop,
-    lot.n_ha    -- al agrupar por n_ha, lo tomamos como valor ├║nico, no se suma
+    lot.n_ha    -- al agrupar por n_ha, lo tomamos como valor único, no se suma
 );
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[ufn_PackBulkAgregadoPorLote]
@@ -8384,6 +7957,7 @@ GROUP BY
     lot.v_nameLot,
     var.v_nameComercial,
     lot.n_ha;
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[ufn_RendimientosAgregadosPorContractor]
@@ -8463,37 +8037,38 @@ GROUP BY
     lot.v_nameLot,
     var.v_nameComercial;
 
--- IMPORTANTE: aplicar siempre ORDER BY al llamar la funci├│n (1┬░ actividad, 2┬░ variedad, 3┬░ contratista):
+-- IMPORTANTE: aplicar siempre ORDER BY al llamar la función (1° actividad, 2° variedad, 3° contratista):
 -- SELECT * FROM dbo.ufn_RendimientosAgregadosPorContractor('2026-02-01','2026-02-22')
 -- ORDER BY DRecordInicialLoteActividad, id_variety, LotVariedad, DRecordInicial, VNameContractor;
+
 GO
 
-CREATE OR ALTER -- ============================================================================
--- Funci├│n: ufn_RendimientosAgregadosPorVariedadActividad
--- Descripci├│n: Calcula el rendimiento por VARIEDAD y ACTIVIDAD dentro de un
+-- ============================================================================
+-- Función: ufn_RendimientosAgregadosPorVariedadActividad
+-- Descripción: Calcula el rendimiento por VARIEDAD y ACTIVIDAD dentro de un
 --              rango de fechas (temporada). Suma todas las plantas reportadas
 --              y todos los labor days de la variedad en esa actividad, y
 --              obtiene Rendimiento = SumaPlants / SumaLaborDays.
---              Equivale al c├ílculo por lote, pero agrupando toda la variedad.
+--              Equivale al cálculo por lote, pero agrupando toda la variedad.
 --
--- Par├ímetros:
+-- Parámetros:
 --   @FechaInicial     - Fecha inicial del rango (d_record >= @FechaInicial)
 --   @FechaFinal       - Fecha final del rango (d_record <= @FechaFinal)
---   @IdSeasonActivity - Opcional. Si se env├¡a, filtra una sola actividad.
+--   @IdSeasonActivity - Opcional. Si se envía, filtra una sola actividad.
 --
 -- Resultado:
 --   IdVariety       - id de la variedad (Payroll_PerformanceRecord.id_variety)
---   VNameVariety    - Nombre corto de la variedad (Pack_Variety.v_shortName; si est├í vac├¡o usa v_nameComercial)
+--   VNameVariety    - Nombre corto de la variedad (Pack_Variety.v_shortName; si está vacío usa v_nameComercial)
 --   IdSeasonActivity- id de la actividad
 --   VNameActivity   - Nombre de la actividad (Payroll_SeasonActivities)
 --   SumaPlants      - Suma de n_plants de todos los lotes/contratistas
 --   SumaLaborDays   - Suma de n_laborDays de todos los lotes/contratistas
---   Rendimiento     - SumaPlants / SumaLaborDays (plantas por d├¡a laboral)
+--   Rendimiento     - SumaPlants / SumaLaborDays (plantas por día laboral)
 -- ============================================================================
 -- Nota: SQL Server no permite ORDER BY dentro de funciones; ordenar al llamar.
 -- ============================================================================
 
-CREATE   FUNCTION dbo.ufn_RendimientosAgregadosPorVariedadActividad
+CREATE OR ALTER FUNCTION dbo.ufn_RendimientosAgregadosPorVariedadActividad
 (
     @FechaInicial     DATE,
     @FechaFinal       DATE,
@@ -8540,6 +8115,7 @@ GROUP BY
 -- Una sola actividad:
 -- SELECT * FROM dbo.ufn_RendimientosAgregadosPorVariedadActividad('2025-07-01','2026-06-30', 1)
 -- ORDER BY VNameVariety;
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[ufn_RendimientosAgregadosPorWorkGroup]
@@ -8602,24 +8178,25 @@ GROUP BY
     lot.v_nameLot,
     var.v_nameComercial;
 
--- IMPORTANTE: aplicar siempre ORDER BY al llamar la funci├│n (1┬░ actividad, 2┬░ variedad, 3┬░ cuadrilla):
+-- IMPORTANTE: aplicar siempre ORDER BY al llamar la función (1° actividad, 2° variedad, 3° cuadrilla):
 -- SELECT * FROM dbo.ufn_RendimientosAgregadosPorWorkGroup('2026-02-01','2026-02-22')
 -- ORDER BY DRecordInicialLoteActividad, id_variety, LotVariedad, DRecordInicial, VNameWorkGroup;
+
 GO
 
-CREATE OR ALTER -- ============================================================================
--- Funci├│n: ufn_RendimientosPorCuadrillaLoteVariedad
--- Descripci├│n: Calcula rendimientos por cuadrilla (workgroup) y lote/variedad
+-- ============================================================================
+-- Función: ufn_RendimientosPorCuadrillaLoteVariedad
+-- Descripción: Calcula rendimientos por cuadrilla (workgroup) y lote/variedad
 --              en el rango de fechas indicado. Cada registro se calcula con
---              su propia l├│gica; luego se agrupa por id_workgroup, id_lot, id_variety.
+--              su propia lógica; luego se agrupa por id_workgroup, id_lot, id_variety.
 --
--- Par├ímetros:
+-- Parámetros:
 --   @FechaInicial - Fecha inicial del rango (d_record >= @FechaInicial)
 --   @FechaFinal   - Fecha final del rango (d_record <= @FechaFinal)
 --
--- L├│gica de c├ílculo:
+-- Lógica de cálculo:
 --   n_plants:     SUM(n_actualPlants) de Grow_PlantsRowLot donde n_lotLine
---                 est├í entre n_beginLotLine y n_endLotLine del registro
+--                 está entre n_beginLotLine y n_endLotLine del registro
 --   n_hoursWorked: DTimeOut - DTimeIn, descontando hora de comida si aplica
 --                 (Conf_Parameters: id_typeParameter='05', id_parameter='003' inicio,
 --                  id_parameter='004' fin)
@@ -8627,7 +8204,7 @@ CREATE OR ALTER -- =============================================================
 --                 (Conf_Parameters: id_typeParameter='05', id_parameter='001')
 -- ============================================================================
 
-CREATE   FUNCTION [dbo].[ufn_RendimientosPorCuadrillaLoteVariedad]
+CREATE OR ALTER FUNCTION [dbo].[ufn_RendimientosPorCuadrillaLoteVariedad]
 (
     @FechaInicial DATE,
     @FechaFinal   DATE
@@ -8658,7 +8235,7 @@ CalcBase AS (
         p.lunch_start,
         p.lunch_end,
         p.hours_per_day,
-        -- n_plants: suma de n_actualPlants donde n_lotLine est├í en el rango
+        -- n_plants: suma de n_actualPlants donde n_lotLine está en el rango
         (
             SELECT ISNULL(SUM(g.n_actualPlants), 0)
             FROM [dbo].[Grow_PlantsRowLot] g
@@ -8694,6 +8271,7 @@ SELECT
     SUM(n_hoursWorked_calc / NULLIF(hours_per_day, 0)) AS NLaborDays
 FROM CalcBase
 GROUP BY id_workgroup, id_lot, id_variety;
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[f_getsem_sisuvex](
@@ -8706,24 +8284,24 @@ BEGIN
     DECLARE @ls_sem VARCHAR(2)
     DECLARE @ld_initem DATETIME
     
-    -- Buscar el per├¡odo que contiene la fecha
+    -- Buscar el período que contiene la fecha
     SELECT TOP 1 
         @ls_sem = c_sequence_per,
         @ld_initem = d_startDate_per
     FROM dbo.Payroll_AttendancePeriod (NOLOCK)
     WHERE @ad_fecha BETWEEN d_startDate_per AND d_endDate_per
-        AND (@id_season IS NULL OR id_season = @id_season OR id_season IS NULL)
+        AND (@id_season IS NULL OR id_period = @id_season OR id_period IS NULL)
         AND c_active = '1'
     ORDER BY d_startDate_per DESC
     
-    -- Si no se encuentra per├¡odo, retornar NULL o calcular basado en fecha
+    -- Si no se encuentra período, retornar NULL o calcular basado en fecha
     IF @ls_sem IS NULL
     BEGIN
         -- Fallback: calcular semana basada en fecha de inicio de temporada
-        -- Similar a la l├│gica de f_getsem_fectem
+        -- Similar a la lógica de f_getsem_fectem
         SELECT TOP 1 @ld_initem = d_startDate_per
         FROM dbo.Payroll_AttendancePeriod (NOLOCK)
-        WHERE (@id_season IS NULL OR id_season = @id_season OR id_season IS NULL)
+        WHERE (@id_season IS NULL OR id_period = @id_season OR id_period IS NULL)
             AND c_active = '1'
         ORDER BY d_startDate_per ASC
         
@@ -8732,7 +8310,7 @@ BEGIN
             DECLARE @ln_sem INT
             SET @ln_sem = ((DATEDIFF(day, @ld_initem, @ad_fecha) / 7) + 1)
             
-            -- Asegurar que sea de 2 d├¡gitos
+            -- Asegurar que sea de 2 dígitos
             IF @ln_sem < 10
                 SET @ls_sem = '0' + CAST(@ln_sem AS VARCHAR(1))
             ELSE IF @ln_sem <= 99
@@ -8748,6 +8326,7 @@ BEGIN
     
     RETURN @ls_sem
 END
+
 GO
 
 /* =====================================================================
@@ -8840,6 +8419,7 @@ BEGIN
 
     RETURN CAST(ROUND(@v, 2) AS numeric(12,2));
 END
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[fn_CalculoFestivo]
@@ -8857,7 +8437,7 @@ BEGIN
         @Resultado DECIMAL(11,2) = 0;
 
     -- =========================
-    -- OBTENER M├ìNIMOS
+    -- OBTENER MÍNIMOS
     -- =========================
 
     IF @TipoFestivo = 'TRABAJADO'
@@ -8881,7 +8461,7 @@ BEGIN
     END
 
     -- =========================
-    -- COMPARACI├ôN
+    -- COMPARACIÓN
     -- =========================
 
     SET @Resultado =
@@ -8896,6 +8476,7 @@ BEGIN
     RETURN ISNULL(@Resultado,0);
 
 END
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[fn_CleanSpecialCharacters] (@input NVARCHAR(MAX))
@@ -8918,6 +8499,7 @@ BEGIN
 
     RETURN @output;
 END;
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[fn_salary_sorteador]
@@ -8949,12 +8531,12 @@ BEGIN
         @Resultado DECIMAL(11,2) = 0,
         @CodigoSorteador VARCHAR(20);
 
-    -- Obtiene el c├│digo del sorteador (igual que tu funci├│n original)
+    -- Obtiene el código del sorteador (igual que tu función original)
     SELECT @CodigoSorteador = LTRIM(RTRIM(v_valueParameters))
     FROM dbo.Conf_Parameters
     WHERE id_typeParameter = '02' AND id_parameter = '010';
 
-    -- Precios y m├¡nimos (igual que ten├¡as)
+    -- Precios y mínimos (igual que tenías)
     SELECT @PrecioTN = TRY_CAST(v_valueParameters AS DECIMAL(11,2))
     FROM dbo.Conf_Parameters WHERE id_typeParameter = '02' AND id_parameter = '005';
 
@@ -8967,19 +8549,19 @@ BEGIN
     SELECT @MinExtra = TRY_CAST(v_valueParameters AS DECIMAL(11,2))
     FROM dbo.Conf_Parameters WHERE id_typeParameter = '01' AND id_parameter = '002';
 
-    -- Libras por l├¡nea
+    -- Libras por línea
     SELECT @LbsN = SUM(n_poundsnormaltime), @LbsE = SUM(n_poundsOvertime)
     FROM dbo.Nom_ProductionTotal
     WHERE d_WorkDay = @Fecha AND id_productionLine = @idProductionLine;
 
-    -- Total empleados sorteador en l├¡nea
+    -- Total empleados sorteador en línea
     SELECT @Total = COUNT(DISTINCT id_employee)
     FROM dbo.Nom_AttendenceList
     WHERE d_attendence = @Fecha
       AND CAST(c_codigo_tab AS VARCHAR(20)) = @CodigoSorteador
       AND id_productionLine = @idProductionLine;
 
-    -- Descuento por tabla (vigencia por fecha y l├¡nea)
+    -- Descuento por tabla (vigencia por fecha y línea)
     SELECT @Descuento = ISNULL(SUM(TRY_CONVERT(INT, c_Quantity)), 0)
     FROM dbo.Nom_SorterDeductionPacking
     WHERE id_productionLine = @idProductionLine
@@ -8989,19 +8571,19 @@ BEGIN
     SET @Calc = ISNULL(@Total,0) - ISNULL(@Descuento,0);
     IF @Calc <= 0 SET @Calc = 1;
 
-    -- Horas extra l├¡nea
+    -- Horas extra línea
     SELECT @HorasExtra = SUM(d_overtime)
     FROM dbo.Nom_WorkTime
     WHERE d_workTime = @Fecha AND id_productionLine = @idProductionLine;
 
-    -- C├ílculos
+    -- Cálculos
     SET @Normal = (@LbsN * @PrecioTN) / @Calc;
     IF @Normal < @MinNormal SET @Normal = @MinNormal;
 
     SET @Extra = (@LbsE * @PrecioTE) / @Calc;
     IF @Extra < (@HorasExtra * @MinExtra) SET @Extra = (@HorasExtra * @MinExtra);
 
-    -- Domingo/7 d├¡as (igual que ten├¡as)
+    -- Domingo/7 días (igual que tenías)
     IF DATEPART(WEEKDAY,@Fecha) = 1
     BEGIN
         IF @Trabajo7Dias = 1
@@ -9020,6 +8602,7 @@ BEGIN
 
     RETURN ISNULL(@Resultado,0);
 END;
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[fn_validacion_semana_nomina]
@@ -9139,115 +8722,7 @@ VALUES
 RETURN;
 
 END
-GO
 
-CREATE OR ALTER PROC [dbo].[AAAsp_NomPackedUniqueBoxEmployeePerDay]
-    @idProductionLine char(3),
-    @dWorkTimeDay     datetime,
-    @PackedType       char(1) -- 1 = campo, 2 = empaque
-AS
-BEGIN
-    SET NOCOUNT ON;
-
-    ;WITH BoxData AS
-    (
-        SELECT
-            pub.id_employee,
-            CONCAT_WS(' ', emp.v_lastNamePat, emp.v_lastNameMat, emp.v_name) AS 'Nombre',
-            gtn.id_GTIN,
-            gtn.n_lbs,
-            CONCAT_WS(' ', CONCAT(con.v_nameContainer, CAST(gtn.n_lbs AS float)), gtn.v_preLabel, pre.v_namePresentation, gtn.v_postLabel, [var].v_nameComercial) AS 'Presentaci├│n',
-            wpl.id_size,
-            siz.v_sizeValue,
-            CAST(pub.d_scan + CAST(pub.c_scan AS datetime) AS datetime) AS d_scanDateTime,
-            wtm.d_dateHourEndNormal,
-            pps.id_price AS id_pricePerSize,
-            COALESCE(pps.id_price, gtn.id_price) AS id_priceEffective
-        FROM 
-            vw_PackedUniqueBoxUnionBackUp pub
-            LEFT JOIN Nom_Employees      emp ON emp.id_employee       = pub.id_employee
-            LEFT JOIN Pack_Pallet        pal ON pal.id_pallet         = pub.id_pallet
-            LEFT JOIN Pack_WorkPlan      wpl ON wpl.id_workPlan       = pub.id_workPlan
-            LEFT JOIN Pack_GTIN          gtn ON gtn.id_GTIN           = wpl.id_GTIN
-            LEFT JOIN Pack_Presentation  pre ON pre.id_presentation   = gtn.id_presentation
-            LEFT JOIN Pack_Container     con ON con.id_container      = gtn.id_container
-            LEFT JOIN Pack_Variety     [var] ON [var].id_variety      = gtn.id_variety
-            LEFT JOIN Pack_Size          siz ON siz.id_size           = wpl.id_size
-            -- uni├│n nueva: precio por GTIN + tama├▒o
-            LEFT JOIN Pack_PricePerSize  pps ON pps.id_GTIN = wpl.id_GTIN AND pps.id_size = wpl.id_size
-            -- precio efectivo final
-            LEFT JOIN Pack_Price         pri ON pri.id_price          = COALESCE(pps.id_price, gtn.id_price)
-            LEFT JOIN Nom_WorkTime       wtm ON wtm.id_ProductionLine = pub.id_productionLine
-            LEFT JOIN Nom_ProductionLine pln ON pln.id_productionLine = pub.id_productionLine
-        WHERE
-                pub.id_pallet IS NOT NULL
-            AND pub.id_productionLine = @idProductionLine
-            AND wtm.d_workTime = @dWorkTimeDay
-            AND CAST(pub.d_scan + CAST(pub.c_scan AS datetime) AS datetime) >= wtm.d_dateHourBeginNormal
-            AND CAST(pub.d_scan + CAST(pub.c_scan AS datetime) AS datetime) <= wtm.d_dateHourEndExtra
-    )
-    SELECT
-        bd.id_employee AS 'Empleado',
-        bd.Nombre AS 'Nombre',
-        bd.id_GTIN AS 'GTIN',
-        bd.n_lbs AS 'Libras',
-        --Presentaci├│n AS 'Presentaci├│n',
-        --CASE 
-        --    WHEN bd.id_pricePerSize IS NOT NULL THEN bd.v_sizeValue
-        --    ELSE NULL
-        --END AS 'Tama├▒o',
-        CONCAT_WS(' ', Presentaci├│n,    CASE 
-                                            WHEN bd.id_pricePerSize IS NOT NULL THEN bd.v_sizeValue
-                                            ELSE NULL
-                                        END)
-        AS 'Presentaci├│n',
-        
-        SUM(CASE 
-                WHEN bd.d_scanDateTime < bd.d_dateHourEndNormal THEN 1
-                ELSE 0
-            END) AS 'CajasN',
-
-        ISNULL(SUM(CASE 
-                WHEN bd.d_scanDateTime < bd.d_dateHourEndNormal 
-                    THEN CASE 
-                            WHEN @PackedType = '1' THEN pri.n_priceFieldNormal
-                            ELSE pri.n_priceFacilityNormal
-                         END
-                ELSE 0
-            END), 0) AS 'ImporteN',
-
-        SUM(CASE 
-                WHEN bd.d_scanDateTime >= bd.d_dateHourEndNormal THEN 1
-                ELSE 0
-            END) AS 'CajasE',
-
-        ISNULL(SUM(CASE 
-                WHEN bd.d_scanDateTime >= bd.d_dateHourEndNormal 
-                    THEN CASE 
-                            WHEN @PackedType = '1' THEN pri.n_priceFieldOver
-                            ELSE pri.n_priceFacilityOver
-                         END
-                ELSE 0
-            END), 0) AS 'ImporteE'
-    FROM BoxData bd
-    LEFT JOIN Pack_Price pri
-        ON pri.id_price = bd.id_priceEffective
-    GROUP BY
-        bd.id_employee, bd.Nombre, bd.id_GTIN, bd.n_lbs, bd.Presentaci├│n,
-        -- esto hace que solo los que s├¡ tienen precio especial por tama├▒o
-        -- se separen en una fila distinta
-        CASE 
-            WHEN bd.id_pricePerSize IS NOT NULL THEN bd.v_sizeValue
-            ELSE NULL
-        END
-    ORDER BY
-        bd.Nombre,
-        bd.id_GTIN,
-        CASE 
-            WHEN bd.id_pricePerSize IS NOT NULL THEN bd.v_sizeValue
-            ELSE NULL
-        END;
-END
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[SP_AND_LasRackPallet]
@@ -9273,6 +8748,7 @@ JOIN [var] ON gtn.id_variety = [var].id_variety
 
 WHERE gtn.id_GTIN = @program AND id_rack IS NOT NULL
 ORDER BY pal.d_update DESC
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[SP_AND_extractProgramFPallet]
@@ -9285,6 +8761,7 @@ SELECT gtn.id_GTIN FROM pal
 JOIN wpl ON wpl.id_workPlan = pal.id_workPlan
 JOIN gtn ON gtn.id_GTIN = wpl.id_GTIN
 WHERE pal.id_pallet = @pallet
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[SP_AND_extractProgramFRack]
@@ -9297,6 +8774,7 @@ SELECT gtn.id_GTIN FROM pal
 JOIN wpl ON wpl.id_workPlan = pal.id_workPlan
 JOIN gtn ON gtn.id_GTIN = wpl.id_GTIN
 WHERE LEFT(pal.id_rack,3) = @rack
+
 GO
 
 CREATE OR ALTER PROCEDURE  [dbo].[sp_ADDFestivo]
@@ -9338,6 +8816,7 @@ BEGIN
         GETDATE()
     )
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_ANDAssignProvider]
@@ -9356,6 +8835,7 @@ INSERT INTO dbo.Nom_FoodServed
 			@dinerProvider,
 			@active,
 			GETDATE())
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_ANDCountFoodRecords]
@@ -9366,6 +8846,7 @@ AS
 
 SELECT COUNT(c_codigo_emp) FROM Nom_FoodRegister
 WHERE c_codigo_emp = @employee and c_dinnertype=@segment and d_datetime = CAST( GETDATE() AS DATE)
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_ANDCountSegment]
@@ -9376,6 +8857,7 @@ AS
 
 SELECT Nom_FoodRegister.c_codigo_emp FROM Nom_FoodRegister
 WHERE c_codigo_emp = @employee AND c_dinnertype = @segment and d_datetime = CAST(GETDATE() AS DATE)
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_ANDEmployeeExists]
@@ -9385,6 +8867,7 @@ AS
 
 SELECT AgroSmart_SanAndres.dbo.nomempleados.c_codigo_emp FROM AgroSmart_SanAndres.dbo.nomempleados
 WHERE AgroSmart_SanAndres.dbo.nomempleados.c_codigo_emp = @employee
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_ANDEmployeeHasProvider]
@@ -9395,6 +8878,7 @@ AS
 	SELECT Nom_FoodServed.c_codigo_emp,Nom_DinerProvider.v_nameDinerProvider, Nom_DinerProvider.id_dinerProvider,Nom_FoodServed.c_active FROM[dbo].[Nom_FoodServed]
 	JOIN Nom_DinerProvider ON Nom_DinerProvider.id_dinerProvider = Nom_FoodServed.id_dinerProvider
 	WHERE c_codigo_emp = @employee
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_ANDEmployeeProviderRight]
@@ -9405,6 +8889,7 @@ AS
 
 	SELECT * FROM[dbo].[Nom_FoodServed]
 	WHERE c_codigo_emp = @employee AND id_dinerProvider = @dinerProvider
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_ANDFoodRecord]
@@ -9429,6 +8914,7 @@ VALUES
       ,@dinningHall
       ,(select convert(char(8),getdate(),108))
 	  ,@provider)
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AND_AddPallToManifest]
@@ -9457,6 +8943,7 @@ ELSE
 		  SET id_manifest =@manifest, id_rack = NULL, c_position = (@position +1), d_update = CAST(GETDATE() AS datetime2)
 		  WHERE id_pallet = @pallet
 	END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AND_AssignBoxToPallet]
@@ -9478,6 +8965,7 @@ UPDATE [dbo].[Pack_PackedBox]
       ,[id_pallet] = @pallet
       ,[userScanned] = @user
  WHERE id_packedBox = @box
+
 GO
 
 CREATE OR ALTER procedure [dbo].[sp_AND_AssignPallet]
@@ -9503,10 +8991,11 @@ ELSE
 			SET id_rack = @rack, d_update = CAST(GETDATE() AS datetime2), userUpdate = @user, id_manifest = NULL
 			WHERE id_pallet = @pallet
 	END
+
 GO
 
--- Revierte el escaneo de n├│mina: limpia id_employee, id_productionLine y campos de escaneo.
--- Solo aplica si id_pallet IS NULL (caja no estibada f├¡sicamente).
+-- Revierte el escaneo de nómina: limpia id_employee, id_productionLine y campos de escaneo.
+-- Solo aplica si id_pallet IS NULL (caja no estibada físicamente).
 CREATE OR ALTER PROCEDURE [dbo].[sp_AND_CleanBox]
     @id_uniqueBox CHAR(9)
 AS
@@ -9526,6 +9015,7 @@ BEGIN
 
     SELECT @@ROWCOUNT AS rows_affected
 END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_AND_GetProgramUniqueBox]
@@ -9538,6 +9028,7 @@ CREATE OR ALTER PROC [dbo].[sp_AND_GetProgramUniqueBox]
   JOIN Pack_GTIN ON Pack_GTIN.id_GTIN = Pack_WorkPlan.id_GTIN
 
   WHERE Pack_PackedUniqueBox.id_uniqueBox = @idbox
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_AND_GetProgramVP]
@@ -9550,6 +9041,7 @@ CREATE OR ALTER PROC [dbo].[sp_AND_GetProgramVP]
   JOIN Pack_GTIN ON Pack_GTIN.id_GTIN = Pack_WorkPlan.id_GTIN
 
  WHERE Pack_PackedUniqueBox.c_palletVirtual = @vpPallet
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AND_GetRackContent]
@@ -9569,6 +9061,7 @@ JOIN Pack_Presentation ON Pack_Presentation.id_presentation = Pack_GTIN.id_prese
 JOIN Pack_Distributor ON Pack_Distributor.id_distributor = Pack_GTIN.id_distributor
 
 WHERE LEFT(Pack_Pallet.id_rack,3) = @rack
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AND_ListBoxInPallet]
@@ -9583,6 +9076,7 @@ JOIN Nom_Employees ON Pack_PackedBox.c_codigo_emp = Nom_Employees.id_employee
 
 WHERE Pack_PackedBox.id_pallet = @pallet
 order by c_scanned DESC
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_AND_ListLastUniqueBoxes]
@@ -9599,6 +9093,7 @@ JOIN Pack_Presentation ON Pack_Presentation.id_presentation = Pack_GTIN.id_prese
 JOIN Pack_Size ON Pack_Size.id_size = Pack_WorkPlan.id_size
 
 ORDER BY Pack_PackedUniqueBox.d_scan DESC, Pack_PackedUniqueBox.c_scan DESC
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AND_ListLastUniqueBoxesByDate]
@@ -9621,6 +9116,7 @@ AS
     WHERE CONVERT(date, pub.d_scan) = @fecha
     ORDER BY pub.d_scan DESC,
     pub.c_scan DESC
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AND_ListManifestiNVENTORY]
@@ -9642,6 +9138,7 @@ JOIN dis ON gtn.id_distributor = dis.id_distributor
 
 WHERE id_manifest = @manifest
 ORDER BY Position DESC
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AND_ListRackInventory]
@@ -9669,6 +9166,7 @@ JOIN [var] ON gtn.id_variety = [var].id_variety
 
 WHERE LEFT(id_rack,3) = @rack
 ORDER BY id_rack DESC
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AND_ListStowBoxInPallet]
@@ -9686,6 +9184,7 @@ JOIN Pack_Presentation ON Pack_Presentation.id_presentation = Pack_GTIN.id_prese
 JOIN Pack_Size ON Pack_Size.id_size = Pack_WorkPlan.id_size
 WHERE Pack_PackedUniqueBox.c_palletVirtual = @pallet
 ORDER BY Pack_PackedUniqueBox.d_stow DESC
+
 GO
 
 CREATE OR ALTER procedure [dbo].[sp_AND_LoadPalletToMan]
@@ -9697,6 +9196,7 @@ AS
 UPDATE Pack_Pallet
 SET id_manifest = @manifest , id_rack = null
 WHERE id_pallet = @pallet
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AND_UpdatePallToManifest]
@@ -9727,6 +9227,7 @@ ELSE
 		  SET id_manifest =@manifest, id_rack = NULL, c_position = (@position +1), d_update = GETDATE(), userUpdate = @user
 		  WHERE id_pallet = @pallet
 	END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AND_newManifest]
@@ -9773,6 +9274,7 @@ INSERT INTO [dbo].[Pack_Manifest]
 
 SELECT Pack_Manifest.id_manifest FROM Pack_Manifest
 WHERE Pack_Manifest.id_manifest = @id
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_ANDgetIDDiningHall]
@@ -9781,6 +9283,7 @@ CREATE OR ALTER PROCEDURE [dbo].[sp_ANDgetIDDiningHall]
 AS
 
 SELECT Nom_DiningHall.id_dinningHall  FROM Nom_DiningHall WHERE v_nameDiningHall = @nameDiningHall
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_ANDgetIDProvider]
@@ -9790,6 +9293,7 @@ AS
 
 SELECT Nom_DiningHall.id_dinerProvider FROM Nom_DiningHall
 WHERE v_nameDiningHall = @nameHall
+
 GO
 
 /****** Script for SelectTopNRows command from SSMS  ******/
@@ -9810,6 +9314,7 @@ SELECT d_time, (select convert(char(8),getdate(),108)) as actualTime FROM (
 				  FROM SisUvex.dbo.Nom_FoodRegister
 				  WHERE c_codigo_emp = @employee AND d_datetime = CAST(GETDATE() AS DATE) AND c_dinnertype = @segmentTime
 				  ORDER BY d_time DESC) AS LASTRECORD
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_ANDnameEmployee]
@@ -9819,6 +9324,7 @@ AS
 
 SELECT CONCAT(v_name,' ', v_lastNamePat,' ',v_lastNameMat) FROM Nom_Employees
 WHERE id_employee = @codeEmp
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_ActualizarInventarioDesdeHistorial]
@@ -9865,7 +9371,7 @@ BEGIN
             i.i_quant = t.StockActual,
             i.d_dateInventory = GETDATE(),
             i.d_update = GETDATE(),
-            i.v_comments = 'Actualizado desde hist├│rico ' + FORMAT(GETDATE(), 'yyyy-MM-dd')
+            i.v_comments = 'Actualizado desde histórico ' + FORMAT(GETDATE(), 'yyyy-MM-dd')
         FROM Mat_Inventories i
         JOIN #TempStock t ON i.id_MatCatalog = t.id_MatCatalog;
         
@@ -9886,7 +9392,7 @@ BEGIN
             GETDATE(),
             id_MatCatalog,
             StockActual,
-            'Carga inicial desde hist├│rico',
+            'Carga inicial desde histórico',
             '1',
             SYSTEM_USER,
             GETDATE()
@@ -9932,6 +9438,7 @@ BEGIN
         RAISERROR('Error al actualizar inventario: %s', 16, 1, @ErrorMessage);
     END CATCH
 END;
+
 GO
 
 CREATE OR ALTER PROCEDURE sp_AddCatDepartament
@@ -9979,6 +9486,7 @@ BEGIN
 
     SELECT @id_department;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE sp_AddCsvGenerated
@@ -10031,6 +9539,7 @@ BEGIN
         @FechaNomina
     );
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE sp_AddEmployeeCostAplicador
@@ -10143,6 +9652,7 @@ BEGIN
         @id_employeeCost AS id_employeeCost,
         @@ROWCOUNT AS rowsAffected;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AddEmployeeWeeklyList]
@@ -10214,6 +9724,7 @@ BEGIN
     FROM dbo.Nom_Employees E
     WHERE E.id_employee = @id_employee;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE sp_AddNomCuadroCosto
@@ -10250,6 +9761,7 @@ BEGIN
 
     SELECT @id_lot;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AddNomSorterDeductionPacking]
@@ -10302,6 +9814,7 @@ BEGIN
 
     SELECT @id_Deduction AS id_Deduction;
 END;
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AddNomWorkGroup]
@@ -10349,6 +9862,7 @@ BEGIN
 
     SELECT @id_workGroup AS id_workGroup;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE dbo.sp_AddWorkGroupHorario
@@ -10388,6 +9902,7 @@ BEGIN
     FROM STRING_SPLIT(@id_workGroups, ',')
     WHERE LTRIM(RTRIM(value)) <> '';
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Add_WorkTimeConfig]
@@ -10486,6 +10001,7 @@ BEGIN
 
     SELECT SCOPE_IDENTITY() AS NewId;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE dbo.sp_AsignarEmpleadoCuadrilla
@@ -10565,6 +10081,7 @@ BEGIN
         THROW;
     END CATCH
 END;
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AstDriverNicknameUpsert]
@@ -10585,6 +10102,7 @@ BEGIN
         INSERT (id_driver, c_driverType, v_nickname, userCreate, d_create)
         VALUES (@id_driver, @c_driverType, @v_nickname, @userCreate, GETDATE());
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AstFuelDispatchAdd]
@@ -10619,6 +10137,7 @@ BEGIN
          @id_employee, @c_driverType,
          @userCreate, GETDATE());
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AstFuelDispatchDelete]
@@ -10629,6 +10148,7 @@ BEGIN
     DELETE FROM [dbo].[Ast_FuelingRecord]
     WHERE id_dieselRecord = @id_dieselRecord;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AstFuelingRecordUpdate]
@@ -10656,6 +10176,7 @@ BEGIN
         d_update          = GETDATE()
     WHERE id_dieselRecord = @id_dieselRecord;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AstFuelingShiftClose]
@@ -10680,6 +10201,7 @@ BEGIN
         d_update          = GETDATE()
     WHERE id_fuelingStationInvoice = @id_fuelingStationInvoice;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AstFuelingShiftDelete]
@@ -10693,6 +10215,7 @@ BEGIN
     DELETE FROM [dbo].[Ast_FuelingInvoiceRecord]
     WHERE id_fuelingStationInvoice = @id_fuelingStationInvoice;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AstFuelingShiftOpen]
@@ -10727,6 +10250,7 @@ BEGIN
          @id_employee, @n_levelStart, @n_counterStart,
          'O', @userCreate, GETDATE());
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AstFuelingShiftUpdate]
@@ -10757,6 +10281,7 @@ BEGIN
         d_update          = GETDATE()
     WHERE id_fuelingStationInvoice = @id_fuelingStationInvoice;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AstTankRefillAdd]
@@ -10791,6 +10316,7 @@ BEGIN
          @n_levelBefore, @n_levelAfter,
          @userCreate, GETDATE());
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AstVehicleActive]
@@ -10807,6 +10333,7 @@ BEGIN
         d_update   = GETDATE()
     WHERE id_vehicle = @id;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AstVehicleAdd]
@@ -10827,7 +10354,7 @@ BEGIN
 
     IF NOT EXISTS (SELECT 1 FROM Ast_VehicleType WHERE id_vehicleType = @idVehicleType)
     BEGIN
-        RAISERROR('Tipo de veh├¡culo no v├ílido.', 16, 1);
+        RAISERROR('Tipo de vehículo no válido.', 16, 1);
         RETURN;
     END
 
@@ -10838,7 +10365,7 @@ BEGIN
           AND v_ecoNumber = @ecoNumber
     )
     BEGIN
-        RAISERROR('Ya existe un veh├¡culo con ese n├║mero econ├│mico para este tipo.', 16, 1);
+        RAISERROR('Ya existe un vehículo con ese número económico para este tipo.', 16, 1);
         RETURN;
     END
 
@@ -10853,6 +10380,7 @@ BEGIN
 
     SELECT CAST(SCOPE_IDENTITY() AS INT) AS id_vehicle;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AstVehicleDelete]
@@ -10873,6 +10401,7 @@ BEGIN
         DELETE FROM Ast_Vehicle
         WHERE id_vehicle = @id;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AstVehicleModify]
@@ -10894,7 +10423,7 @@ BEGIN
 
     IF NOT EXISTS (SELECT 1 FROM Ast_VehicleType WHERE id_vehicleType = @idVehicleType)
     BEGIN
-        RAISERROR('Tipo de veh├¡culo no v├ílido.', 16, 1);
+        RAISERROR('Tipo de vehículo no válido.', 16, 1);
         RETURN;
     END
 
@@ -10906,7 +10435,7 @@ BEGIN
           AND id_vehicle <> @idVehicle
     )
     BEGIN
-        RAISERROR('Ya existe un veh├¡culo con ese n├║mero econ├│mico para este tipo.', 16, 1);
+        RAISERROR('Ya existe un vehículo con ese número económico para este tipo.', 16, 1);
         RETURN;
     END
 
@@ -10929,6 +10458,7 @@ BEGIN
     FROM Ast_Vehicle
     WHERE id_vehicle = @idVehicle;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AstVehicleTypeAdd]
@@ -10956,6 +10486,7 @@ BEGIN
     SET @id_out = SCOPE_IDENTITY();
     SELECT @id_out AS id_vehicleType;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AstVehicleTypeDelete]
@@ -10971,13 +10502,14 @@ BEGIN
           AND c_active = '1'
     )
     BEGIN
-        RAISERROR('No se puede eliminar: el tipo tiene veh├¡culos activos.', 16, 1);
+        RAISERROR('No se puede eliminar: el tipo tiene vehículos activos.', 16, 1);
         RETURN;
     END
 
     DELETE FROM Ast_VehicleType
     WHERE id_vehicleType = @id_vehicleType;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_AstVehicleTypeModify]
@@ -10998,7 +10530,7 @@ BEGIN
           AND id_vehicleType <> @id_vehicleType
     )
     BEGIN
-        RAISERROR('El prefijo ya est├í en uso.', 16, 1);
+        RAISERROR('El prefijo ya está en uso.', 16, 1);
         RETURN;
     END
 
@@ -11013,6 +10545,7 @@ BEGIN
 
     SELECT @id_vehicleType AS id_vehicleType;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_CalcularPagoFestivo]
@@ -11034,7 +10567,7 @@ BEGIN
         @Pago DECIMAL(10,2)
 
     -----------------------------------------
-    -- 2. OBTENER PAR├üMETROS
+    -- 2. OBTENER PARÁMETROS
     -----------------------------------------
     SELECT 
         @SalarioMinimo = MAX(CASE WHEN id_parameter = '007' THEN v_valueParameters END),
@@ -11056,11 +10589,11 @@ BEGIN
         END
 
     -----------------------------------------
-    -- 4. VALIDAR SI TRABAJ├ô
+    -- 4. VALIDAR SI TRABAJÓ
     -----------------------------------------
     SELECT @Trabajo = 
         CASE 
-            WHEN c_codigo_tab = 1505 THEN 1  -- ajusta seg├║n tu sistema
+            WHEN c_codigo_tab = 1505 THEN 1  -- ajusta según tu sistema
             ELSE 0 
         END
     FROM Nom_AttendenceList
@@ -11073,7 +10606,7 @@ BEGIN
     SET @HorasExtras = ISNULL(@HorasExtras, 0)
 
     -----------------------------------------
-    -- 6. C├üLCULO
+    -- 6. CÁLCULO
     -----------------------------------------
    SET @Pago =
     CASE 
@@ -11085,11 +10618,11 @@ BEGIN
         WHEN @EsFestivo = 1 AND @Trabajo = 0 THEN 
             (@SalarioMinimo * 1) + @HorasExtras
 
-        -- NO ES FESTIVO PERO TRABAJ├ô
+        -- NO ES FESTIVO PERO TRABAJÓ
         WHEN @EsFestivo = 0 AND @Trabajo = 1 THEN 
             (@SalarioMinimo * 1) + @HorasExtras
 
-        -- NO TRABAJ├ô
+        -- NO TRABAJÓ
         ELSE 0
     END
     -----------------------------------------
@@ -11102,6 +10635,7 @@ BEGIN
         @Trabajo AS Trabajo,
         @Pago AS PagoTotal
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE sp_CompararLotes
@@ -11132,6 +10666,7 @@ BEGIN
     WHERE SISUVEX.id_lot IS NULL;
 
 END;
+
 GO
 
 --3.- PROCEDIMIENTO CAMBIAR STATUS ACTIVO
@@ -11151,6 +10686,7 @@ CREATE OR ALTER PROC [dbo].[sp_ConfParametersActive]
 			id_parameter		= @id	AND
 			id_typeParameter	= @id2
 	END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_ConfParametersAdd]
@@ -11164,7 +10700,7 @@ CREATE OR ALTER PROC [dbo].[sp_ConfParametersAdd]
 	@dataType			VARCHAR(12)
 	AS
 	BEGIN
-	--A├æADIRLE EL SIGUIENTE ID DEPENDIENDO DEL TIPO
+	--AÑADIRLE EL SIGUIENTE ID DEPENDIENDO DEL TIPO
 		INSERT INTO Conf_Parameters
 			(
 				id_typeParameter,
@@ -11192,6 +10728,7 @@ CREATE OR ALTER PROC [dbo].[sp_ConfParametersAdd]
 		
 		SELECT * FROM Conf_Parameters WHERE id_parameter = @idParameter AND id_typeParameter = @idTypeParameter
 	END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_ConfParametersModify]
@@ -11227,6 +10764,7 @@ CREATE OR ALTER PROC [dbo].[sp_ConfParametersModify]
 
 		SELECT * FROM Conf_Parameters WHERE id_parameter = @idParameter AND id_typeParameter = @idTypeParameter
 	END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Conf_OperativeCycle]
@@ -11276,6 +10814,7 @@ BEGIN
         THROW;  
     END CATCH
 END;
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_ConsultaActividadesEmpleado]
@@ -11304,7 +10843,7 @@ BEGIN
 
 
     /* =========================================================
-       1. DETALLE DE ACTIVIDADES POR D├ìA
+       1. DETALLE DE ACTIVIDADES POR DÍA
        ========================================================= */
 
     ;WITH Nomina AS
@@ -11477,7 +11016,7 @@ BEGIN
 
 
     /* =========================================================
-       2. RESUMEN DE LA N├ôMINA
+       2. RESUMEN DE LA NÓMINA
        ========================================================= */
 
     ;WITH Nomina AS
@@ -11534,7 +11073,7 @@ BEGIN
 
 ;WITH Descuentos AS
 (
-    -- DESCUENTOS HIST├ôRICOS
+    -- DESCUENTOS HISTÓRICOS
     SELECT
         c_codigo_emp,
         c_secuencia_per,
@@ -11624,7 +11163,7 @@ ORDER BY
 
 
 /* =========================================================
-   5. SALDO PENDIENTE DE PR├ëSTAMOS
+   5. SALDO PENDIENTE DE PRÉSTAMOS
    ========================================================= */
 
 SELECT
@@ -11635,7 +11174,7 @@ SELECT
 
 FROM
 (
-    -- PR├ëSTAMOS DE LA SEMANA ACTUAL
+    -- PRÉSTAMOS DE LA SEMANA ACTUAL
     SELECT
         ISNULL(n_saldo_dxs, 0) AS SALDO
     FROM AgroSmart_SanAndres.dbo.nomdeduccionsemana
@@ -11646,7 +11185,7 @@ FROM
 
     UNION ALL
 
-    -- PR├ëSTAMOS HIST├ôRICOS
+    -- PRÉSTAMOS HISTÓRICOS
     SELECT
         ISNULL(n_saldo_dxs, 0) AS SALDO
     FROM AgroSmart_SanAndres.dbo.nomdeduccionsemana_hist
@@ -11658,6 +11197,7 @@ FROM
 ) P;
 
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_CopyEmployeesFromPreviousWeek]
@@ -11844,6 +11384,7 @@ BEGIN
 
     END CATCH
 END;
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_CorregirPackingSinTrabajo]
@@ -11873,7 +11414,7 @@ BEGIN
     IF @workedBoxes = 0
     BEGIN
         -----------------------------------------
-        --  SI HAY NEGATIVO ÔåÆ AJUSTAR PISO
+        --  SI HAY NEGATIVO → AJUSTAR PISO
         -----------------------------------------
         IF @workedPounds < 0
         BEGIN
@@ -11897,6 +11438,7 @@ BEGIN
         WHERE id_workdayRecord = @fecha;
     END
 END;
+
 GO
 
 CREATE OR ALTER PROCEDURE sp_DeleteCatDepartament
@@ -11913,6 +11455,7 @@ BEGIN
     WHERE id_department = @id_department;
 
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_DeleteFestivo]
@@ -11939,6 +11482,7 @@ BEGIN
     DELETE FROM dbo.Cat_Festivos
     WHERE id_festivo = @id_festivo;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_DeleteNomSorterDeductionPacking]
@@ -11966,6 +11510,7 @@ BEGIN
  
     SELECT @@ROWCOUNT AS rowsAffected;
 END;
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_DeleteNomWorkGroup]
@@ -11982,6 +11527,7 @@ BEGIN
         userUpdate = @userUpdate
     WHERE id_workGroup = @id_workGroup;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Delete_WorkGroup]
@@ -11998,6 +11544,7 @@ BEGIN
         d_update = GETDATE()
     WHERE id_workGroup = @id_workGroup;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE sp_Delete_WorkGroupTeamByGroup
@@ -12009,6 +11556,7 @@ BEGIN
     DELETE FROM Cat_WorkGroupTeam
     WHERE id_workGroup = @id_workGroup;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Delete_WorkTimeConfig]
@@ -12032,6 +11580,7 @@ BEGIN
     DELETE FROM dbo.WorkTimeConfig
     WHERE id_workTime = @IdWorkTime;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_EjecutarNominaGeneral]
@@ -12084,7 +11633,7 @@ BEGIN
 
 
         /* =========================================================
-           3. SALARIO M├ìNIMO
+           3. SALARIO MÍNIMO
            
            01 / 001
            ========================================================= */
@@ -12101,13 +11650,13 @@ BEGIN
         IF @SalarioMinimo IS NULL
         BEGIN
             THROW 50002,
-                  'No se encontr├│ el par├ímetro Salario M├¡nimo.',
+                  'No se encontró el parámetro Salario Mínimo.',
                   1;
         END;
 
 
         /* =========================================================
-           4. S├ëPTIMO D├ìA
+           4. SÉPTIMO DÍA
            
            01 / 007
            ========================================================= */
@@ -12124,7 +11673,7 @@ BEGIN
         IF @ValorSeptimoDia IS NULL
         BEGIN
             THROW 50003,
-                  'No se encontr├│ el par├ímetro S├®ptimo d├¡a.',
+                  'No se encontró el parámetro Séptimo día.',
                   1;
         END;
 
@@ -12138,7 +11687,7 @@ BEGIN
 
 
         /* =========================================================
-           6. 7 D├ìAS TRABAJADOS - DOMINGO
+           6. 7 DÍAS TRABAJADOS - DOMINGO
            
            01 / 018
            ========================================================= */
@@ -12155,7 +11704,7 @@ BEGIN
         IF @Valor7DiasDomingo IS NULL
         BEGIN
             THROW 50004,
-                  'No se encontr├│ el par├ímetro 7 D├¡as Trabajados - Domingo.',
+                  'No se encontró el parámetro 7 Días Trabajados - Domingo.',
                   1;
         END;
 
@@ -12178,7 +11727,7 @@ BEGIN
         IF @ValorPrimaDominical IS NULL
         BEGIN
             THROW 50005,
-                  'No se encontr├│ el par├ímetro Prima Dominical.',
+                  'No se encontró el parámetro Prima Dominical.',
                   1;
         END;
 
@@ -12201,7 +11750,7 @@ BEGIN
         IF @ValorFestivo IS NULL
         BEGIN
             THROW 50006,
-                  'No se encontr├│ el par├ímetro Festivo.',
+                  'No se encontró el parámetro Festivo.',
                   1;
         END;
 
@@ -12258,7 +11807,7 @@ BEGIN
 
 
             /* =====================================================
-               D├ìAS TRABAJADOS EN TODA LA SEMANA
+               DÍAS TRABAJADOS EN TODA LA SEMANA
                ===================================================== */
 
             (
@@ -12275,14 +11824,14 @@ BEGIN
             /* =====================================================
                INGRESOS
                
-               SE CALCULAN DESPU├ëS
+               SE CALCULAN DESPUÉS
                ===================================================== */
 
             0 AS IngresosExtras,
 
 
             /* =====================================================
-               SALARIO DEL D├ìA
+               SALARIO DEL DÍA
                ===================================================== */
 
             CASE
@@ -12292,7 +11841,7 @@ BEGIN
                    1. FESTIVO + SUELDO BASE
 
                    La actividad pertenece a Sueldos Bases
-                   y la fecha est├í en Cat_Festivos.
+                   y la fecha está en Cat_Festivos.
 
                    Toma:
                    n_HolidayBasePay
@@ -12353,13 +11902,13 @@ BEGIN
 
 
                 /* =================================================
-                   4. SUELDO BASE + D├ìA NORMAL
+                   4. SUELDO BASE + DÍA NORMAL
 
                    Viernes
-                   S├íbado
+                   Sábado
                    Lunes
                    Martes
-                   Mi├®rcoles
+                   Miércoles
                    Jueves
                    ================================================= */
 
@@ -12372,7 +11921,7 @@ BEGIN
 
 
                 /* =================================================
-                   5. DOMINGO + DIARIO + 7 D├ìAS
+                   5. DOMINGO + DIARIO + 7 DÍAS
 
                    Salario general + 220
                    ================================================= */
@@ -12411,7 +11960,7 @@ BEGIN
 
 
                 /* =================================================
-                   6. DOMINGO + DIARIO + 6 D├ìAS
+                   6. DOMINGO + DIARIO + 6 DÍAS
 
                    Salario general + 110.22
                    ================================================= */
@@ -12470,7 +12019,7 @@ BEGIN
 
 
         /* =========================================================
-           11. CONVERTIR LA SEMANA EN LOS 7 D├ìAS
+           11. CONVERTIR LA SEMANA EN LOS 7 DÍAS
            ========================================================= */
 
         CROSS APPLY
@@ -12486,7 +12035,7 @@ BEGIN
                 A.id_lot_vie
             ),
 
-            /* S├üBADO */
+            /* SÁBADO */
             (
                 DATEADD(DAY, 1, A.d_startDate_per),
                 A.c_sab,
@@ -12522,7 +12071,7 @@ BEGIN
                 A.id_lot_mar
             ),
 
-            /* MI├ëRCOLES */
+            /* MIÉRCOLES */
             (
                 DATEADD(DAY, 5, A.d_startDate_per),
                 A.c_mie,
@@ -12587,7 +12136,7 @@ BEGIN
            13. OBTENER SUELDOS DEL TABULADOR
 
            d_basesalary
-               = d├¡a normal
+               = día normal
 
            n_SeventhDayPay
                = domingo
@@ -12629,7 +12178,7 @@ BEGIN
         /* =========================================================
            15. OBTENER INGRESOS
            
-           Relaci├│n:
+           Relación:
 
            A.id_attendance
                  =
@@ -12669,7 +12218,7 @@ BEGIN
         /* =========================================================
            16. CALCULAR TOTAL
            
-           Salario del d├¡a + ingresos
+           Salario del día + ingresos
            ========================================================= */
 
         UPDATE #NominaDia
@@ -12716,6 +12265,7 @@ BEGIN
 
     END CATCH
 END;
+
 GO
 
 CREATE OR ALTER PROCEDURE dbo.sp_EmpleadosSinCuadrilla
@@ -12754,6 +12304,7 @@ BEGIN
 
     ORDER BY Codigo;
 END;
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_GenerateAttendancePeriods]
@@ -12871,6 +12422,7 @@ BEGIN
     FROM dbo.Payroll_AttendancePeriod
     WHERE id_period = @id_period;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE sp_GetActividadAnterior
@@ -12930,6 +12482,7 @@ BEGIN
             A.d_startDate_per
             AND A.d_endDate_per;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_GetActividadLoteDiaAnterior]
@@ -12943,7 +12496,7 @@ BEGIN
         id_employee,
 
         -- ==========================================
-        -- ACTIVIDAD DEL D├ìA
+        -- ACTIVIDAD DEL DÍA
         -- ==========================================
         CASE
             WHEN DATEDIFF(DAY, d_startDate_per, @fechaAnterior) = 0
@@ -12963,7 +12516,7 @@ BEGIN
         END AS id_activity,
 
         -- ==========================================
-        -- LOTE DEL D├ìA
+        -- LOTE DEL DÍA
         -- ==========================================
         CASE
             WHEN DATEDIFF(DAY, d_startDate_per, @fechaAnterior) = 0
@@ -12983,7 +12536,7 @@ BEGIN
         END AS id_lot,
 
         -- ==========================================
-        -- VARIEDAD DEL D├ìA
+        -- VARIEDAD DEL DÍA
         -- ==========================================
         CASE
             WHEN DATEDIFF(DAY, d_startDate_per, @fechaAnterior) = 0
@@ -13017,6 +12570,7 @@ BEGIN
             OR LTRIM(RTRIM(id_workGroup_jue)) = @id_workGroup
         );
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_GetAsistenciaRelojSemanal]
@@ -13045,7 +12599,7 @@ BEGIN
     ),
 
     -- ==========================================
-    -- D├ìAS DE LA SEMANA
+    -- DÍAS DE LA SEMANA
     -- ==========================================
     Dias AS
     (
@@ -13315,7 +12869,7 @@ BEGIN
         ) AS VIE,
 
         -- ======================================
-        -- S├üBADO
+        -- SÁBADO
         -- ======================================
         MAX(
             CASE
@@ -13375,7 +12929,7 @@ BEGIN
         ) AS MAR,
 
         -- ======================================
-        -- MI├ëRCOLES
+        -- MIÉRCOLES
         -- ======================================
         MAX(
             CASE
@@ -13387,7 +12941,7 @@ BEGIN
                         ELSE 'F'
                     END
             END
-        ) AS MI├ë,
+        ) AS MIÉ,
 
         -- ======================================
         -- JUEVES
@@ -13413,6 +12967,7 @@ BEGIN
         id_employee;
 
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_GetAsistenciaSemanal]
@@ -13452,6 +13007,7 @@ BEGIN
       AND d_startDate_per = @d_startDate_per
       AND d_endDate_per = @d_endDate_per;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_GetAttendanceByWeek]
@@ -13480,12 +13036,13 @@ BEGIN
             ON a.id_employee     = e.idEmployee
     WHERE  a.id_workGroup    = @id_workGroup
        AND a.c_semana_cp     = @c_sequence_per
-       AND (@id_season IS NULL OR p.id_season = @id_season OR p.id_season IS NULL)
+       AND (@id_season IS NULL OR p.id_period = @id_season OR p.id_period IS NULL)
     ORDER BY
         ISNULL(e.nPairNumber, '99'),
         e.vName,
         a.d_attendance_date;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_GetAvailableWeeks]
@@ -13499,12 +13056,13 @@ BEGIN
         d_startDate_per,
         d_endDate_per,
         v_name_per,
-        id_season
+        id_period AS id_season
     FROM dbo.Payroll_AttendancePeriod (NOLOCK)
-    WHERE (@id_season IS NULL OR id_season = @id_season)
+    WHERE (@id_season IS NULL OR id_period = @id_season)
         AND c_active = '1'
-    ORDER BY d_startDate_per DESC -- M├ís recientes primero
+    ORDER BY d_startDate_per DESC -- Más recientes primero
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_GetClockInsBySchedule]
@@ -13550,7 +13108,7 @@ BEGIN
 
         entrada.PrimeraChecada AS [Primera Checada],
 
-        salida.UltimaChecada AS [├Ültima Checada]
+        salida.UltimaChecada AS [Última Checada]
 
     FROM EmpleadosFecha ef
 
@@ -13639,7 +13197,7 @@ BEGIN
 
     ) asignacion
 
-    -- 3. Determinar la cuadrilla que se utilizar├í
+    -- 3. Determinar la cuadrilla que se utilizará
     OUTER APPLY
     (
         SELECT
@@ -13661,7 +13219,7 @@ BEGIN
         ON cg.id_workGroup = ct.id_workGroup
         AND cg.active = 1
 
-    -- 5. Obtener primera checada seg├║n horario
+    -- 5. Obtener primera checada según horario
     OUTER APPLY
     (
         SELECT
@@ -13695,7 +13253,7 @@ BEGIN
 
     ) entrada
 
-    -- 6. Obtener ├║ltima checada seg├║n horario
+    -- 6. Obtener última checada según horario
     OUTER APPLY
     (
         SELECT
@@ -13736,6 +13294,7 @@ BEGIN
         ef.Fecha;
 
 END;
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_GetCuadrillasAsignadas]
@@ -13746,7 +13305,7 @@ BEGIN
 
     SELECT
         nw.id_workGroup AS ID,
-        nw.c_order AS [C├│digo],
+        nw.c_order AS [Código],
         nw.v_nameWorkGroup AS [Nombre de la cuadrilla]
     FROM Cat_WorkGroupTeam wt
     INNER JOIN Nom_WorkGroup nw
@@ -13761,6 +13320,7 @@ BEGIN
         nw.c_order,
         nw.id_workGroup;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_GetDgvGrupos]
@@ -13779,6 +13339,7 @@ BEGIN
     WHERE active = 1
     ORDER BY id_workGroup;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_GetEmployeeAttendenceWeeklyCAL]
@@ -13809,7 +13370,7 @@ BEGIN
         WG.v_nameWorkGroup AS Cuadrilla,
 
         -- ==========================================
-        -- C├ôDIGO + NOMBRE DE LA ACTIVIDAD
+        -- CÓDIGO + NOMBRE DE LA ACTIVIDAD
         -- ==========================================
         CASE
             WHEN A.c_codigo_tab IS NOT NULL
@@ -13826,7 +13387,7 @@ BEGIN
         END AS Actividad,
 
         -- ==========================================
-        -- C├ôDIGO + NOMBRE DEL LOTE
+        -- CÓDIGO + NOMBRE DEL LOTE
         -- ==========================================
         CASE
             WHEN L.c_codigo_lot IS NOT NULL
@@ -13848,7 +13409,7 @@ BEGIN
         ON E.id_employee = D.id_employee
 
     -- ==========================================
-    -- GENERAR LOS 7 D├ìAS
+    -- GENERAR LOS 7 DÍAS
     -- ==========================================
     CROSS APPLY
     (
@@ -13863,7 +13424,7 @@ BEGIN
 
         SELECT
             DATEADD(DAY, 1, @d_startDate_per),
-            'S├üBADO',
+            'SÁBADO',
             D.id_workGroup_sab,
             D.id_activity_sab,
             D.id_lot_sab
@@ -13899,7 +13460,7 @@ BEGIN
 
         SELECT
             DATEADD(DAY, 5, @d_startDate_per),
-            'MI├ëRCOLES',
+            'MIÉRCOLES',
             D.id_workGroup_mie,
             D.id_activity_mie,
             D.id_lot_mie
@@ -13962,6 +13523,7 @@ BEGIN
         X.Fecha;
 
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_GetEmployeeCAL]
@@ -13987,7 +13549,7 @@ BEGIN
         D.id_activity_vie AS Actividad_Vie,
         D.id_lot_vie AS Lote_Vie,
 
-        -- S├üBADO
+        -- SÁBADO
         D.id_workGroup_sab AS Cuadrilla_Sab,
         D.id_activity_sab AS Actividad_Sab,
         D.id_lot_sab AS Lote_Sab,
@@ -14007,7 +13569,7 @@ BEGIN
         D.id_activity_mar AS Actividad_Mar,
         D.id_lot_mar AS Lote_Mar,
 
-        -- MI├ëRCOLES
+        -- MIÉRCOLES
         D.id_workGroup_mie AS Cuadrilla_Mie,
         D.id_activity_mie AS Actividad_Mie,
         D.id_lot_mie AS Lote_Mie,
@@ -14043,6 +13605,7 @@ BEGIN
         E.v_lastNameMat,
         E.v_name;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_GetEmployeeWeeklyList]
@@ -14090,6 +13653,7 @@ BEGIN
         E.v_lastNameMat,
         E.v_name;
 END;
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_GetEmployeesWorkGroupByWeek]
@@ -14125,6 +13689,7 @@ BEGIN
         E.v_lastNameMat,
         E.v_name;
 END;
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_GetEstadoDeCuadrillas]
@@ -14431,6 +13996,7 @@ BEGIN
 
     OPTION (MAXRECURSION 1000);
 END;
+
 GO
 
 CREATE OR ALTER PROCEDURE sp_GetInfoCierreSemana
@@ -14442,13 +14008,14 @@ BEGIN
     SET NOCOUNT ON;
 
     SELECT
-        p.id_season,
+        p.id_period AS id_season,
         p.c_sequence_per,
         p.d_startDate_per,
         p.d_endDate_per
     FROM Payroll_AttendancePeriod p
     WHERE @Fecha BETWEEN p.d_startDate_per AND p.d_endDate_per;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_GetInfoNomina]
@@ -14479,6 +14046,7 @@ BEGIN
         WHERE Fecha = @Fecha;
     END
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_GetInfoPTI]
@@ -14539,6 +14107,7 @@ JOIN Pack_Crop ON Pack_Crop.id_crop = Pack_Variety.id_crop
 WHERE Pack_WorkPlan.id_workPlan = @WorkPlan AND Pack_WorkPlan.d_workDay = CAST(@workDay AS datetime2)
 
 RETURN
+
 GO
 
 CREATE OR ALTER PROCEDURE sp_ReporteNominaDiaria_Esparrago
@@ -14564,6 +14133,7 @@ BEGIN
     ORDER BY CodigoActividad;
 
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE dbo.sp_GetReporteNominaDiaria_Uva
@@ -14589,6 +14159,7 @@ BEGIN
     WHERE Fecha = @Fecha
     ORDER BY CodigoActividad, NombreCompleto;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE sp_GetWorkGroupById
@@ -14610,6 +14181,7 @@ BEGIN
     FROM Cat_WorkGroup
     WHERE id_workGroup = @id_workGroup;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_GetWorkGroupHorarios]
@@ -14620,7 +14192,7 @@ BEGIN
     SELECT
         wg.workGroupName AS [Grupo de horario],
 
-        nw.c_order AS [C├│digo],
+        nw.c_order AS [Código],
 
         RIGHT(
             '000' + CAST(wgt.id_workTeam AS VARCHAR(3)),
@@ -14656,6 +14228,7 @@ BEGIN
         nw.c_order,
         wgt.id_workTeam;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE sp_GetWorkGroups
@@ -14670,6 +14243,7 @@ BEGIN
     WHERE active = 1
     ORDER BY id_workGroup;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_GetWorkGroupsDisponibles]
@@ -14679,7 +14253,7 @@ BEGIN
 
     SELECT
         nw.id_workGroup AS ID,
-        nw.c_order AS [C├│digo],
+        nw.c_order AS [Código],
         nw.v_nameWorkGroup AS [Nombre de la cuadrilla]
     FROM dbo.Nom_WorkGroup nw
     WHERE nw.c_active = 1
@@ -14698,6 +14272,7 @@ BEGIN
         nw.c_order,
         nw.id_workGroup;
 END;
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Grow_Stage]
@@ -14754,6 +14329,7 @@ BEGIN
         THROW;  
     END CATCH
 END;
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_GuardarActividadLoteCuadrilla]
@@ -14774,7 +14350,7 @@ BEGIN
     SET NOCOUNT ON;
 
     -- ==========================================
-    -- CONVERTIR VAC├ìOS A NULL
+    -- CONVERTIR VACÍOS A NULL
     -- ==========================================
 
     SET @id_activity = NULLIF(LTRIM(RTRIM(@id_activity)), '');
@@ -14814,7 +14390,7 @@ BEGIN
     )
     BEGIN
         RAISERROR(
-            'La combinaci├│n de Actividad, Lote y Variedad no es v├ílida.',
+            'La combinación de Actividad, Lote y Variedad no es válida.',
             16,
             1
         );
@@ -14853,7 +14429,7 @@ BEGIN
 
 
     -- ==========================================
-    -- S├üBADO
+    -- SÁBADO
     -- ==========================================
 
     ELSE IF @dia = 'sab'
@@ -14969,7 +14545,7 @@ BEGIN
 
 
     -- ==========================================
-    -- MI├ëRCOLES
+    -- MIÉRCOLES
     -- ==========================================
 
     ELSE IF @dia = 'mie'
@@ -15027,13 +14603,13 @@ BEGIN
 
 
     -- ==========================================
-    -- D├ìA NO V├üLIDO
+    -- DÍA NO VÁLIDO
     -- ==========================================
 
     ELSE
     BEGIN
         RAISERROR(
-            'El d├¡a proporcionado no es v├ílido.',
+            'El día proporcionado no es válido.',
             16,
             1
         );
@@ -15041,89 +14617,7 @@ BEGIN
         RETURN;
     END
 END;
-GO
 
-CREATE OR ALTER PROCEDURE [dbo].[sp_GuardarLibrasProductionLine]
-    @dWorkTimeDay DATE
-AS
-BEGIN
-    SET NOCOUNT ON;
-
-    MERGE dbo.Nom_ProductionTotal AS destino
-    USING
-    (
-        SELECT
-            pub.id_productionLine,
-            @dWorkTimeDay AS d_WorkDay,
-
-            -- Libras tiempo normal
-            SUM(
-                CASE 
-                    WHEN FechaHora >= wtm.d_dateHourBeginNormal
-                     AND FechaHora <  wtm.d_dateHourEndNormal
-                    THEN gtn.n_lbs
-                    ELSE 0
-                END
-            ) AS n_poundsnormaltime,
-
-            -- Libras tiempo extra
-            SUM(
-                CASE 
-                    WHEN FechaHora >= wtm.d_dateHourEndNormal
-                     AND FechaHora <= wtm.d_dateHourEndExtra
-                    THEN gtn.n_lbs
-                    ELSE 0
-                END
-            ) AS n_poundsOvertime
-
-        FROM
-        (
-            SELECT *,
-                DATEADD(
-                    SECOND,
-                    DATEDIFF(SECOND, '00:00:00', c_scan),
-                    CAST(d_scan AS datetime)
-                ) AS FechaHora
-            FROM vw_PackedUniqueBoxUnionBackUp
-            WHERE id_pallet IS NOT NULL
-        ) pub
-
-        LEFT JOIN Pack_WorkPlan wpl 
-            ON wpl.id_workPlan = pub.id_workPlan
-
-        LEFT JOIN Pack_GTIN gtn 
-            ON gtn.id_GTIN = wpl.id_GTIN
-
-        INNER JOIN Nom_WorkTime wtm 
-            ON wtm.id_ProductionLine = pub.id_productionLine
-           AND CAST(wtm.d_workTime AS DATE) = @dWorkTimeDay
-
-        GROUP BY
-            pub.id_productionLine
-    ) AS origen
-
-    ON destino.id_productionLine = origen.id_productionLine
-   AND destino.d_WorkDay        = origen.d_WorkDay
-
-    WHEN MATCHED THEN
-        UPDATE SET
-            destino.n_poundsnormaltime = origen.n_poundsnormaltime,
-            destino.n_poundsOvertime   = origen.n_poundsOvertime
-
-    WHEN NOT MATCHED THEN
-        INSERT (
-            id_productionLine,
-            d_WorkDay,
-            n_poundsnormaltime,
-            n_poundsOvertime
-        )
-        VALUES (
-            origen.id_productionLine,
-            origen.d_WorkDay,
-            origen.n_poundsnormaltime,
-            origen.n_poundsOvertime
-        );
-END;
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Hist_EndSeason]
@@ -15147,7 +14641,7 @@ BEGIN
 		SET @idCropSeasonClose	= (SELECT id_crop FROM Pack_Season WHERE id_season = @idSeasonClose);
 
 	BEGIN TRY
-	-- Iniciar la transacci├│n
+	-- Iniciar la transacción
         BEGIN TRANSACTION;
 
 
@@ -15176,7 +14670,7 @@ BEGIN
         pal.d_packed AS 'Fecha',
         pal.c_active AS 'Activo',
         gtn.id_GTIN AS 'GTIN',
-        wpl.id_size AS 'Tama├▒o',
+        wpl.id_size AS 'Tamaño',
         wpl.id_lot AS 'Lote',
         wpl.id_workGroup AS 'Cuadrilla',
         pal.id_manifest AS 'Manifiesto',
@@ -15290,7 +14784,7 @@ BEGIN
         ubx.d_scan AS 'Fecha scan',
         ubx.c_scan AS 'Hora scan',
         gtn.id_GTIN AS 'GTIN',
-        wpl.id_size AS 'Tama├▒o',
+        wpl.id_size AS 'Tamaño',
         wpl.id_lot AS 'Lote',
         wpl.id_workGroup AS 'Cuadrilla',
         ubx.id_productionLine AS 'Banda'
@@ -15395,12 +14889,12 @@ BEGIN
 		d_Update		= @dateUpdate
 	WHERE id_crop = @idCropSeasonClose
 
-	-- Si todo fue exitoso, confirmar transacci├│n
+	-- Si todo fue exitoso, confirmar transacción
         COMMIT TRANSACTION;
 
 		END TRY
     BEGIN CATCH
-        -- Si ocurre un error, deshacer transacci├│n y mostrar error
+        -- Si ocurre un error, deshacer transacción y mostrar error
         ROLLBACK TRANSACTION;
 		
 		 -- Capturar detalles del error
@@ -15415,6 +14909,7 @@ BEGIN
     END CATCH;
 
 END;
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_ImprimirActividadesSemanal]
@@ -15506,6 +15001,7 @@ BEGIN
         E.v_name;
 
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Insert_WorkGroup]
@@ -15567,6 +15063,7 @@ BEGIN
         GETDATE()
     );
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_JalarActividadSemanaAnterior]
@@ -15606,12 +15103,13 @@ BEGIN
          OR id_workGroup_jue = @id_workGroup
       );
 END
+
 GO
 
 -- sp_Kot_AssignFreightContainer ---------------------------------------------
---  Asigna una caja (+ su l├¡nea de transporte) al manifiesto actual.
---  @force = 1 ÔåÆ reasigna aunque otro manifiesto abierto la est├® usando.
---  Requiere que el manifiesto est├® abierto y lockeado por @user.
+--  Asigna una caja (+ su línea de transporte) al manifiesto actual.
+--  @force = 1 → reasigna aunque otro manifiesto abierto la esté usando.
+--  Requiere que el manifiesto esté abierto y lockeado por @user.
 CREATE OR ALTER PROCEDURE [dbo].[sp_Kot_AssignFreightContainer]
     @idManifest CHAR(5),
     @idFreight  CHAR(3),
@@ -15633,7 +15131,7 @@ BEGIN
         )
         BEGIN
             ROLLBACK;
-            RAISERROR('Manifiesto %s no est├í bloqueado por %s o est├í cerrado.', 16, 1, @idManifest, @user);
+            RAISERROR('Manifiesto %s no está bloqueado por %s o está cerrado.', 16, 1, @idManifest, @user);
             RETURN;
         END
 
@@ -15647,7 +15145,7 @@ BEGIN
         IF @otherManifest IS NOT NULL AND @force = 0
         BEGIN
             ROLLBACK;
-            RAISERROR('La caja %s ya est├í asignada al manifiesto %s.', 16, 2, @idFreight, @otherManifest);
+            RAISERROR('La caja %s ya está asignada al manifiesto %s.', 16, 2, @idFreight, @otherManifest);
             RETURN;
         END
 
@@ -15660,7 +15158,7 @@ BEGIN
         IF @idTransportLine IS NULL
         BEGIN
             ROLLBACK;
-            RAISERROR('Caja %s no existe o est├í inactiva.', 16, 3, @idFreight);
+            RAISERROR('Caja %s no existe o está inactiva.', 16, 3, @idFreight);
             RETURN;
         END
 
@@ -15688,6 +15186,7 @@ BEGIN
         THROW;
     END CATCH
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Kot_AssignPallet]
@@ -15742,6 +15241,7 @@ BEGIN
         'RACK', @rack, @from_rack, 'ASIGNACION'
     )
 END
+
 GO
 
 -- sp_Kot_CloseManifest ------------------------------------------------------
@@ -15774,15 +15274,16 @@ BEGIN
        AND c_open      = '1';
 
     IF @@ROWCOUNT = 0
-        RAISERROR('Manifiesto %s no existe o ya est├í cerrado.', 16, 2, @idManifest);
+        RAISERROR('Manifiesto %s no existe o ya está cerrado.', 16, 2, @idManifest);
 END
+
 GO
 
 -- sp_Kot_ExtractManifestMeta ------------------------------------------------
 --  Snapshot completo del manifiesto para el header de la pantalla, con:
 --  - Todos los campos de cabecera.
 --  - Conteos de pallets y cajas activas.
---  - c_locked (bit): 1 si el lock est├í vigente (<6 min), 0 si libre/zombie.
+--  - c_locked (bit): 1 si el lock está vigente (<6 min), 0 si libre/zombie.
 CREATE OR ALTER PROCEDURE [dbo].[sp_Kot_ExtractManifestMeta]
     @idManifest    CHAR(5),
     @zombieMinutes INT = 6
@@ -15830,6 +15331,7 @@ BEGIN
       FROM dbo.Pack_Manifest m
      WHERE m.id_manifest = @idManifest;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Kot_ExtractProgramFPallet]
@@ -15842,6 +15344,7 @@ SELECT gtn.id_GTIN FROM pal
 JOIN wpl ON wpl.id_workPlan = pal.id_workPlan
 JOIN gtn ON gtn.id_GTIN = wpl.id_GTIN
 WHERE pal.id_pallet = @pallet
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Kot_ExtractProgramFRack]
@@ -15852,14 +15355,15 @@ FROM pal
 JOIN wpl ON wpl.id_workPlan = pal.id_workPlan
 JOIN gtn ON gtn.id_GTIN = wpl.id_GTIN
 WHERE LEFT(pal.id_rack,3) = @rack
+
 GO
 
 /* ============================================================================
-   SECCI├ôN 2 ┬À Lecturas
+   SECCIÓN 2 · Lecturas
 ============================================================================ */
 
 -- sp_Kot_FetchFreightByEcoNumber --------------------------------------------
---  Dado un v_ecoNumber escaneado, regresa la caja de trailer + su l├¡nea de
+--  Dado un v_ecoNumber escaneado, regresa la caja de trailer + su línea de
 --  transporte, ambos deben estar activos. Regresa 0 o 1 fila.
 CREATE OR ALTER PROCEDURE [dbo].[sp_Kot_FetchFreightByEcoNumber]
     @ecoNumber VARCHAR(15)
@@ -15883,6 +15387,7 @@ BEGIN
        AND fc.c_active    = '1'
        AND tl.c_active    = '1';
 END
+
 GO
 
 -- sp_Kot_FindOpenManifestByFreight ------------------------------------------
@@ -15908,17 +15413,18 @@ BEGIN
        AND c_active            = '1'
      ORDER BY d_create DESC;
 END
+
 GO
 
 -- 2. sp_Kot_FindOpenManifestByUser ---------------------------------------------
 --
---  Busca el manifiesto m├ís reciente que:
---    ÔÇó Sea del tipo (prefijo) indicado.
---    ÔÇó Est├® abierto (c_open = '1') y activo (c_active = '1').
---    ÔÇó Est├® claimado por @user (scanUser = @user).
+--  Busca el manifiesto más reciente que:
+--    • Sea del tipo (prefijo) indicado.
+--    • Esté abierto (c_open = '1') y activo (c_active = '1').
+--    • Esté claimado por @user (scanUser = @user).
 --
 --  Usado por la app justo antes de crear un manifiesto nuevo, para evitar que
---  el usuario deje manifiestos vac├¡os o semivac├¡os olvidados.
+--  el usuario deje manifiestos vacíos o semivacíos olvidados.
 --
 --  Devuelve 0 o 1 fila: idManifest, dCreate, palletCount, idMarket.
 CREATE OR ALTER PROCEDURE [dbo].[sp_Kot_FindOpenManifestByUser]
@@ -15945,16 +15451,17 @@ BEGIN
      GROUP BY m.id_manifest, m.d_create, m.id_Market
      ORDER BY m.d_create DESC;
 END
+
 GO
 
 /* ============================================================================
-   SECCI├ôN 0 ┬À Helper interno
+   SECCIÓN 0 · Helper interno
 
    Se llama desde sp_Kot_AddPallToManifest y sp_Kot_RemovePalletFromManifest
-   despu├®s de haber tocado Pack_Pallet.
+   después de haber tocado Pack_Pallet.
    - Recalcula id_grower a partir del set distinto de id_variety.
    - Resuelve Pack_ManifestTemplates y aplica agencias/ciudades/consignee.
-   - Respeta ediciones manuales v├¡a COALESCE (la plantilla s├│lo rellena NULLs).
+   - Respeta ediciones manuales vía COALESCE (la plantilla sólo rellena NULLs).
 ============================================================================ */
 CREATE OR ALTER PROCEDURE [dbo].[sp_Kot_Internal_RecalcManifestDerived]
     @idManifest CHAR(5),
@@ -15964,9 +15471,9 @@ BEGIN
     SET NOCOUNT ON;
 
     -- 1. Nuevo id_grower derivado:
-    --    Regla A: todas las varieties con id_grower NULL ÔåÆ NULL.
-    --    Regla B: exactamente un id_grower distinto no-NULL ÔåÆ ese.
-    --    Regla C: dos o m├ís id_grower no-NULL distintos ÔåÆ NULL (mixto).
+    --    Regla A: todas las varieties con id_grower NULL → NULL.
+    --    Regla B: exactamente un id_grower distinto no-NULL → ese.
+    --    Regla C: dos o más id_grower no-NULL distintos → NULL (mixto).
     DECLARE @newGrower CHAR(2);
 
     ;WITH palletVarieties AS (
@@ -16011,7 +15518,7 @@ BEGIN
              WHERE id_distributor = @idDistributor
                AND id_grower      = @newGrower;
 
-        -- Intento 2: plantilla gen├®rica (id_grower NULL)
+        -- Intento 2: plantilla genérica (id_grower NULL)
         IF @tplUSAgency IS NULL AND @tplMXAgency IS NULL AND @tplCrossCity IS NULL
            AND @tplDestCity IS NULL AND @tplConsignee IS NULL
             SELECT TOP 1 @tplUSAgency  = id_USAgencyTrade,
@@ -16023,7 +15530,7 @@ BEGIN
              WHERE id_distributor = @idDistributor
                AND id_grower IS NULL;
 
-        -- Intento 3: cualquier plantilla del distribuidor (por orden de creaci├│n)
+        -- Intento 3: cualquier plantilla del distribuidor (por orden de creación)
         IF @tplUSAgency IS NULL AND @tplMXAgency IS NULL AND @tplCrossCity IS NULL
            AND @tplDestCity IS NULL AND @tplConsignee IS NULL
             SELECT TOP 1 @tplUSAgency  = id_USAgencyTrade,
@@ -16037,8 +15544,8 @@ BEGIN
     END
 
     -- 3. Aplicar grower + plantilla.
-    --    COALESCE hace que la plantilla s├│lo rellene NULLs: si el usuario
-    --    edit├│ manualmente alg├║n campo, ese valor se respeta.
+    --    COALESCE hace que la plantilla sólo rellene NULLs: si el usuario
+    --    editó manualmente algún campo, ese valor se respeta.
     UPDATE dbo.Pack_Manifest
        SET id_grower         = @newGrower,
            id_USAgencyTrade  = COALESCE(id_USAgencyTrade,  @tplUSAgency),
@@ -16050,6 +15557,7 @@ BEGIN
            d_update          = GETDATE()
      WHERE id_manifest = @idManifest;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Kot_LastRackAvailable]
@@ -16082,6 +15590,7 @@ BEGIN
     FROM UltimosVacios
     ORDER BY rn
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Kot_LastRacks]
@@ -16119,6 +15628,7 @@ BEGIN
     WHERE rp.rn = 1
       AND rp.id_rack <> mr.max_rack_total
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Kot_ListRackInventory]
@@ -16150,16 +15660,17 @@ RIGHT JOIN Pack_Rack rack ON rack.id_rack = pal.id_rack
 
 WHERE LEFT(rack.id_rack,3) = @rack
 ORDER BY rack.id_rack DESC
+
 GO
 
--- 1. sp_Kot_LockManifest (reemplaza la versi├│n de Hito B) ----------------------
+-- 1. sp_Kot_LockManifest (reemplaza la versión de Hito B) ----------------------
 --
---  L├│gica de concesi├│n:
---    ÔÇó scanUser IS NULL          ÔåÆ conceder libremente.
---    ÔÇó scanUser = @user          ÔåÆ ya m├¡o; refrescar d_Scanned (idempotente).
---    ÔÇó scanUser = otro AND @force = 1 ÔåÆ takeover forzado (solo admins deben
+--  Lógica de concesión:
+--    • scanUser IS NULL          → conceder libremente.
+--    • scanUser = @user          → ya mío; refrescar d_Scanned (idempotente).
+--    • scanUser = otro AND @force = 1 → takeover forzado (solo admins deben
 --      pasar force=1 desde la app).
---    ÔÇó scanUser = otro AND @force = 0 ÔåÆ RECHAZAR (ya no hay zombie timeout).
+--    • scanUser = otro AND @force = 0 → RECHAZAR (ya no hay zombie timeout).
 --
 --  El SP devuelve: granted, takeover, previousUser, previousHeartbeat.
 --  Si granted = 0, la app muestra el mensaje de "en uso por @previousUser".
@@ -16196,12 +15707,12 @@ BEGIN
     IF @isOpen = '0'
     BEGIN
         ROLLBACK;
-        RAISERROR('Manifiesto %s est├í cerrado.', 16, 2, @idManifest);
+        RAISERROR('Manifiesto %s está cerrado.', 16, 2, @idManifest);
         RETURN;
     END
 
-    -- Conceder lock solo si: libre, ya m├¡o, o forzado (admin takeover).
-    -- Ya NO hay zombie timeout: un lock ajeno sin @force = 0 ÔåÆ rechazado.
+    -- Conceder lock solo si: libre, ya mío, o forzado (admin takeover).
+    -- Ya NO hay zombie timeout: un lock ajeno sin @force = 0 → rechazado.
     IF @currentUser IS NULL
        OR @currentUser = @user
        OR @force = 1
@@ -16224,12 +15735,13 @@ BEGIN
            @currentUser AS previousUser,
            @lastBeat    AS previousHeartbeat;
 END
+
 GO
 
 -- sp_Kot_ManifestHeartbeat ---------------------------------------------------
 --  El cliente lo invoca cada 3 min mientras trabaja el manifiesto.
---  S├│lo refresca d_Scanned si sigue siendo el due├▒o y el manifiesto est├í abierto.
---  Devuelve alive (bit): 1 si el lock sigue vivo, 0 si se perdi├│.
+--  Sólo refresca d_Scanned si sigue siendo el dueño y el manifiesto está abierto.
+--  Devuelve alive (bit): 1 si el lock sigue vivo, 0 si se perdió.
 CREATE OR ALTER PROCEDURE [dbo].[sp_Kot_ManifestHeartbeat]
     @idManifest CHAR(5),
     @user       VARCHAR(12)
@@ -16245,6 +15757,7 @@ BEGIN
 
     SELECT CAST(CASE WHEN @@ROWCOUNT = 1 THEN 1 ELSE 0 END AS BIT) AS alive;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Kot_NewManifest]
@@ -16280,13 +15793,14 @@ BEGIN
         @market
     )
 
-    -- Ô£à CAMBIO AQU├ì: alias claro para usar en Kotlin
+    -- ✅ CAMBIO AQUÍ: alias claro para usar en Kotlin
     SELECT @id AS manifestId
 END
+
 GO
 
 /* ============================================================================
-   SECCI├ôN 3 ┬À Cambios de estado (s├│lo c_sysAdmin)
+   SECCIÓN 3 · Cambios de estado (sólo c_sysAdmin)
 ============================================================================ */
 
 -- sp_Kot_OpenManifest -------------------------------------------------------
@@ -16320,12 +15834,13 @@ BEGIN
        AND c_open      = '0';
 
     IF @@ROWCOUNT = 0
-        RAISERROR('Manifiesto %s no existe o ya est├í abierto.', 16, 2, @idManifest);
+        RAISERROR('Manifiesto %s no existe o ya está abierto.', 16, 2, @idManifest);
 END
+
 GO
 
 -- sp_Kot_ReleaseManifest -----------------------------------------------------
---  Libera el lock. S├│lo act├║a si el usuario es el due├▒o actual.
+--  Libera el lock. Sólo actúa si el usuario es el dueño actual.
 --  Devuelve released (bit).
 CREATE OR ALTER PROCEDURE [dbo].[sp_Kot_ReleaseManifest]
     @idManifest CHAR(5),
@@ -16341,6 +15856,7 @@ BEGIN
 
     SELECT CAST(CASE WHEN @@ROWCOUNT = 1 THEN 1 ELSE 0 END AS BIT) AS released;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Kot_ReorderManifest]
@@ -16352,10 +15868,10 @@ BEGIN
     ;WITH Reordered AS (
         SELECT
             id_pallet,
-            -- Agrupa por la posici├│n actual y comprime los huecos:
+            -- Agrupa por la posición actual y comprime los huecos:
             DENSE_RANK() OVER (
                 ORDER BY 
-                    -- Si c_position es num├®rico, lo casteas para ordenar correctamente
+                    -- Si c_position es numérico, lo casteas para ordenar correctamente
                     TRY_CAST(c_position AS INT)
             ) AS nueva_pos
         FROM Pack_Pallet
@@ -16367,6 +15883,7 @@ BEGIN
     INNER JOIN Reordered r
         ON p.id_pallet = r.id_pallet;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Kot_ReorderRack]
@@ -16447,6 +15964,7 @@ BEGIN
         SET @i += 1;
     END
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Kot_extractInfoFManifest]
@@ -16477,6 +15995,7 @@ LEFT JOIN pres ON pres.id_presentation = gtn.id_presentation
 WHERE man.id_manifest = @manifest
 
 ORDER BY c_position
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_LastPalletCreated]
@@ -16495,6 +16014,7 @@ JOIN Pack_GTIN ON Pack_GTIN.id_GTIN = Pack_WorkPlan.id_GTIN
 JOIN Pack_Presentation ON Pack_Presentation.id_presentation = Pack_GTIN.id_presentation
 
 ORDER BY id_pallet DESC
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_ModifyEmployeeWeeklyList]
@@ -16522,8 +16042,7 @@ BEGIN
         ' - ' +
         ISNULL(P.v_namePlace, '') AS LugarPago,
 
-        D.id_activity,
-        D.id_lot
+        D.id_activity
 
     FROM dbo.Nom_EmployeeAttendenceList D
 
@@ -16539,6 +16058,7 @@ BEGIN
       AND D.id_employee = @id_employee
       AND D.id_workGroup = @id_workGroup;
 END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_NomConceptAdd]
@@ -16577,6 +16097,7 @@ BEGIN
     -- Regresar el ID generado
     SELECT @id AS id_concept;
 END
+
 GO
 
 --PROCEDIMIENTO ELMINAR CONCEPTO
@@ -16591,9 +16112,10 @@ BEGIN
     DELETE FROM Nom_concept
     WHERE id_concept = @id_concept;
 
-    -- Confirmaci├│n
+    -- Confirmación
     SELECT @@ROWCOUNT AS rowsAffected;
 END
+
 GO
 
 ------------------------------------------------------
@@ -16617,9 +16139,10 @@ BEGIN
         v_userCreate = @userCreate
     WHERE id_concept = @id_concept;
 
-    -- Confirmar si se modific├│
+    -- Confirmar si se modificó
     SELECT @@ROWCOUNT AS rowsAffected;
 END
+
 GO
 
 ------------------------------------------
@@ -16655,6 +16178,7 @@ CREATE OR ALTER PROCEDURE[dbo].[sp_NomDiningHallAdd]
 
                 SELECT id_dinningHall FROM Nom_DiningHall WHERE id_dinningHall = @id
             END
+
 GO
 
 ------------------------------------------------
@@ -16676,6 +16200,7 @@ BEGIN
     WHERE
         id_dinningHall = @id
 END
+
 GO
 
 -----------------------------------------
@@ -16692,6 +16217,7 @@ AS
 
 	WHERE
 		id_dinningHall = @id
+
 GO
 
 ----------------------------------------
@@ -16708,6 +16234,7 @@ AS
 
 	WHERE
 		id_dinningHall = @id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_NomEmployeesExecute]
@@ -16778,7 +16305,7 @@ BEGIN
     SET @user = NULLIF(LTRIM(RTRIM(@user)), '');
     SET @active = NULLIF(LTRIM(RTRIM(@active)), '');
 
-    /* ========================= A├æADIR ========================= */
+    /* ========================= AÑADIR ========================= */
     IF UPPER(@action) = 'ADD'
     BEGIN
         INSERT INTO Nom_Employees
@@ -16921,6 +16448,7 @@ BEGIN
         SELECT * FROM Nom_Employees WHERE id_employee = @id;
     END
 END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_NomPackedBoxEmployeePerDay]
@@ -16937,7 +16465,7 @@ AS
 		CONCAT_WS(' ', emp.v_lastNamePat, emp.v_lastNameMat, emp.v_name) AS 'Nombre',
 		gtn.id_GTIN AS 'GTIN',
 		gtn.n_lbs AS 'Libras',
-		CONCAT_WS(' ', CONCAT(con.v_nameContainer, CAST(gtn.n_lbs AS float)), gtn.v_preLabel, pre.v_namePresentation, gtn.v_postLabel, [var].v_nameComercial) AS 'Presentaci├│n',
+		CONCAT_WS(' ', CONCAT(con.v_nameContainer, CAST(gtn.n_lbs AS float)), gtn.v_preLabel, pre.v_namePresentation, gtn.v_postLabel, [var].v_nameComercial) AS 'Presentación',
 		SUM(IIF(pbx.d_scanned  < wtm.d_dateHourEndNormal,
 			1, 0)) AS 'CajasN',
 		ISNULL(SUM(IIF(pbx.d_scanned < wtm.d_dateHourEndNormal,
@@ -16973,110 +16501,7 @@ AS
 		CONCAT_WS(' ', emp.v_lastNamePat, emp.v_lastNameMat, emp.v_name)
 	ORDER BY
 		CONCAT_WS(' ', emp.v_lastNamePat, emp.v_lastNameMat, emp.v_name)
-GO
 
-CREATE OR ALTER PROC [dbo].[sp_NomPackedUniqueBoxEmployeePerDay]
-    @idProductionLine char(3),
-    @dWorkTimeDay     datetime,
-    @PackedType       char(1) -- 1 = campo, 2 = empaque
-AS
-BEGIN
-    SET NOCOUNT ON;
-
-    ;WITH BoxData AS
-    (
-        SELECT
-            pub.id_employee,
-            CONCAT_WS(' ', emp.v_lastNamePat, emp.v_lastNameMat, emp.v_name) AS 'Nombre',
-            gtn.id_GTIN,
-            gtn.n_lbs,
-            CONCAT_WS(' ', CONCAT(con.v_nameContainer, CAST(gtn.n_lbs AS float)), gtn.v_preLabel, pre.v_namePresentation, gtn.v_postLabel, [var].v_nameComercial) AS 'Presentaci├│n',
-            wpl.id_size,
-            siz.v_sizeValue,
-            CAST(pub.d_scan + CAST(pub.c_scan AS datetime) AS datetime) AS d_scanDateTime,
-            wtm.d_dateHourEndNormal,
-            pps.id_price AS id_pricePerSize,
-            COALESCE(pps.id_price, gtn.id_price) AS id_priceEffective
-        FROM 
-            vw_PackedUniqueBoxUnionBackUp pub
-            LEFT JOIN Nom_Employees      emp ON emp.id_employee       = pub.id_employee
-            LEFT JOIN Pack_Pallet        pal ON pal.id_pallet         = pub.id_pallet
-            LEFT JOIN Pack_WorkPlan      wpl ON wpl.id_workPlan       = pub.id_workPlan
-            LEFT JOIN Pack_GTIN          gtn ON gtn.id_GTIN           = wpl.id_GTIN
-            LEFT JOIN Pack_Presentation  pre ON pre.id_presentation   = gtn.id_presentation
-            LEFT JOIN Pack_Container     con ON con.id_container      = gtn.id_container
-            LEFT JOIN Pack_Variety     [var] ON [var].id_variety      = gtn.id_variety
-            LEFT JOIN Pack_Size          siz ON siz.id_size           = wpl.id_size
-            -- uni├│n nueva: precio por GTIN + tama├▒o
-            LEFT JOIN Pack_PricePerSize  pps ON pps.id_GTIN = wpl.id_GTIN AND pps.id_size = wpl.id_size
-            -- precio efectivo final
-            LEFT JOIN Pack_Price         pri ON pri.id_price          = COALESCE(pps.id_price, gtn.id_price)
-            LEFT JOIN Nom_WorkTime       wtm ON wtm.id_ProductionLine = pub.id_productionLine
-            LEFT JOIN Nom_ProductionLine pln ON pln.id_productionLine = pub.id_productionLine
-        WHERE
-                pub.id_pallet IS NOT NULL
-            AND pub.id_productionLine = @idProductionLine
-            AND wtm.d_workTime = @dWorkTimeDay
-            AND CAST(pub.d_scan + CAST(pub.c_scan AS datetime) AS datetime) >= wtm.d_dateHourBeginNormal
-            AND CAST(pub.d_scan + CAST(pub.c_scan AS datetime) AS datetime) <= wtm.d_dateHourEndExtra
-    )
-    SELECT
-        bd.id_employee AS 'Empleado',
-        bd.Nombre AS 'Nombre',
-        bd.id_GTIN AS 'GTIN',
-        bd.n_lbs AS 'Libras',
-        CONCAT_WS(' ', Presentaci├│n,    CASE 
-                                            WHEN bd.id_pricePerSize IS NOT NULL THEN bd.v_sizeValue
-                                            ELSE NULL
-                                        END)
-        AS 'Presentaci├│n',
-        
-        SUM(CASE 
-                WHEN bd.d_scanDateTime < bd.d_dateHourEndNormal THEN 1
-                ELSE 0
-            END) AS 'CajasN',
-
-        ISNULL(SUM(CASE 
-                WHEN bd.d_scanDateTime < bd.d_dateHourEndNormal 
-                    THEN CASE 
-                            WHEN @PackedType = '1' THEN pri.n_priceFieldNormal
-                            ELSE pri.n_priceFacilityNormal
-                         END
-                ELSE 0
-            END), 0) AS 'ImporteN',
-
-        SUM(CASE 
-                WHEN bd.d_scanDateTime >= bd.d_dateHourEndNormal THEN 1
-                ELSE 0
-            END) AS 'CajasE',
-
-        ISNULL(SUM(CASE 
-                WHEN bd.d_scanDateTime >= bd.d_dateHourEndNormal 
-                    THEN CASE 
-                            WHEN @PackedType = '1' THEN pri.n_priceFieldOver
-                            ELSE pri.n_priceFacilityOver
-                         END
-                ELSE 0
-            END), 0) AS 'ImporteE'
-    FROM BoxData bd
-    LEFT JOIN Pack_Price pri
-        ON pri.id_price = bd.id_priceEffective
-    GROUP BY
-        bd.id_employee, bd.Nombre, bd.id_GTIN, bd.n_lbs, bd.Presentaci├│n,
-        -- esto hace que solo los que s├¡ tienen precio especial por tama├▒o
-        -- se separen en una fila distinta
-        CASE 
-            WHEN bd.id_pricePerSize IS NOT NULL THEN bd.v_sizeValue
-            ELSE NULL
-        END
-    ORDER BY
-        bd.Nombre,
-        bd.id_GTIN,
-        CASE 
-            WHEN bd.id_pricePerSize IS NOT NULL THEN bd.v_sizeValue
-            ELSE NULL
-        END;
-END
 GO
 
 --==PROCEDIMIENTOS PARA UN SOFT CRUD (SIN MOVERLE A LOS VALORES DE LA BD SAN ANDRES)
@@ -17094,7 +16519,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    /* ========================= A├æADIR ========================= */
+    /* ========================= AÑADIR ========================= */
     IF UPPER(@action) = 'MODIFY'
     BEGIN
         UPDATE Nom_PlacePayment
@@ -17138,6 +16563,7 @@ BEGIN
         SELECT * FROM Nom_PlacePayment WHERE id_placePayment = @id;
     END
 END
+
 GO
 
 --PROCEDIMIENTO CRUD TIPO DE ASISTENCIA
@@ -17199,6 +16625,7 @@ BEGIN
         SELECT * FROM Nom_AttendanceType WHERE id_attendanceType = @id;
     END
 END
+
 GO
 
 --PROCEDIMIENTO PARA GUARDAR LAS INASISTENCIAS EN LA TABLA Nom_Attendance_AS
@@ -17239,6 +16666,7 @@ BEGIN
     SELECT * FROM Nom_Attendance_AS
     WHERE id_employee = @idEmployee AND CAST(d_attendance AS date) = @date;
 END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_Nom_AttendenceListAdd]
@@ -17315,6 +16743,7 @@ BEGIN
 	WHERE id_employee = @idEmployee
 
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Nom_Deductions_Delete]
@@ -17346,6 +16775,7 @@ BEGIN
         )
         AND RTRIM(id_Deductions) = RTRIM(@id_Deductions);
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Nom_Deductions_Insert]
@@ -17455,6 +16885,7 @@ BEGIN
     END
 
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Nom_Deductions_Update]
@@ -17492,6 +16923,7 @@ BEGIN
         AND RTRIM(id_Deductions) =
             RTRIM(@id_DeductionsOriginal);
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Nom_DinerProviderAddDL]
@@ -17504,7 +16936,7 @@ BEGIN
 		DECLARE @CopiadoCorrectamente BIT = 0;
 		DECLARE @Actualizado BIT = 0;
 
-		-- Iniciar transacci├│n
+		-- Iniciar transacción
 		BEGIN TRY
 			BEGIN TRANSACTION;
 
@@ -17584,7 +17016,7 @@ BEGIN
             THROW; -- Relanzar el error para que sea manejado en el bloque externo
         END CATCH;
 
-        -- Hacer commit o rollback de la transacci├│n seg├║n los resultados
+        -- Hacer commit o rollback de la transacción según los resultados
         IF @CopiadoCorrectamente = 1 AND @Actualizado = 1
         BEGIN
             COMMIT TRANSACTION;
@@ -17595,11 +17027,12 @@ BEGIN
         END;
     END TRY
     BEGIN CATCH
-        -- Manejar errores generales aqu├¡ si es necesario
-        PRINT 'Error: ' + ERROR_MESSAGE(); -- Mensaje de error para depuraci├│n
+        -- Manejar errores generales aquí si es necesario
+        PRINT 'Error: ' + ERROR_MESSAGE(); -- Mensaje de error para depuración
     END CATCH;
 
 END;
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Nom_DiningHallAddDL]
@@ -17613,7 +17046,7 @@ SET XACT_ABORT ON; -- Habilitar XACT_ABORT
     DECLARE @CopiadoCorrectamente BIT = 0;
     DECLARE @Actualizado BIT = 0;
 
-    -- Iniciar transacci├│n
+    -- Iniciar transacción
     BEGIN TRY
         BEGIN TRANSACTION;
 
@@ -17683,7 +17116,7 @@ SET XACT_ABORT ON; -- Habilitar XACT_ABORT
             THROW; -- Relanzar el error para que sea manejado en el bloque externo
         END CATCH;
 
-        -- Hacer commit o rollback de la transacci├│n seg├║n los resultados
+        -- Hacer commit o rollback de la transacción según los resultados
         IF @CopiadoCorrectamente = 1 AND @Actualizado = 1
         BEGIN
             COMMIT TRANSACTION;
@@ -17694,10 +17127,11 @@ SET XACT_ABORT ON; -- Habilitar XACT_ABORT
         END;
     END TRY
     BEGIN CATCH
-        -- Manejar errores generales aqu├¡ si es necesario
-        PRINT 'Error: ' + ERROR_MESSAGE(); -- Mensaje de error para depuraci├│n
+        -- Manejar errores generales aquí si es necesario
+        PRINT 'Error: ' + ERROR_MESSAGE(); -- Mensaje de error para depuración
     END CATCH;
 END;
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Nom_EmployeesSinc]
@@ -17782,12 +17216,13 @@ BEGIN
         THROW;  
     END CATCH
 END;
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Nom_EmployeesSincDL]
 AS
 BEGIN
-    SET XACT_ABORT OFF; -- Para evitar cancelaciones autom├íticas
+    SET XACT_ABORT OFF; -- Para evitar cancelaciones automáticas
     BEGIN TRY
 	RETURN 0; 
 
@@ -18048,9 +17483,10 @@ BEGIN
     END TRY
     BEGIN CATCH
         PRINT 'Error: ' + ERROR_MESSAGE();
-        -- Puedes agregar logs aqu├¡ si deseas registrar errores por separado
+        -- Puedes agregar logs aquí si deseas registrar errores por separado
     END CATCH
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Nom_FoodRegister]
@@ -18061,7 +17497,7 @@ BEGIN
     BEGIN TRY
         BEGIN TRANSACTION;
 
-        -- Sincronizar todos los registros de la tabla local (SA) a la tabla hist├│rica (Hist)
+        -- Sincronizar todos los registros de la tabla local (SA) a la tabla histórica (Hist)
         INSERT INTO Hist_Nom_FoodRegister
         (
             id_foodRecord,
@@ -18091,7 +17527,7 @@ BEGIN
         FROM Nom_FoodRegister AS SA
         WHERE (SA.c_copiedValue IS NULL OR SA.c_copiedValue = 0);
 
-		-- Sincronizar registros de la tabla remota (DL) a la tabla hist├│rica (Hist)
+		-- Sincronizar registros de la tabla remota (DL) a la tabla histórica (Hist)
         INSERT INTO Hist_Nom_FoodRegister
         (
             id_foodRecord,
@@ -18131,7 +17567,7 @@ BEGIN
 		FROM SVRCAMPODONLUIS.SisUvex.dbo.Nom_FoodRegister AS DL
 		WHERE DL.c_copiedValue = 1;
 
-		COMMIT TRANSACTION;  -- Si todo sale bien, confirma la transacci├│n
+		COMMIT TRANSACTION;  -- Si todo sale bien, confirma la transacción
 
     END TRY
     BEGIN CATCH
@@ -18139,6 +17575,7 @@ BEGIN
         THROW;
     END CATCH;
 END;
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Nom_MiscellaneousIncome_Campo]
@@ -18243,6 +17680,7 @@ BEGIN
 
     END
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Nom_MiscellaneousIncome_Delete]
@@ -18283,6 +17721,7 @@ BEGIN
           AND d_date = @d_date;
     END
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Nom_MiscellaneousIncome_Insert]
@@ -18418,6 +17857,7 @@ BEGIN
 
     END
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Nom_MiscellaneousIncome_Update]
@@ -18465,6 +17905,7 @@ BEGIN
           AND d_date = @d_date;
     END
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Nom_PlacePayment]
@@ -18528,6 +17969,7 @@ BEGIN
     END CATCH
 
 END;
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Nom_Tabulador]
@@ -18617,6 +18059,7 @@ Select
 
        
 END;
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_Nom_WorkTimeAdd]
@@ -18736,6 +18179,7 @@ BEGIN
         @overTime 
     )
 END
+
 GO
 
 --PROCEDIMIENTO MODIFICAR WORKTIME
@@ -18806,6 +18250,7 @@ BEGIN
 
     WHERE id_workTime = @idWorkTime
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_PackAcumulado]
@@ -18846,6 +18291,7 @@ ORDER BY
 	Pack_Lot.v_nameLot,
 		Pack_GTIN.id_material_container,
 	Pack_Material.v_nameMatLabel
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackAgencyTradeAdd]
@@ -18896,6 +18342,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackAgencyTradeAdd]
 		@userCreate,
 		@dCreate
 	)
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackAgencyTradeDelete]
@@ -18910,6 +18357,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackAgencyTradeDelete]
 		d_update	=	CONVERT( date, SYSDATETIME() )
 	WHERE
 		id_agencyTrade	=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackAgencyTradeModify]
@@ -18934,6 +18382,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackAgencyTradeModify]
 		d_update		=	CONVERT( date, SYSDATETIME() )
 	WHERE
 		id_agencyTrade	=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackAgencyTradeRecover]
@@ -18948,11 +18397,12 @@ CREATE OR ALTER PROC [dbo].[sp_PackAgencyTradeRecover]
 		d_update	=	CONVERT( date, SYSDATETIME() )
 	WHERE
 		id_agencyTrade	=	@id
+
 GO
 
-CREATE OR ALTER --CAMBIOS PROCEDIMIENTO DE A├æADIR BULK REGISTER
+--CAMBIOS PROCEDIMIENTO DE AÑADIR BULK REGISTER
 
-CREATE PROC [dbo].[sp_PackBulkReceptionAdd]
+CREATE OR ALTER PROC [dbo].[sp_PackBulkReceptionAdd]
 	(
 		@invoice		varchar(15),
 		@position		varchar(2),
@@ -19024,6 +18474,7 @@ CREATE PROC [dbo].[sp_PackBulkReceptionAdd]
 		)
 
 	SELECT id_bulk AS [Id] FROM Pack_BulkReception WHERE id_bulk = @idBulk
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackBulkReceptionAddLots]
@@ -19038,7 +18489,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackBulkReceptionAddLots]
 	BEGIN
 		IF @item = '01'
 		BEGIN
-			DELETE FROM Pack_BulkReceptionLots WHERE id_bulk = @idBulk ----PARA ASEGURARSE DE QUE EST├ë VAC├ìO ANTES DE A├æADIR LOS DEM├üS
+			DELETE FROM Pack_BulkReceptionLots WHERE id_bulk = @idBulk ----PARA ASEGURARSE DE QUE ESTÉ VACÍO ANTES DE AÑADIR LOS DEMÁS
 		END
 	DECLARE @lbs		NUMERIC(11,2)
 		SET @lbs		= @kgBox * 2.204562
@@ -19063,6 +18514,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackBulkReceptionAddLots]
 					@lbs
 				)
 END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackBulkReceptionDelete]
@@ -19073,6 +18525,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackBulkReceptionDelete]
 
 	DELETE FROM Pack_BulkReceptionLots
 	WHERE id_bulk = @idBulk
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackBulkReceptionLotAdd]
@@ -19118,6 +18571,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackBulkReceptionLotAdd]
 					@kgBox,
 					@lbs
 				)
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackBulkReceptionLotModify]
@@ -19155,6 +18609,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackBulkReceptionLotModify]
 					@kgBox,
 					@lbs
 				)
+
 GO
 
 --CAMBIOS PROCEDIMIENTO DE MODIFICAR BULK REGISTER
@@ -19198,6 +18653,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackBulkReceptionModify]
 			WHERE
 				id_bulk = @idBulk
 	SELECT id_bulk AS [Id] FROM Pack_BulkReception WHERE id_bulk = @idBulk
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_PackCategoryAdd]
@@ -19224,6 +18680,7 @@ AS
 		CONVERT(DATE,SYSDATETIME()),
 		@userCreate
 	)
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_PackCategoryDelete]
@@ -19239,6 +18696,7 @@ AS
 
 	WHERE 
 		id_category=@id
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_PackCategoryModify]
@@ -19260,6 +18718,7 @@ As
 
 	Where 
 		id_category=@id
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_PackCategoryRecover]
@@ -19275,11 +18734,12 @@ AS
 
 	WHERE 
 		id_category=@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackCityAdd]
---[DESCRIPCI├ôN]: A├▒ade una nueva ciudad a la tabla Pack_City
---[USO]: A├▒ade una nueva ciudad al dar clic en el bot├│n aceptar en el formulario de a├▒adir en el cat├ílogo de ciudades
+--[DESCRIPCIÓN]: Añade una nueva ciudad a la tabla Pack_City
+--[USO]: Añade una nueva ciudad al dar clic en el botón aceptar en el formulario de añadir en el catálogo de ciudades
 --EXEC sp_PackCityAdd 'nombreCiudad', 'nombreEstado', nombrePais, '1', 'USUARIO'
 --SELECT * FROM Pack_City
 @nameCity varchar(50),
@@ -19323,6 +18783,7 @@ VALUES
 		@dCreate,
 		@userCreate
 	)
+
 GO
 
 ---------------------------------------------------------
@@ -19338,6 +18799,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackCityDelete]
 		d_update	=	CONVERT( date, SYSDATETIME() )
 	WHERE
 		id_city	=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackCityModify]
@@ -19360,6 +18822,7 @@ AS
 		userUpdate	=	@userUpdate
 	WHERE
 		id_city		=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackCityRecover]
@@ -19374,6 +18837,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackCityRecover]
 		d_update	=	CONVERT( date, SYSDATETIME() )
 	WHERE
 		id_city	=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackConsigneeAdd]
@@ -19422,6 +18886,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackConsigneeAdd]
 		@dCreate,
 		@userCreate
 	)
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackConsigneeDelete]
@@ -19434,6 +18899,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackConsigneeDelete]
 		userUpdate	=	@userUpdate
 	WHERE
 		id_consignee	=	@id
+
 GO
 
 --===============================================
@@ -19458,7 +18924,7 @@ BEGIN
 
     DECLARE @newId CHAR(2);
 
-    /* ========================= A├æADIR ========================= */
+    /* ========================= AÑADIR ========================= */
     IF UPPER(@action) = 'ADD'
     BEGIN
         SELECT
@@ -19541,6 +19007,7 @@ BEGIN
         WHERE id_consignee = @id;
     END
 END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackConsigneeModify]
@@ -19569,6 +19036,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackConsigneeModify]
 		userUpdate		=	@userUpdate
 	WHERE
 		id_consignee	=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackConsigneeRecover]
@@ -19581,6 +19049,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackConsigneeRecover]
 		userUpdate	=	@userUpdate
 	WHERE
 		id_consignee	=	@id
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_PackContainerAdd]
@@ -19612,6 +19081,7 @@ AS
 	)
 	
 	SELECT id_container FROM Pack_Container WHERE id_container = @id
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_PackContainerModify]
@@ -19630,6 +19100,7 @@ CREATE OR ALTER PROCEDURE [dbo].[sp_PackContainerModify]
 
 	WHERE
 		id_container = @id
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_PackContainerRecover]
@@ -19645,6 +19116,7 @@ AS
 
 	WHERE 
 		id_container = @id
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_PackContainerRemove]
@@ -19660,6 +19132,7 @@ AS
 
 	WHERE
 		id_container = @id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackContractorAdd]
@@ -19690,6 +19163,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackContractorAdd]
 		@dCreate,
 		@userCreate
 		)
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackContractorDelete]
@@ -19703,6 +19177,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackContractorDelete]
 		d_update		=	CONVERT( date, SYSDATETIME() )
 	WHERE
 		id_contractor	=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackContractorModify]
@@ -19719,6 +19194,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackContractorModify]
 		d_update			=	CONVERT( date, SYSDATETIME() )
 	WHERE
 		id_contractor		=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackContractorRecover]
@@ -19732,6 +19208,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackContractorRecover]
 		d_update		=	CONVERT( date, SYSDATETIME() )
 	WHERE
 		id_contractor	=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackDistributorAdd]
@@ -19799,6 +19276,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackDistributorAdd]
 			@dCreate,
 			@userCreate
 		)
+
 GO
 
 ---------------------------
@@ -19814,6 +19292,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackDistributorDelete]
 		d_update	=	CONVERT( date, SYSDATETIME() )
 	WHERE
 		id_distributor	=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackDistributorExecute]
@@ -19841,7 +19320,7 @@ BEGIN
 
     DECLARE @newId CHAR(2);
 
-    /* ========================= A├æADIR ========================= */
+    /* ========================= AÑADIR ========================= */
     IF UPPER(@action) = 'ADD'
     BEGIN
         SELECT
@@ -19936,6 +19415,7 @@ BEGIN
         SELECT * FROM Pack_Distributor WHERE id_distributor = @id;
     END
 END
+
 GO
 
 ----------------------------
@@ -19977,6 +19457,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackDistributorModify]
 		userUpdate			=	@userUpdate
 	WHERE
 		id_distributor		=	@id
+
 GO
 
 --------------------------
@@ -19992,6 +19473,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackDistributorRecover]
 		d_update	=	CONVERT( date, SYSDATETIME() )
 	WHERE
 		id_distributor	=	@id
+
 GO
 
 ----PROCEDIMIENTO PARA CAMBIAR EL ESTADO DEL ACTIVO EN EL CHOFER / DRIVER (Pack_Driver)
@@ -20009,9 +19491,10 @@ CREATE OR ALTER PROC [dbo].[sp_PackDriverActive]
 		WHERE
 			id_driver	= @id
 	END
+
 GO
 
---[PROCEDIMIENTO A├æADIR CHOFER / DRIVER]--
+--[PROCEDIMIENTO AÑADIR CHOFER / DRIVER]--
 CREATE OR ALTER PROC [dbo].[sp_PackDriverAdd]
 	@active				char(1),
 	@idTransportLine	char(3),
@@ -20045,6 +19528,7 @@ BEGIN
 	
 	SELECT id_driver FROM Pack_Driver WHERE id_driver = @id
 	END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackDriverDelete]
@@ -20057,6 +19541,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackDriverDelete]
 		userUpdate = @userUpdate
 	WHERE
 		id_driver = @id
+
 GO
 
 --[PROCEDIMIENTO MODIFICAR CHOFER / DRIVER]--
@@ -20087,9 +19572,10 @@ CREATE OR ALTER PROC [dbo].[sp_PackDriverModify]
 		id_driver			=	@id
 	SELECT id_driver FROM Pack_Driver WHERE id_driver = @id
 	END
+
 GO
 
--- 3. SP para crear un chofer externo desde Android (sin l├¡nea de transporte)
+-- 3. SP para crear un chofer externo desde Android (sin línea de transporte)
 CREATE OR ALTER PROCEDURE [dbo].[sp_PackDriverQuickAdd]
     @id_driver       char(3)      OUTPUT,
     @v_nameDriver    varchar(30),
@@ -20099,7 +19585,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- ID secuencial: siguiente disponible en 3 d├¡gitos
+    -- ID secuencial: siguiente disponible en 3 dígitos
     DECLARE @maxId INT;
     SELECT @maxId = ISNULL(MAX(TRY_CAST(TRIM([id_driver]) AS INT)), 0)
     FROM [dbo].[Pack_Driver];
@@ -20113,6 +19599,7 @@ BEGIN
         (@id_driver, NULL, @v_nameDriver, @v_lastNameDriver,
          '1', GETDATE(), @userCreate);
 END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackDriverRecover]
@@ -20125,6 +19612,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackDriverRecover]
 		userUpdate = @userUpdate
 	WHERE
 		id_driver = @id
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_PackFacilityPackagingRatioExecute]
@@ -20166,7 +19654,7 @@ BEGIN
 
 	IF @action = 'MODIFY'
 	BEGIN
-		-- En este m├│dulo, MODIFY se ejecuta despu├®s de un DELETE por id, y se re-inserta una fila por color.
+		-- En este módulo, MODIFY se ejecuta después de un DELETE por id, y se re-inserta una fila por color.
 		INSERT INTO dbo.Pack_FacilityPackagingRatio
 		(
 			id_facilityPackaging,
@@ -20208,6 +19696,7 @@ BEGIN
 		RETURN;
 	END
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_PackFacilityPalletTrackingAssign]
@@ -20216,7 +19705,7 @@ CREATE OR ALTER PROCEDURE [dbo].[sp_PackFacilityPalletTrackingAssign]
 AS
 BEGIN
 	SET NOCOUNT ON;
-	SET XACT_ABORT OFF;	-- No abortar el lote del sp_PackPalletAdd si ocurre un error aqu├¡
+	SET XACT_ABORT OFF;	-- No abortar el lote del sp_PackPalletAdd si ocurre un error aquí
 
 	/*----------------------------------------------------------------------
 		1) Datos del pallet principal: lote, precio, tipo de empaque y color
@@ -20226,7 +19715,7 @@ BEGIN
 		@i_boxes				INT,		-- Cajas del pallet principal
 		@id_price				CHAR(3),	-- Precio del GTIN (match con supply)
 		@id_facilityPackaging	CHAR(3),	-- Tipo de empaque (ratios por color)
-		@id_color_pallet		CHAR(2),	-- Color de la variedad (2 d├¡gitos, ej. '01')
+		@id_color_pallet		CHAR(2),	-- Color de la variedad (2 dígitos, ej. '01')
 		@c_active_pallet		CHAR(1);
 
 	SELECT
@@ -20251,7 +19740,7 @@ BEGIN
 	IF @@ROWCOUNT = 0
 		RETURN 0;
 
-	-- Idempotencia: evita doble asignaci├│n (app + sp_PackPalletAdd u otra re-ejecuci├│n).
+	-- Idempotencia: evita doble asignación (app + sp_PackPalletAdd u otra re-ejecución).
 	IF EXISTS (SELECT 1 FROM dbo.Pack_FacilityPalletTracking WHERE id_pallet = @id_pallet)
 		RETURN 0;
 
@@ -20275,8 +19764,8 @@ BEGIN
 		SET @user = SUSER_SNAME();
 
 	/*----------------------------------------------------------------------
-		3) Cajas requeridas por color seg├║n Pack_FacilityPackagingRatio
-		   F├│rmula: n_ratio * i_boxes del pallet principal.
+		3) Cajas requeridas por color según Pack_FacilityPackagingRatio
+		   Fórmula: n_ratio * i_boxes del pallet principal.
 		   Si id_color es NULL en el ratio, se usa el color de la variedad del pallet.
 	----------------------------------------------------------------------*/
 	DECLARE @ColorNeeds TABLE
@@ -20310,7 +19799,7 @@ BEGIN
 		RETURN 0;
 
 	/*----------------------------------------------------------------------
-		4) Asignaci├│n transaccional: por color, consumo FIFO de supply
+		4) Asignación transaccional: por color, consumo FIFO de supply
 	----------------------------------------------------------------------*/
 	BEGIN TRY
 		BEGIN TRAN;
@@ -20322,7 +19811,7 @@ BEGIN
 			@id_facPalletSupply		CHAR(5),	-- Registro en Pack_FacilityPalletSupply
 			@id_palletSupply		CHAR(5),	-- Pallet granel/origen
 			@Available				NUMERIC(12, 2),
-			@Take					NUMERIC(12, 2),	-- Cajas tomadas en esta iteraci├│n
+			@Take					NUMERIC(12, 2),	-- Cajas tomadas en esta iteración
 			@id_facPalletTracking	CHAR(5),
 			@id_lot_supply			CHAR(4),
 			@id_variety_supply		CHAR(2),
@@ -20341,7 +19830,7 @@ BEGIN
 		BEGIN
 			SET @BoxesRemaining = @BoxesNeeded;
 
-			/*--- Por cada color: tomar cajas de uno o m├ís registros supply (FIFO) ---*/
+			/*--- Por cada color: tomar cajas de uno o más registros supply (FIFO) ---*/
 			WHILE @BoxesRemaining > 0
 			BEGIN
 				SET @IsNoSupplyFallback = 0;
@@ -20370,11 +19859,11 @@ BEGIN
 					/*------------------------------------------------------------------
 						4a) Fallback: no hay supply disponible
 						- Inserta trazabilidad con i_boxes = 0 (referencia, sin descontar).
-						- Usa ├║ltimo pallet supply del mismo color/precio (tracking o supply).
+						- Usa último pallet supply del mismo color/precio (tracking o supply).
 					------------------------------------------------------------------*/
 					SET @IsNoSupplyFallback = 1;
 
-					-- Prioridad 1: ├║ltimo uso real en Pack_FacilityPalletTracking
+					-- Prioridad 1: último uso real en Pack_FacilityPalletTracking
 					SELECT TOP (1)
 						@id_palletSupply	= trk.id_palletSupply,
 						@id_lot_supply		= trk.id_lot,
@@ -20385,7 +19874,7 @@ BEGIN
 						AND RIGHT('0' + LTRIM(RTRIM(sply.id_color)), 2) = @ColorNeed
 					ORDER BY trk.d_create DESC, trk.id_facPalletTracking DESC;
 
-					-- Prioridad 2: ├║ltimo registro en supply (aunque est├® inactivo o en 0 cajas)
+					-- Prioridad 2: último registro en supply (aunque esté inactivo o en 0 cajas)
 					IF @id_palletSupply IS NULL
 					BEGIN
 						SELECT TOP (1)
@@ -20472,7 +19961,7 @@ BEGIN
 						GETDATE()
 					);
 
-					/* Solo descuenta supply cuando s├¡ se tomaron cajas */
+					/* Solo descuenta supply cuando sí se tomaron cajas */
 					IF @Take > 0
 					BEGIN
 						UPDATE sply
@@ -20517,13 +20006,14 @@ BEGIN
 			DEALLOCATE color_cursor;
 		END
 
-		-- Fallo interno: no propagar a sp_PackPalletAdd ni a la aplicaci├│n.
+		-- Fallo interno: no propagar a sp_PackPalletAdd ni a la aplicación.
 		RETURN 0;
 	END CATCH
 END
+
 GO
 
---[PROCEDIMIENTO A├æADIR PARA DESTINO EXTERNO]
+--[PROCEDIMIENTO AÑADIR PARA DESTINO EXTERNO]
 CREATE OR ALTER PROC [dbo].[sp_PackForeignDestAdd]
     @address        VARCHAR(30),
     @city           VARCHAR(50),
@@ -20559,6 +20049,7 @@ BEGIN
 
     SELECT id_foreignDest FROM Pack_ForeignDest WHERE id_foreignDest = @id
 END
+
 GO
 
 --[PROCEDIMIENTO MODIFICAR APRA DESTINO EXTERNO]--
@@ -20584,6 +20075,7 @@ BEGIN
 
     SELECT id_foreignDest FROM Pack_ForeignDest WHERE id_foreignDest = @id
 END
+
 GO
 
 --[NUEVO METODO PARA MANEJAR EL ESTATUS DE ACTIVO PARA EL TROQUE]
@@ -20601,9 +20093,10 @@ CREATE OR ALTER PROC [dbo].[sp_PackFreightContainerActive]
 		WHERE
 			id_freightContainer	= @id
 	END
+
 GO
 
---[MODIFICAR PROCEDIMIENTO DE A├æADIR CAJA REFRIGERADA]
+--[MODIFICAR PROCEDIMIENTO DE AÑADIR CAJA REFRIGERADA]
 CREATE OR ALTER PROC [dbo].[sp_PackFreightContainerAdd]
 	@active				CHAR(1),
 	@idTransportLine	CHAR(3),
@@ -20641,6 +20134,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackFreightContainerAdd]
 
 		SELECT id_freightContainer FROM Pack_FreightContainer WHERE id_freightContainer = @id
 	END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackFreightContainerDelete]
@@ -20653,6 +20147,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackFreightContainerDelete]
 		userUpdate	=	@userUpdate
 	WHERE
 		id_freightContainer	=	@id
+
 GO
 
 --============================================================
@@ -20678,7 +20173,7 @@ BEGIN
 
     DECLARE @newId CHAR(3);
 
-    /* ========================= A´┐¢ADIR ========================= */
+    /* ========================= AÃ‘ADIR ========================= */
     IF UPPER(@action) = 'ADD'
     BEGIN
         SELECT
@@ -20758,7 +20253,7 @@ BEGIN
         SELECT * FROM Pack_FreightContainer WHERE id_freightContainer = @id;
     END
 
-    /* ========================= CAMBIAR SOLO TERM´┐¢GRAFO ========================= */
+    /* ========================= CAMBIAR SOLO TERMÃ“GRAFO ========================= */
     IF UPPER(@action) = 'THERMOMETER'
     BEGIN
         UPDATE Pack_FreightContainer
@@ -20772,6 +20267,7 @@ BEGIN
         SELECT * FROM Pack_FreightContainer WHERE id_freightContainer = @id;
     END
 END
+
 GO
 
 --[MODIFICAR PROCEDIMIENTO DE MODIFICAR CAJA REFRIGERADA]
@@ -20807,6 +20303,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackFreightContainerModify]
 	
 	SELECT id_freightContainer FROM Pack_FreightContainer WHERE id_freightContainer = @id
 	END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackFreightContainerRecover]
@@ -20819,6 +20316,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackFreightContainerRecover]
 		userUpdate	=	@userUpdate
 	WHERE
 		id_freightContainer	=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackGTINAdd]
@@ -20886,6 +20384,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackGTINAdd]
 	)
 
 	SELECT id_GTIN FROM Pack_GTIN WHERE id_GTIN = @id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackGTINModify]
@@ -20928,6 +20427,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackGTINModify]
 		userUpdate					=	@userUpdate
 	WHERE
 		id_GTIN						= @id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackGTINRecover]
@@ -20942,6 +20442,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackGTINRecover]
 		d_update	=	CONVERT( date, SYSDATETIME() )
 	WHERE
 		id_GTIN		=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackGTINRemove]
@@ -20956,6 +20457,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackGTINRemove]
 		d_update	=	CONVERT( date, SYSDATETIME() )
 	WHERE
 		id_GTIN		=	@id
+
 GO
 
 ---------------------------------------------------------------------------------
@@ -21015,6 +20517,7 @@ VALUES
 		@userCreate,
 		@dCreate
 	)
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackGrowerDelete]
@@ -21031,6 +20534,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackGrowerDelete]
 		d_update	=	CONVERT( date, SYSDATETIME() )
 	WHERE
 		id_grower	=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackGrowerModify]
@@ -21063,6 +20567,7 @@ AS
 		userUpdate		=	@userUpdate
 	WHERE
 		id_grower		=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackGrowerRecover]
@@ -21079,6 +20584,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackGrowerRecover]
 		d_update	=	CONVERT( date, SYSDATETIME() )
 	WHERE
 		id_grower	=	@id
+
 GO
 
 --CRUD PARA LEYENDA DE ETIQUETA
@@ -21096,7 +20602,7 @@ BEGIN
 
     DECLARE @newId CHAR(3);
 
-    /* ========================= A├æADIR ========================= */
+    /* ========================= AÑADIR ========================= */
     IF UPPER(@action) = 'ADD'
     BEGIN
         SELECT
@@ -21158,9 +20664,10 @@ BEGIN
         SELECT * FROM Pack_LabelLegend WHERE id_labelLegend = @id;
     END
 END
+
 GO
 
---[MODIFICAR PROC PARA A├æADIR LOTE, PARA A├æADIRLE LA COLUMNA DEL CAMPO id_farm]-----------------------------------
+--[MODIFICAR PROC PARA AÑADIR LOTE, PARA AÑADIRLE LA COLUMNA DEL CAMPO id_farm]-----------------------------------
 CREATE OR ALTER PROC [dbo].[sp_PackLotAdd]
 	@id			CHAR(4),
 	@name		VARCHAR(20),
@@ -21188,6 +20695,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackLotAdd]
 		@idFarm
 	)
 	END
+
 GO
 
 /* ======================================================================= */
@@ -21204,7 +20712,7 @@ GO
     BEGIN
         SET NOCOUNT ON;
 
-        /* ========================= A├æADIR ========================= */
+        /* ========================= AÑADIR ========================= */
         IF UPPER(@action) = 'ADD'
         BEGIN
             INSERT INTO Pack_LotCertification
@@ -21250,6 +20758,7 @@ GO
             SELECT * FROM Pack_LotCertification WHERE id_variety = @idVariety;
         END
     END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackLotDelete]
@@ -21263,6 +20772,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackLotDelete]
 		d_update	=	CONVERT(DATE,SYSDATETIME())
 	WHERE
 		id_lot		=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackLotExecute]
@@ -21280,7 +20790,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    /* ========================= A├æADIR ========================= */
+    /* ========================= AÑADIR ========================= */
     IF UPPER(@action) = 'ADD'
     BEGIN
         INSERT INTO Pack_Lot
@@ -21353,9 +20863,10 @@ BEGIN
         SELECT * FROM Pack_Lot WHERE id_lot = @id AND id_variety = @idVariety;
     END
 END
+
 GO
 
---[MODIFICAR PROC PARA MODIFICAR LOTE, PARA A├æADIRLE LA COLUMNA DEL CAMPO id_farm]-----------------------------------
+--[MODIFICAR PROC PARA MODIFICAR LOTE, PARA AÑADIRLE LA COLUMNA DEL CAMPO id_farm]-----------------------------------
 CREATE OR ALTER PROC [dbo].[sp_PackLotModify]
 	@id			CHAR(4),
 	@name		VARCHAR(20),
@@ -21382,6 +20893,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackLotModify]
 		id_variety	=	@idVariety
 		
 	END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackLotRecover]
@@ -21397,6 +20909,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackLotRecover]
 	WHERE
 		id_lot		=	@idLot
 	AND	id_variety	=	@idVariety
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackLotRemove]
@@ -21412,12 +20925,13 @@ CREATE OR ALTER PROC [dbo].[sp_PackLotRemove]
 	WHERE
 		id_lot		=	@idLot
 	AND	id_variety	=	@idVariety
+
 GO
 
-CREATE OR ALTER --==[2).- A├▒adirle columnas factura y uuid al proc a├▒adir]
+--==[2).- Añadirle columnas factura y uuid al proc añadir]
 --=============================================
---==[[MODIFICAR PROCEDIMIENTO A├æADIR]]
- CREATE PROC [dbo].[sp_PackManifestAdd]
+--==[[MODIFICAR PROCEDIMIENTO AÑADIR]]
+ CREATE OR ALTER PROC [dbo].[sp_PackManifestAdd]
 	@idDistributor		char(2)			= NULL,
 	@idConsignee		char(2)			= NULL,
 	@idGrower			char(2)			= NULL,
@@ -21509,6 +21023,7 @@ CREATE OR ALTER --==[2).- A├▒adirle columnas factura y uuid al proc a├▒a
 
 		SELECT id_manifest FROM Pack_Manifest WHERE id_manifest = @id
 	END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackManifestAddPallet]
@@ -21526,10 +21041,11 @@ CREATE OR ALTER PROC [dbo].[sp_PackManifestAddPallet]
 		id_rack		=	NULL
 	WHERE
 		id_pallet	=	@idPallet
+
 GO
 
 --=============================================
---==[3).- A├▒adirle columnas factura y uuid al proc modificar]
+--==[3).- Añadirle columnas factura y uuid al proc modificar]
 --=============================================
 CREATE OR ALTER PROC [dbo].[sp_PackManifestModify]
 	@idManifest			char(5),
@@ -21618,6 +21134,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackManifestModify]
 
 		SELECT id_manifest FROM Pack_Manifest WHERE id_manifest = @idManifest
 	END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackManifestRecover]
@@ -21631,6 +21148,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackManifestRecover]
 		d_update	=	CONVERT( date, SYSDATETIME() )
 	WHERE
 		id_manifest	=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackManifestRemove]
@@ -21644,6 +21162,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackManifestRemove]
 		d_update	=	CONVERT( date, SYSDATETIME() )
 	WHERE
 		id_manifest	=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackManifestTemplatesExecute]
@@ -21673,7 +21192,7 @@ BEGIN
 
     DECLARE @newId CHAR(2);
 
-    /* ========================= A├æADIR ========================= */
+    /* ========================= AÑADIR ========================= */
     IF UPPER(@action) = 'ADD'
     BEGIN
         SELECT
@@ -21774,6 +21293,7 @@ BEGIN
         SELECT * FROM Pack_ManifestTemplates WHERE id_template = @id_template;
     END
 END
+
 GO
 
 --PROCEDIMIENTO CAMBIAR STATUS ACTIVO MERCADO
@@ -21791,6 +21311,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackMarketActive]
 		WHERE
 			id_driver	= @id
 	END
+
 GO
 
 --PROCEDIMIENTO CREAR MERCADO
@@ -21819,6 +21340,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackMarketAdd]
 	
 		SELECT id_market FROM Pack_Market WHERE id_market = @id
 	END
+
 GO
 
 --PROCEDIMIENTO MODIFICAR MERCADO
@@ -21842,6 +21364,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackMarketModify]
 
 		SELECT id_market FROM Pack_Market WHERE id_market = @idMarket
 	END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackMatInboundAdd]
@@ -21884,9 +21407,10 @@ BEGIN
 		
 	SELECT id_matInbound AS [Id] FROM Pack_MatInbound WHERE id_matInbound = @idMatInbound
 END
+
 GO
 
---[PROC A├æADIR MATERIALES AL REGISTRO DE LA ENTRADA Pack_MatInboundMaterials] -- ENTRAN POR UN TRANSICTION UNO POR UNO, SEGUN CUANTAS FILAS TENGA EL FORMULARIO--
+--[PROC AÑADIR MATERIALES AL REGISTRO DE LA ENTRADA Pack_MatInboundMaterials] -- ENTRAN POR UN TRANSICTION UNO POR UNO, SEGUN CUANTAS FILAS TENGA EL FORMULARIO--
 --[2026-07-16 cambio idInvoice de CHAR(15) A CHAR(20)]
 CREATE OR ALTER PROC [dbo].[sp_PackMatInboundAddMaterials]
 	@idMatInbound	CHAR(15),		@idInvoice		VARCHAR(20),
@@ -21899,7 +21423,7 @@ AS
 BEGIN
 	IF @position = '01'
     BEGIN
-        DELETE FROM Pack_MatInboundMaterials WHERE id_matInbound = @idMatInbound ----PARA ASEGURARSE DE QUE EST├ë VAC├ìO ANTES DE A├æADIR LOS DEM├üS
+        DELETE FROM Pack_MatInboundMaterials WHERE id_matInbound = @idMatInbound ----PARA ASEGURARSE DE QUE ESTÉ VACÍO ANTES DE AÑADIR LOS DEMÁS
     END
 
 	INSERT INTO Pack_MatInboundMaterials
@@ -21923,6 +21447,7 @@ BEGIN
 			@position
 		)
 END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackMatInboundDelete]
@@ -21933,6 +21458,7 @@ BEGIN
 
 	DELETE FROM Pack_MatInboundMaterials WHERE id_matInbound = @idMatInbound
 END
+
 GO
 
 --[PROCEDIMIENTO MODIFICAR REGISTRO DE LA ENTRADA Pack_MatIbound (Datos principales)]
@@ -21962,11 +21488,12 @@ BEGIN
 
 	SELECT id_matInbound AS [Id] FROM Pack_MatInbound WHERE id_matInbound = @idMatInbound
 END
+
 GO
 
 --[PROCEDIMIENTO INSERTAR REGISTRO DE SALIDA Pack_MatOutput (Datos principales)]
 CREATE OR ALTER PROC [dbo].[sp_PackMatOutputAdd]
-	--NOTA: UN SOLO PROCEDIMIENTO PARA LAS SALIDAS INTERNAS Y EXTERNAS, DESDE LA APLICACI├ôN SE MANDAR├üN LOS CAMPOS QUE SE OCUPAN Y SI NO COMO NULL
+	--NOTA: UN SOLO PROCEDIMIENTO PARA LAS SALIDAS INTERNAS Y EXTERNAS, DESDE LA APLICACIÓN SE MANDARÁN LOS CAMPOS QUE SE OCUPAN Y SI NO COMO NULL
 	@idOutputType		CHAR(10),	@dateOutput		DATETIME,
 	@idFreightContainer	CHAR(3),	@idDriver		CHAR(3),
 	@idVehicle			CHAR(4),		@idWarehouses	CHAR(4),
@@ -22001,9 +21528,10 @@ CREATE OR ALTER PROC [dbo].[sp_PackMatOutputAdd]
 
 		SELECT id_matOutbound AS [Id] FROM Pack_MatOutput WHERE id_matOutbound = @idMatOutbound
 	END
+
 GO
 
---[PROC A├æADIR MATERIALES AL REGISTRO DE SALIDAS Pack_MatOutputMaterials] -- ENTRAN POR UN TRANSICTION UNO POR UNO, SEGUN CUANTAS FILAS TENGA EL FORMULARIO--
+--[PROC AÑADIR MATERIALES AL REGISTRO DE SALIDAS Pack_MatOutputMaterials] -- ENTRAN POR UN TRANSICTION UNO POR UNO, SEGUN CUANTAS FILAS TENGA EL FORMULARIO--
 CREATE OR ALTER PROC [dbo].[sp_PackMatOutputAddMaterials]
 	@idMatOutbound	CHAR(15),		@position	CHAR(2),
 	@idDistributor	CHAR(2),		@idGrower	CHAR(2),
@@ -22014,7 +21542,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackMatOutputAddMaterials]
 	BEGIN
 		IF @position = '01'
 		BEGIN
-			DELETE FROM Pack_MatOutputMaterials WHERE id_matOutbound = @idMatOutbound ----PARA ASEGURARSE DE QUE EST├ë VAC├ìO ANTES DE A├æADIR LOS DEM├üS
+			DELETE FROM Pack_MatOutputMaterials WHERE id_matOutbound = @idMatOutbound ----PARA ASEGURARSE DE QUE ESTÉ VACÍO ANTES DE AÑADIR LOS DEMÁS
 		END
 
 		INSERT INTO Pack_MatOutputMaterials
@@ -22033,6 +21561,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackMatOutputAddMaterials]
 				@user
 			)
 	END
+
 GO
 
 ----[PROCEDIMIENTO ELIMINAR REGISTRO DE SALIDAS Pack_MatOutput Y Pack_MatOutputMaterials]
@@ -22044,6 +21573,7 @@ BEGIN
 
 	DELETE FROM Pack_MatOutputMaterials WHERE id_matOutbound = @idMatOutbound
 END
+
 GO
 
 --[PROCEDIMIENTO MODIFICAR REGISTRO DE SALIDAS Pack_MatOutput (Datos principales)]
@@ -22078,6 +21608,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackMatOutputModify]
 
 		SELECT id_matOutbound AS [Id] FROM Pack_MatOutput WHERE id_matOutbound = @idMatOutbound
 	END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackMaterialAdd]
@@ -22134,6 +21665,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackMaterialAdd]
 		@dCreate,
 		@userCreate
 	)
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackMaterialCatalogActive]
@@ -22149,6 +21681,7 @@ BEGIN
         d_update   = CONVERT(DATE, GETDATE())
     WHERE id_matCatalog = @id;
 END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackMaterialCatalogAdd]
@@ -22172,6 +21705,7 @@ BEGIN
 
     SELECT SCOPE_IDENTITY() AS id_matCatalog;
 END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackMaterialCatalogModify]
@@ -22204,6 +21738,7 @@ BEGIN
     SELECT id_matCatalog FROM Pack_MaterialCatalog
     WHERE id_matCatalog = @idMaterialCatalog;
 END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackMaterialModify]
@@ -22230,6 +21765,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackMaterialModify]
 		userUpdate			=	@userUpdate
 	WHERE
 		id_material			=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackMaterialRecordAdd]
@@ -22291,6 +21827,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackMaterialRecordAdd]
 		CONVERT(DATE,SYSDATETIME()),
 		@userCreate
 	)
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackMaterialRecordDelete]
@@ -22300,9 +21837,10 @@ CREATE OR ALTER PROC [dbo].[sp_PackMaterialRecordDelete]
 		DELETE FROM Pack_MaterialRecord
 		WHERE id_MaterialRecord = @id
 	END
+
 GO
 
---[MODIFICAR EL PROCEDIMIENTO PARA A├æADIR TIPO DE MATERIAL A Pack_MaterialType]----------
+--[MODIFICAR EL PROCEDIMIENTO PARA AÑADIR TIPO DE MATERIAL A Pack_MaterialType]----------
 --Porque ya estaba uno creado antes
 CREATE OR ALTER PROC [dbo].[sp_PackMaterialTypeAdd]
 	@nameMatType	VARCHAR(20),
@@ -22328,10 +21866,11 @@ BEGIN
 
 		SELECT id_matType FROM Pack_MaterialType WHERE id_matType = @id
 END
+
 GO
 
 --[MODIFICAR EL PROCEDIMIENTO PARA MODIFICAR MATERIAL A Pack_MatCatalog]----------
---Igual porque ya exist├¡a
+--Igual porque ya existía
 CREATE OR ALTER PROC [dbo].[sp_PackMaterialTypeModify]
 	@idMatType		CHAR(2),
 	@nameMatType	VARCHAR(20),
@@ -22348,6 +21887,7 @@ BEGIN
 
 		SELECT id_matType FROM Pack_MaterialType WHERE id_matType = @idMatType
 END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackPackedBoxAdd]
@@ -22374,6 +21914,7 @@ FROM Pack_PackedBox)
 	)
 
 	SELECT id_packedBox 'idBox', c_codigo_emp 'idEmp' FROM Pack_PackedBox WHERE id_packedBox = @id
+
 GO
 
 --exec sp_PackPackedBoxAdd '155515', 'admin'
@@ -22389,6 +21930,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackPackedBoxScann]
 		c_scanned		=	CONVERT(TIME,SYSDATETIME())
 	WHERE
 		id_packedBox	=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackPackedUniqueBoxBackUp]
@@ -22398,11 +21940,11 @@ BEGIN
     DECLARE @dateLess DATE
     SET @dateLess = (CONVERT(DATE, GETDATE() - 2))
 
-    -- Iniciar la transacci├│n
+    -- Iniciar la transacción
     BEGIN TRANSACTION
 
     BEGIN TRY
-        --[COPIAR LAS CAJAS EN PALET ESCANEADAS DE MAS DE X D├ìAS ATRAS DE LA TABLA ORIGINAL AL BACKUP]--
+        --[COPIAR LAS CAJAS EN PALET ESCANEADAS DE MAS DE X DÍAS ATRAS DE LA TABLA ORIGINAL AL BACKUP]--
         INSERT INTO Pack_PackedUniqueBoxBackUp (
             id_uniqueBox, id_workPlan, d_create, id_userCreate, id_userUpdate, d_Update, d_scan, id_userScan, c_scan, id_employee, c_palletVirtual, d_stow, id_pallet, id_productionLine
         )
@@ -22414,18 +21956,18 @@ BEGIN
             id_pallet IS NOT NULL 
             AND d_create < @dateLess;
 
-        --[BORRAR LAS CAJAS NO ESCANEADAS Y LAS CAJAS EN UN PALLET DE M├üS DE X D├ìAS ATR├üS DE LA TABLA ORIGINAL, DEJANDO LAS CAJAS ESCANEADAS QUE EN PALLET VIRTUAL O SOLO ESCANEADAS PARA LA N├ôMINA]--
+        --[BORRAR LAS CAJAS NO ESCANEADAS Y LAS CAJAS EN UN PALLET DE MÁS DE X DÍAS ATRÁS DE LA TABLA ORIGINAL, DEJANDO LAS CAJAS ESCANEADAS QUE EN PALLET VIRTUAL O SOLO ESCANEADAS PARA LA NÓMINA]--
         DELETE FROM 
             Pack_PackedUniqueBox 
         WHERE 
             d_create < @dateLess 
             AND c_palletVirtual IS NULL;
 
-        -- Confirmar la transacci├│n si todo est├í bien
+        -- Confirmar la transacción si todo está bien
         COMMIT TRANSACTION
     END TRY
     BEGIN CATCH
-        -- Si hay un error, deshacer la transacci├│n
+        -- Si hay un error, deshacer la transacción
         ROLLBACK TRANSACTION
 
         -- Opcional: Mostrar un mensaje de error
@@ -22441,6 +21983,7 @@ BEGIN
         RAISERROR (@ErrorMessage, @ErrorSeverity, @ErrorState)
     END CATCH
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_PackPalletAddStowage]
@@ -22466,6 +22009,7 @@ BEGIN
 		d_update    = CONVERT(date, SYSDATETIME())
     WHERE id_pallet = @idPallet
 END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackPalletConvert]
@@ -22487,6 +22031,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackPalletConvert]
 	WHERE 
 		id_pallet		= @idPallet
 	END
+
 GO
 
 --AL ELIMINARLO AHORA TAMBIEN LO LIMPIA DEL RACK Y DEL MANIFIESTO
@@ -22504,6 +22049,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackPalletDelete]
 		d_update	=	CONVERT(date,SYSDATETIME())
 	WHERE
 		id_pallet	=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackPalletDeleteStowage]
@@ -22517,22 +22063,23 @@ CREATE OR ALTER PROC [dbo].[sp_PackPalletDeleteStowage]
 		d_update = CONVERT(DATE,SYSDATETIME())
 	WHERE
 		c_stowage = @idStowage
+
 GO
 
 -- =============================================================================
--- 6. MODIFICACI├ôN: sp_PackPalletReestiba
---    Herencia de consolidaci├│n para CUALQUIER tipo de reestiba.
+-- 6. MODIFICACIÓN: sp_PackPalletReestiba
+--    Herencia de consolidación para CUALQUIER tipo de reestiba.
 --
 --    Razonamiento:
 --      Al partir un pallet en dos, AMBOS fragmentos proceden de la misma
---      producci├│n y deben pertenecer a la misma orden de carga.
---      No importa cu├íl de los dos quede marcado como SO, SI, RE, etc.:
---        - Pallet original (@idPallet) ÔåÆ ya ten├¡a su registro de consolidaci├│n
+--      producción y deben pertenecer a la misma orden de carga.
+--      No importa cuál de los dos quede marcado como SO, SI, RE, etc.:
+--        - Pallet original (@idPallet) → ya tenía su registro de consolidación
 --          y lo conserva intacto (el INSERT lo omite por la UQ en id_pallet).
---        - Pallet nuevo (@idNew)       ÔåÆ hereda el id_orderLoad / id_assignment
+--        - Pallet nuevo (@idNew)       → hereda el id_orderLoad / id_assignment
 --          del original, con id_origin_pallet para rastrear la cadena.
 --
---    El guard NOT EXISTS evita duplicados si el SP se llama m├ís de una vez.
+--    El guard NOT EXISTS evita duplicados si el SP se llama más de una vez.
 -- =============================================================================
 CREATE OR ALTER PROC [dbo].[sp_PackPalletReestiba]
     -- exec sp_PackPalletReestiba '00093', 26, 'SQLPRUEBAS', 'SO'
@@ -22579,7 +22126,7 @@ BEGIN
 
 SET @active = ( SELECT c_activeInPallet FROM Pack_PalletUnstowType WHERE v_prefix = @restowing );
 
-IF @keepPosition = '0' --Si no se quiere guardar la posici├│n, se ponen en null esas columnas
+IF @keepPosition = '0' --Si no se quiere guardar la posición, se ponen en null esas columnas
 BEGIN
     SET @idManifest = NULL;
     SET @idRack = NULL;
@@ -22610,20 +22157,20 @@ END
         (@idNew, '00', @idworkPlan, @lbsNew, @kgNew,
          @active, CONVERT(DATE, SYSDATETIME()), @user, @boxesNew, @invoice, @dPacked, @restowing, @idManifest, @positionManifest, @idRack, @idPallet);
 
-    -- ÔöÇÔöÇ NUEVO: Heredar consolidaci├│n para el pallet resultante ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+    -- ── NUEVO: Heredar consolidación para el pallet resultante ────────────────
     -- El pallet original (@idPallet) ya tiene su registro en Pack_PalletConsolidation
-    -- y lo conserva intacto (la restricci├│n UNIQUE lo protege).
-    -- El pallet nuevo (@idNew) hereda la misma orden/asignaci├│n, sin importar
+    -- y lo conserva intacto (la restricción UNIQUE lo protege).
+    -- El pallet nuevo (@idNew) hereda la misma orden/asignación, sin importar
     -- el tipo de reestiba (@restowing), porque ambos fragmentos provienen de la
-    -- misma producci├│n. id_origin_pallet registra el linaje de la partici├│n.
+    -- misma producción. id_origin_pallet registra el linaje de la partición.
     INSERT INTO [dbo].[Pack_PalletConsolidation]
         (id_pallet, id_orderLoad, id_assignment, id_origin_pallet, c_reason, userCreate)
     SELECT
-        @idNew,            -- pallet resultante de la partici├│n
+        @idNew,            -- pallet resultante de la partición
         pc.id_orderLoad,   -- misma orden de carga que el original
-        pc.id_assignment,  -- misma asignaci├│n que el original
+        pc.id_assignment,  -- misma asignación que el original
         @idPallet,         -- linaje: id del pallet que fue partido
-        'I',               -- marcado como Incompleto hasta revisi├│n del consolidador
+        'I',               -- marcado como Incompleto hasta revisión del consolidador
         @user
     FROM [dbo].[Pack_PalletConsolidation] pc
     WHERE pc.id_pallet = @idPallet
@@ -22631,7 +22178,7 @@ END
           SELECT 1 FROM [dbo].[Pack_PalletConsolidation]
           WHERE id_pallet = @idNew
       );
-    -- ÔöÇÔöÇ FIN NUEVO ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+    -- ── FIN NUEVO ──────────────────────────────────────────────────────────────
 
     -- Resultado: ambos pallets
     SELECT id_pallet AS 'idPallet', i_boxes AS 'Cajas' FROM [dbo].[Pack_Pallet] WHERE id_pallet = @idPallet
@@ -22640,6 +22187,7 @@ END
 
     SELECT id_pallet AS 'idPallet', i_boxes AS 'Cajas' FROM [dbo].[Pack_Pallet] WHERE id_pallet = @idNew;
 END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackPalletUpdate]
@@ -22664,6 +22212,7 @@ WHERE
 	id_pallet = @idPallet
 
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_PackPresentationAdd]  
@@ -22706,6 +22255,7 @@ CREATE OR ALTER PROCEDURE [dbo].[sp_PackPresentationAdd]
 	)
 
 	SELECT id_presentation FROM Pack_Presentation WHERE id_presentation = @id
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_PackPresentationModify]
@@ -22732,6 +22282,7 @@ AS
 	
 	WHERE
 		id_presentation = @id
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_PackPresentationRecover]
@@ -22746,6 +22297,7 @@ AS
 
 	WHERE 
 		id_presentation = @id
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_PackPresentationRemove]
@@ -22761,6 +22313,7 @@ AS
 
 	WHERE
 		id_presentation = @id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackPriceAdd]
@@ -22799,6 +22352,7 @@ AS
 	)
 
 	print @id
+
 GO
 
 ----------------------------------------------------------
@@ -22823,6 +22377,7 @@ AS
 		d_update				=	CONVERT(DATE, GETDATE())
 	WHERE
 		id_price	=	@idPrice
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackProgramAdd]
@@ -22883,6 +22438,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackProgramAdd]
 		CONVERT(DATE,SYSDATETIME()),
 		@userCreate
 	)
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackProgramDelete]
@@ -22895,6 +22451,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackProgramDelete]
 		userUpdate	=	@userUpdate
 	WHERE
 		id_program	=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackProgramModify]
@@ -22930,6 +22487,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackProgramModify]
 		d_update			=	CONVERT(DATE,SYSDATETIME()),
 		userUpdate			=	@userUpdate
 	WHERE id_program		=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackProgramRecover]
@@ -22942,6 +22500,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackProgramRecover]
 		userUpdate	=	@userUpdate
 	WHERE
 		id_program	=	@id
+
 GO
 
 -----------------------------------
@@ -22959,6 +22518,7 @@ BEGIN
 	WHERE
 		id_provider	= @id
 END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackProviderAdd]
@@ -23002,6 +22562,7 @@ BEGIN
 
 	SELECT id_provider FROM Pack_Provider WHERE id_provider = @id
 END
+
 GO
 
 -----------------------------------
@@ -23031,11 +22592,12 @@ BEGIN
 
 	SELECT id_provider FROM Pack_Provider WHERE id_provider = @id
 END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackSizeAdd]
---[DESCRIPCI├ôN]: A├▒ade un nuevo tama├▒o a la tabla Pack_Size.
---[USO]: Al dar clic en el bot├│n de a├▒adir en el cat├ílogo de tama├▒os.
+--[DESCRIPCIÓN]: Añade un nuevo tamaño a la tabla Pack_Size.
+--[USO]: Al dar clic en el botón de añadir en el catálogo de tamaños.
 --EXEC sp_PackSizeAdd
 
  @sizeValue varchar(12),
@@ -23070,11 +22632,12 @@ CREATE OR ALTER PROC [dbo].[sp_PackSizeAdd]
 		@userCreate,
 		CONVERT( date, SYSDATETIME() )
 	)
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackSizeDelete]
---[DESCRIPCI├ôN]: Cambia la columna de c_active a '0' (Lo elimina) del cat├ílogo de tama├▒os.
---[USO]: Al dar clic en el bot├│n de Eliminar en el cat├ílogo del tama├▒o.
+--[DESCRIPCIÓN]: Cambia la columna de c_active a '0' (Lo elimina) del catálogo de tamaños.
+--[USO]: Al dar clic en el botón de Eliminar en el catálogo del tamaño.
 
  @id char(2),
  @userUpdate char(12)
@@ -23087,11 +22650,12 @@ CREATE OR ALTER PROC [dbo].[sp_PackSizeDelete]
 		d_update	=	CONVERT( date, SYSDATETIME() )
 	WHERE
 		id_size		=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackSizeModify]
---[DESCRIPCI├ôN]: Modifica los campos de un tama├▒o seleccionado seg├║n su Id en la tabla Pack_Size.
---[USO]: Al dar clic en el bot├│n de aceptar en el formulario de Modificar tama├▒o en el cat├ílogo del tama├▒o.
+--[DESCRIPCIÓN]: Modifica los campos de un tamaño seleccionado según su Id en la tabla Pack_Size.
+--[USO]: Al dar clic en el botón de aceptar en el formulario de Modificar tamaño en el catálogo del tamaño.
 
  @id char(2),
  @sizeValue varchar(12),
@@ -23108,11 +22672,12 @@ CREATE OR ALTER PROC [dbo].[sp_PackSizeModify]
 		d_update	=	CONVERT( date, SYSDATETIME() )
 	WHERE
 		id_size		=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackSizeRecover]
---[DESCRIPCI├ôN]: Cambia la columna de c_active a '1' (Lo recupera) del cat├ílogo de tama├▒os.
---[USO]: Al dar clic en el bot├│n de Recuperar en el cat├ílogo del tama├▒o.
+--[DESCRIPCIÓN]: Cambia la columna de c_active a '1' (Lo recupera) del catálogo de tamaños.
+--[USO]: Al dar clic en el botón de Recuperar en el catálogo del tamaño.
 
  @id char(2),
  @userUpdate char(12)
@@ -23125,6 +22690,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackSizeRecover]
 		d_update	=	CONVERT( date, SYSDATETIME() )
 	WHERE
 		id_size		=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackTransportLineActive]
@@ -23141,9 +22707,10 @@ BEGIN
 	WHERE
 		id_transportLine	= @id
 END
+
 GO
 
---[PROCEDIMIENTO A├æADIR LINEA DE TRANSPORTE]--
+--[PROCEDIMIENTO AÑADIR LINEA DE TRANSPORTE]--
 CREATE OR ALTER PROC [dbo].[sp_PackTransportLineAdd]
 	@nameTransportLine varchar(50),
 	@address varchar(100),
@@ -23180,6 +22747,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackTransportLineAdd]
 
 	SELECT id_transportLine FROM Pack_TransportLine WHERE id_transportLine = @id
 	END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackTransportLineDelete]
@@ -23196,6 +22764,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackTransportLineDelete]
 		d_update	=	CONVERT( date, SYSDATETIME() )
 	WHERE
 		id_transportLine	=	@id
+
 GO
 
 --[PROCEDIMIENTO MODIFICAR LINEA DE TRANSPORTE]--
@@ -23229,6 +22798,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackTransportLineModify]
 	
 	SELECT id_transportLine FROM Pack_TransportLine WHERE id_transportLine = @id
 	END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackTransportLineRecover]
@@ -23245,6 +22815,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackTransportLineRecover]
 		d_update	=	CONVERT( date, SYSDATETIME() )
 	WHERE
 		id_transportLine	=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackTrockAdd]
@@ -23303,6 +22874,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackTrockAdd]
 			@dCreate,
 			@userCreate
 		)
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackTrockDelete]
@@ -23315,9 +22887,10 @@ CREATE OR ALTER PROC [dbo].[sp_PackTrockDelete]
 		userUpdate	=	@userUpdate
 	WHERE
 		id_trock	=	@id
+
 GO
 
----------[MODIFICAR PROCEDIMIENTO DE A├æADIR TROQUE Pack_Trock]
+---------[MODIFICAR PROCEDIMIENTO DE AÑADIR TROQUE Pack_Trock]
 CREATE OR ALTER PROC [dbo].[sp_PackTrockModify]
 	@id					CHAR(3),
 	@active				CHAR(1),
@@ -23350,6 +22923,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackTrockModify]
 
 	SELECT id_truck FROM Pack_Truck WHERE id_truck = @id
 	END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackTrockRecover]
@@ -23362,6 +22936,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackTrockRecover]
 		userUpdate	=	@userUpdate
 	WHERE
 		id_trock	=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackTruckActive]
@@ -23378,6 +22953,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackTruckActive]
 		WHERE
 			id_truck	= @id
 	END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackTruckAdd]
@@ -23415,6 +22991,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackTruckAdd]
 
 	SELECT id_truck FROM Pack_Truck WHERE id_truck = @id
 	END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackTruckDelete]
@@ -23427,6 +23004,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackTruckDelete]
 		userUpdate	=	@userUpdate
 	WHERE
 		id_truck	=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackTruckModify]
@@ -23457,6 +23035,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackTruckModify]
 		userUpdate			=	@userUpdate
 	WHERE
 		id_truck	=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackTruckRecover]
@@ -23469,6 +23048,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackTruckRecover]
 		userUpdate	=	@userUpdate
 	WHERE
 		id_truck	=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackVarietyAdd]
@@ -23519,6 +23099,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackVarietyAdd]
 			@userCreate,
 			@dCreate
 		)
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackVarietyDelete]
@@ -23535,6 +23116,7 @@ AS
 		d_update	=	CONVERT( date, SYSDATETIME() )
 	WHERE
 		id_variety	=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackVarietyExecute]
@@ -23557,7 +23139,7 @@ BEGIN
 
     DECLARE @newId CHAR(2);
 
-    /* ========================= A├æADIR ========================= */
+    /* ========================= AÑADIR ========================= */
     IF UPPER(@action) = 'ADD'
     BEGIN
         SELECT
@@ -23643,6 +23225,7 @@ BEGIN
         WHERE id_variety = @id;
     END
 END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackVarietyModify]
@@ -23668,6 +23251,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackVarietyModify]
 
 		WHERE
 			id_variety		=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackVarietyRecover]
@@ -23684,9 +23268,10 @@ AS
 		d_update	=	CONVERT( date, SYSDATETIME() )
 	WHERE
 		id_variety	=	@id
+
 GO
 
---[PROCEDIMIENTO PARA CAMBIAR EL ESTADO DE ACTIVO DEL ALMAC├ëN]--------------------------
+--[PROCEDIMIENTO PARA CAMBIAR EL ESTADO DE ACTIVO DEL ALMACÉN]--------------------------
 CREATE OR ALTER PROC [dbo].[sp_PackWareHousesActive]
 	@id		CHAR(4),
 	@active	CHAR(1),
@@ -23701,6 +23286,7 @@ BEGIN
 	WHERE
 		id_warehouses	= @id
 END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackWareHousesAdd]
@@ -23736,6 +23322,7 @@ BEGIN
 
 	SELECT id_warehouses FROM Pack_Warehouses WHERE id_warehouses = @id
 END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackWareHousesModify]
@@ -23758,6 +23345,7 @@ BEGIN
 
 	SELECT id_warehouses FROM Pack_Warehouses WHERE id_warehouses = @idWareHouse
 END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackWorkGroupAdd]
@@ -23791,6 +23379,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackWorkGroupAdd]
 			CONVERT(DATE, SYSDATETIME() )
 		)
 	END
+
 GO
 
 --=======================================--
@@ -23809,7 +23398,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    /* ========================= A├æADIR ========================= */
+    /* ========================= AÑADIR ========================= */
     IF UPPER(@action) = 'ADD'
     BEGIN
         SET @id = ( SELECT RIGHT('0000' + CAST(ISNULL(MAX(CAST(id_workGroup AS INT)),0) + 1 AS VARCHAR(4)), 4) FROM Pack_WorkGroup );
@@ -23872,6 +23461,7 @@ BEGIN
         SELECT * FROM Pack_WorkGroup WHERE id_workGroup = @id;
     END
 END
+
 GO
 
 --PROCEDIMIENTO MODIFICAR
@@ -23893,6 +23483,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackWorkGroupModify]
 		d_update		=	CONVERT(DATE, SYSDATETIME())
 	WHERE
 		id_workGroup	=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackWorkGroupRecover]
@@ -23906,6 +23497,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackWorkGroupRecover]
 		d_update	=	CONVERT( date, SYSDATETIME() )
 	WHERE
 		id_workGroup	=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackWorkGroupRemove]
@@ -23919,9 +23511,10 @@ CREATE OR ALTER PROC [dbo].[sp_PackWorkGroupRemove]
 		d_update	=	CONVERT( date, SYSDATETIME() )
 	WHERE
 		id_workGroup	=	@id
+
 GO
 
---[ALTER PROC ADD A Pack_WorkPlan] --A├▒adirle columna idTypeBox
+--[ALTER PROC ADD A Pack_WorkPlan] --Añadirle columna idTypeBox
 CREATE OR ALTER PROC [dbo].[sp_PackWorkPlanAdd]
 	@active			CHAR(1),
 	@idLot			CHAR(4),
@@ -23956,6 +23549,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackWorkPlanAdd]
 
 	SELECT id_workPlan FROM Pack_WorkPlan WHERE id_workPlan = @id
 	END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackWorkPlanExecute]
@@ -23977,7 +23571,7 @@ BEGIN
 
     DECLARE @newId CHAR(4);
 
-    /* ========================= A├æADIR ========================= */
+    /* ========================= AÑADIR ========================= */
     IF UPPER(@action) = 'ADD'
     BEGIN
         SELECT
@@ -24060,6 +23654,7 @@ BEGIN
         WHERE id_workPlan = @id;
     END
 END
+
 GO
 
 --[ALTER PROC MODIFY A Pack_WorkPlan]
@@ -24093,6 +23688,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackWorkPlanModify]
 	
 	SELECT id_workPlan FROM Pack_WorkPlan WHERE id_workPlan = @id
 	END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackWorkPlanRecover]
@@ -24106,6 +23702,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackWorkPlanRecover]
 		d_update	=	CONVERT( date, SYSDATETIME() )
 	WHERE
 		id_workPlan	=	@id
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PackWorkPlanRemove]
@@ -24119,6 +23716,7 @@ CREATE OR ALTER PROC [dbo].[sp_PackWorkPlanRemove]
 		d_update	=	CONVERT( date, SYSDATETIME() )
 	WHERE
 		id_workPlan	=	@id
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Pack_Balance]
@@ -24169,6 +23767,7 @@ END;
 --EXEC [SisUvex].[dbo].[sp_Pack_Balance]
 --    @id_matCatalog = NULL,
 --    @userUpdate = 'IsamarR';
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Pack_MaterialBalance]
@@ -24179,7 +23778,7 @@ BEGIN
     DECLARE @FechaDesde date;
     DECLARE @Desde datetime2(0);
 
-    -- Toma la fecha del par├ímetro en BD
+    -- Toma la fecha del parámetro en BD
     SELECT TOP (1)
         @FechaDesde = TRY_CONVERT(date, p.v_valueParameters)
     FROM [dbo].[Conf_Parameters] AS p
@@ -24231,6 +23830,7 @@ BEGIN
     FROM [dbo].[Pack_MaterialCatalog] AS b
     ORDER BY b.id_matCatalog;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Pack_ReprintPallet]
@@ -24239,11 +23839,11 @@ CREATE OR ALTER PROCEDURE [dbo].[sp_Pack_ReprintPallet]
 AS
 
 SELECT 
-	Pack_pallet.id_pallet AS C├│digo,
+	Pack_pallet.id_pallet AS Código,
 	Pack_Variety.v_nameComercial AS Variedad,
 	Pack_Distributor.v_nameDistributor AS Distribuidor,
 	Pack_Program.n_lbs AS Libras,
-	Pack_Material.v_nameMatLabel AS Presentaci├│n,
+	Pack_Material.v_nameMatLabel AS Presentación,
 	(SELECT CONVERT(char(10),Pack_Pallet.d_create,126)) AS Fecha,
 	Pack_Lot.v_nameLot AS Lote,
 	Pack_Pallet.i_boxes AS Cajas
@@ -24259,9 +23859,10 @@ JOIN Pack_Lot ON Pack_Lot.id_lot = Pack_WorkPlan.id_lot
 JOIN Pack_Material on Pack_Material.id_material = Pack_GTIN.id_material_presentation
 
 WHERE id_pallet = @pallet
+
 GO
 
---CAMBIAR DE COMO MUESTRA EL ID SIGUIENTE, AHORA VA CON DOS DIGITOS DEL A├æO EN EL QUE ESTAMOS, ANTES SOLO IBA POR EL ID SIGUIENTE
+--CAMBIAR DE COMO MUESTRA EL ID SIGUIENTE, AHORA VA CON DOS DIGITOS DEL AÑO EN EL QUE ESTAMOS, ANTES SOLO IBA POR EL ID SIGUIENTE
 CREATE OR ALTER PROCEDURE [dbo].[sp_PackedUniqueBoxAdd]
 --Parametros
 @id_workPlan char (4),
@@ -24272,7 +23873,7 @@ BEGIN
 --Declaracion 
 	Declare 
 	@nextId char(9),
-	@yy char(2) =  RIGHT(CONVERT(char(4),YEAR(GETDATE())),2); --M├ís r├ípido que FORMAT(GETDATE(), 'yy')
+	@yy char(2) =  RIGHT(CONVERT(char(4),YEAR(GETDATE())),2); --Más rápido que FORMAT(GETDATE(), 'yy')
 	 
 
 	Set @nextId =(Select  ISNULL(MAX(id_uniqueBox)+ 1, @yy + '0000000') From [dbo].[Pack_PackedUniqueBox] WHERE id_uniqueBox >= CONCAT(@yy, '0000000') )
@@ -24285,6 +23886,7 @@ BEGIN
 
 	SELECT id_uniqueBox 'UniqueBox' FROM [Pack_PackedUniqueBox] WHERE id_uniqueBox = @nextId
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_PackingAttendenceChecker]
@@ -24355,6 +23957,7 @@ BEGIN
           AND x.id_workGroup = a.id_workGroup
     );
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_PalletsFromSeason]
@@ -24381,6 +23984,7 @@ SELECT
 FROM cte
 WHERE rnk = 1
 ORDER BY id_season DESC;
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_PayrollSeasonActivitiesExecute]
@@ -24394,7 +23998,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    /* ========================= A├æADIR ========================= */
+    /* ========================= AÑADIR ========================= */
     IF UPPER(@action) = 'ADD'
     BEGIN
         INSERT INTO Payroll_SeasonActivities
@@ -24433,6 +24037,7 @@ BEGIN
         SELECT * FROM Payroll_SeasonActivities WHERE id_SeasonActivity = @id;
     END
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_RevisarNomina]
@@ -24457,7 +24062,7 @@ BEGIN
 
     ;WITH Recibos AS
     (
-        /* N├ôMINA HIST├ôRICA */
+        /* NÓMINA HISTÓRICA */
         SELECT
             r.c_codigo_emp AS FOLIO,
             r.v_nomtrabajador_emp AS NOMBRE,
@@ -24480,7 +24085,7 @@ BEGIN
 
         UNION ALL
 
-        /* N├ôMINA ACTUAL */
+        /* NÓMINA ACTUAL */
         SELECT
             r.c_codigo_emp,
             r.v_nomtrabajador_emp,
@@ -24543,7 +24148,7 @@ BEGIN
         r.FOLIO,
         r.NOMBRE,
 
-        /* D├ìAS TRABAJADOS */
+        /* DÍAS TRABAJADOS */
         CASE
             WHEN @Cuadrilla <> '' THEN
                 (
@@ -24595,7 +24200,7 @@ BEGIN
                 FORMAT(r.VIE_ORIGINAL, 'N2', 'es-MX'))
         END AS VIE_OTRA,
 
-        /* S├üBADO */
+        /* SÁBADO */
         CASE
             WHEN @Cuadrilla = ''
               OR r.id_workGroup_sab = @Cuadrilla
@@ -24663,7 +24268,7 @@ BEGIN
                 FORMAT(r.MAR_ORIGINAL, 'N2', 'es-MX'))
         END AS MAR_OTRA,
 
-        /* MI├ëRCOLES */
+        /* MIÉRCOLES */
         CASE
             WHEN @Cuadrilla = ''
               OR r.id_workGroup_mie = @Cuadrilla
@@ -24771,6 +24376,7 @@ BEGIN
         r.NOMBRE;
 
 END
+
 GO
 
 CREATE OR ALTER PROC [dbo].[sp_SincEmployees]
@@ -24799,6 +24405,7 @@ AS
 	FROM Nom_Employees empSis
 	INNER JOIN AgroSmart_SanAndres.dbo.nomempleados empAgr ON empAgr.c_codigo_emp = empSis.id_employee
 	WHERE empAgr.c_codigo_lug != empSis.id_paymentPlace;
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_UpdateActividadLoteDia]
@@ -24844,7 +24451,7 @@ BEGIN
 
 
         -- ==========================================
-        -- S├üBADO
+        -- SÁBADO
         -- ==========================================
 
         id_activity_sab =
@@ -24948,7 +24555,7 @@ BEGIN
 
 
         -- ==========================================
-        -- MI├ëRCOLES
+        -- MIÉRCOLES
         -- ==========================================
 
         id_activity_mie =
@@ -24999,7 +24606,7 @@ BEGIN
             END,
 
         -- ==========================================
-        -- AUDITOR├ìA
+        -- AUDITORÍA
         -- ==========================================
 
         d_update = GETDATE(),
@@ -25010,6 +24617,7 @@ BEGIN
       AND d_endDate_per = @d_endDate_per
       AND id_employee = @id_employee;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_UpdateActividadSemana]
@@ -25119,6 +24727,7 @@ BEGIN
       AND d_startDate_per = @d_startDate_per
       AND d_endDate_per = @d_endDate_per;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_UpdateAsistenciaManual]
@@ -25181,7 +24790,7 @@ BEGIN
                 @hour_vie
             ),
 
-            -- S├üBADO
+            -- SÁBADO
             c_sab = @c_sab,
             id_workGroup_sab = @id_workGroup_sab,
             hour_sab = COALESCE(
@@ -25213,7 +24822,7 @@ BEGIN
                 @hour_mar
             ),
 
-            -- MI├ëRCOLES
+            -- MIÉRCOLES
             c_mie = @c_mie,
             id_workGroup_mie = @id_workGroup_mie,
             hour_mie = COALESCE(
@@ -25338,6 +24947,7 @@ BEGIN
 
     END
 END;
+
 GO
 
 CREATE OR ALTER PROCEDURE sp_UpdateCatDepartament
@@ -25359,6 +24969,7 @@ BEGIN
         d_update = GETDATE()
     WHERE id_department = @id_department;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_UpdateEmpleadoListaSemana]
@@ -25382,6 +24993,7 @@ BEGIN
 	  AND id_employee = @id_employee
 	  AND id_workGroup = @id_workGroup;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_UpdateEmployeeActivityFromWeekly]
@@ -25472,6 +25084,7 @@ BEGIN
 
     END CATCH
 END;
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_UpdateFestivo]
@@ -25517,6 +25130,7 @@ BEGIN
         d_update = GETDATE()
     WHERE id_festivo = @id_festivo;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE dbo.sp_UpdateHistNominaSueldoEsparrago
@@ -25542,6 +25156,7 @@ BEGIN
 
     SELECT @@ROWCOUNT AS FilasActualizadas;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_UpdateHistNominaSueldoUva]
@@ -25567,6 +25182,7 @@ BEGIN
 
     SELECT @@ROWCOUNT AS FilasActualizadas;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE dbo.sp_UpdateHorasAsistenciaDia
@@ -25608,6 +25224,7 @@ BEGIN
          OR (@dia = 'JUE' AND c_jue = 1 AND id_workGroup_jue = @id_workGroup)
       );
 END;
+
 GO
 
 CREATE OR ALTER PROCEDURE sp_UpdateNomCuadroCosto
@@ -25631,6 +25248,7 @@ BEGIN
         d_update = GETDATE()
     WHERE id_lot = @id_lot;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_UpdateNomSorterDeductionPacking]
@@ -25672,6 +25290,7 @@ BEGIN
  
     SELECT @@ROWCOUNT;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_UpdateNomTabulador]
@@ -25713,6 +25332,7 @@ BEGIN
 
     WHERE c_codigo_tab = @c_codigo_tab;
 END;
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_UpdateNomWorkGroup]
@@ -25736,6 +25356,7 @@ BEGIN
         userUpdate = @userUpdate
     WHERE id_workGroup = @id_workGroup;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_UpdateSoloActividadDia]
@@ -25853,6 +25474,7 @@ BEGIN
       AND d_startDate_per = @d_startDate_per
       AND d_endDate_per = @d_endDate_per;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE sp_Update_WorkGroup
@@ -25893,6 +25515,7 @@ BEGIN
 
     WHERE id_workGroup = @id_workGroup;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_Update_WorkTimeConfig]
@@ -25976,6 +25599,7 @@ BEGIN
     WHERE id_workTime = @IdWorkTime;
 
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_ValidarAsistenciaEmpleadoDia]
@@ -26095,6 +25719,7 @@ BEGIN
 	  )) <> LTRIM(RTRIM(@id_workGroup));
 
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE dbo.sp_alterdiagram
@@ -26160,6 +25785,7 @@ CREATE OR ALTER PROCEDURE dbo.sp_alterdiagram
 
 		return 0
 	END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_androidResumeRack]
@@ -26173,6 +25799,7 @@ AS
 	JOIN Pack_Distributor ON Pack_Distributor.id_distributor = Pack_GTIN.id_distributor
 	JOIN Pack_Material ON Pack_Material.id_material = Pack_GTIN.id_material_presentation
 	WHERE LEFT(Pack_Pallet.id_rack,3) = @rack
+
 GO
 
 CREATE OR ALTER PROCEDURE dbo.sp_creatediagram
@@ -26231,6 +25858,7 @@ CREATE OR ALTER PROCEDURE dbo.sp_creatediagram
 		select @retval = @@IDENTITY 
 		return @retval
 	END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_dinerProviderEmployee]
@@ -26241,6 +25869,7 @@ AS
 SELECT Nom_DinerProvider.v_nameDinerProvider FROM Nom_FoodServed
 JOIN Nom_DinerProvider ON Nom_DinerProvider.id_dinerProvider = Nom_FoodServed.id_dinerProvider
 WHERE c_codigo_emp = @codeEmp
+
 GO
 
 CREATE OR ALTER PROCEDURE dbo.sp_dropdiagram
@@ -26282,6 +25911,7 @@ CREATE OR ALTER PROCEDURE dbo.sp_dropdiagram
 	
 		return 0;
 	END
+
 GO
 
 CREATE OR ALTER PROCEDURE dbo.sp_helpdiagramdefinition
@@ -26322,6 +25952,7 @@ CREATE OR ALTER PROCEDURE dbo.sp_helpdiagramdefinition
 		select version, definition FROM dbo.sysdiagrams where diagram_id = @DiagId ; 
 		return 0
 	END
+
 GO
 
 CREATE OR ALTER PROCEDURE dbo.sp_helpdiagrams
@@ -26353,9 +25984,10 @@ CREATE OR ALTER PROCEDURE dbo.sp_helpdiagrams
 		ORDER BY
 			4, 5, 1
 	END
+
 GO
 
---DETALLE DE IMP├ôRTE DE NOMINA DE EMPAQUE POR EMPLEADO
+--DETALLE DE IMPÓRTE DE NOMINA DE EMPAQUE POR EMPLEADO
 CREATE OR ALTER PROC [dbo].[sp_importDetailEmployee]
 @date char(10),
 @beginHN char(8),
@@ -26393,12 +26025,13 @@ AS
 		CONCAT(emp.v_lastNamePat,' ',v_lastNameMat,' ',v_name)
 	ORDER BY
 		CONCAT(emp.v_lastNamePat,' ',v_lastNameMat,' ',v_name)
+
 GO
 
 ------------------------------------------------------------------------------------------
 ------------------------------------------------------------------------------------------
 ------------------------------------------------------------------------------------------
---DETALLE DE IMP├ôRTE TOTAL DE NOMINA DE EMPAQUE POR EMPLEADO
+--DETALLE DE IMPÓRTE TOTAL DE NOMINA DE EMPAQUE POR EMPLEADO
 CREATE OR ALTER PROC [dbo].[sp_importTotalEmployee]
 @date char(10),
 @beginHN char(8),
@@ -26429,6 +26062,7 @@ AS
 		CONCAT(emp.v_lastNamePat,' ',v_lastNameMat,' ',v_name)
 	ORDER BY
 		CONCAT(emp.v_lastNamePat,' ',v_lastNameMat,' ',v_name)
+
 GO
 
 CREATE OR ALTER PROCEDURE dbo.sp_renamediagram
@@ -26491,6 +26125,7 @@ CREATE OR ALTER PROCEDURE dbo.sp_renamediagram
 			update dbo.sysdiagrams set [name] = @new_diagramname where diagram_id = @DiagId
 		return 0
 	END
+
 GO
 
 CREATE OR ALTER PROCEDURE dbo.sp_upgraddiagrams
@@ -26551,24 +26186,25 @@ CREATE OR ALTER PROCEDURE dbo.sp_upgraddiagrams
 		end
 		return 1;
 	END
+
 GO
 
-CREATE OR ALTER -- ============================================================================
+-- ============================================================================
 -- Stored Procedure: usp_CalcularYActualizarRendimientos
--- Descripci├│n: Calcula n_plants, n_hoursWorked y n_laborDays para cada registro.
+-- Descripción: Calcula n_plants, n_hoursWorked y n_laborDays para cada registro.
 --   n_plants:     SUM(n_actualPlants) de Grow_PlantsRowLot en el rango de surcos
 --   n_hoursWorked: DTimeOut - DTimeIn (descontando hora de comida)
 --   n_laborDays:  (n_hoursWorked * n_laborers) / horas_por_dia (Conf_Parameters 05-001)
 --
--- Par├ímetros:
+-- Parámetros:
 --   @FechaInicial  - Fecha inicial del rango
 --   @FechaFinal    - Fecha final del rango
 --   @SoloNulls     - BIT (default 1)
 --                    1 = Solo calcula registros donde n_plants/n_hoursWorked/n_laborDays son NULL
---                    0 = Recalcula TODOS los registros (forzar rec├ílculo)
+--                    0 = Recalcula TODOS los registros (forzar recálculo)
 -- ============================================================================
 
-CREATE   PROCEDURE [dbo].[usp_CalcularYActualizarRendimientos]
+CREATE OR ALTER PROCEDURE [dbo].[usp_CalcularYActualizarRendimientos]
     @FechaInicial DATE,
     @FechaFinal   DATE,
     @SoloNulls    BIT = 1
@@ -26641,15 +26277,16 @@ INNER JOIN CalcBase cb ON pr.id_performanceRecord = cb.id_performanceRecord;
 
 SET @FilasActualizadas = @@ROWCOUNT;
 SELECT @FilasActualizadas AS FilasActualizadas;
+
 GO
 
 -- =============================================================================
 -- 5. SP: usp_GetUnassignedPallets
 --    Devuelve pallets activos de una cuadrilla sin consolidar.
 --    Clasifica cada pallet como:
---      F = Full    ÔÇö pallet individual completo (i_boxes = i_palletBoxes)
---      M = Mixto   ÔÇö el grupo c_stowage entre varios pallets suma el pallet completo
---      I = Incompleto ÔÇö ni solo ni con el grupo alcanza el peso completo
+--      F = Full    — pallet individual completo (i_boxes = i_palletBoxes)
+--      M = Mixto   — el grupo c_stowage entre varios pallets suma el pallet completo
+--      I = Incompleto — ni solo ni con el grupo alcanza el peso completo
 --    [since]: Unix ms opcional; si se provee filtra p.d_packed >= @since
 -- =============================================================================
 CREATE OR ALTER PROCEDURE [dbo].[usp_GetUnassignedPallets]
@@ -26711,6 +26348,7 @@ BEGIN
       AND (@sinceDate IS NULL OR p.d_packed >= @sinceDate)
     ORDER BY p.d_packed DESC;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_LoadAssignment_Delete]
@@ -26720,12 +26358,13 @@ BEGIN
     SET NOCOUNT ON;
     DELETE FROM Pack_LoadAssignment WHERE id_assignment = @serverId;
 END
+
 GO
 
 -- =============================================================================
 -- SP: usp_LoadAssignment_Insert
--- Inserta una nueva asignaci├│n de carga a cuadrilla.
--- Marca autom├íticamente la carga padre como 'I' (en proceso).
+-- Inserta una nueva asignación de carga a cuadrilla.
+-- Marca automáticamente la carga padre como 'I' (en proceso).
 -- Devuelve el id_assignment generado.
 -- =============================================================================
 CREATE OR ALTER PROCEDURE [dbo].[usp_LoadAssignment_Insert]
@@ -26762,11 +26401,12 @@ BEGIN
 
     SELECT SCOPE_IDENTITY() AS id_assignment;
 END
+
 GO
 
 -- =============================================================================
 -- SP: usp_LoadAssignment_Update
--- Actualiza una asignaci├│n existente.
+-- Actualiza una asignación existente.
 -- =============================================================================
 CREATE OR ALTER PROCEDURE [dbo].[usp_LoadAssignment_Update]
     @id_assignment      INT,
@@ -26800,6 +26440,7 @@ BEGIN
         d_update            = GETDATE()
     WHERE id_assignment = @id_assignment;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_PackingOrderLoad_Delete]
@@ -26809,17 +26450,18 @@ BEGIN
     SET NOCOUNT ON;
     DELETE FROM Pack_PackingOrderLoad WHERE [id_orderLoad] = @serverId;
 END
+
 GO
 
--- ÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉ
--- usp_PackingOrderLoad_Insert  ÔÇö mismo cambio
--- ÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉ
+-- ══════════════════════════════════════════════════════════════════
+-- usp_PackingOrderLoad_Insert  — mismo cambio
+-- ══════════════════════════════════════════════════════════════════
 CREATE OR ALTER PROCEDURE [dbo].[usp_PackingOrderLoad_Insert]
     @localId                NVARCHAR(50),
     @serverOrderId          INT,
     @idPriceCategory        CHAR(3),
-    @idBoxCategory          CHAR(2),        -- ÔåÉ antes CHAR(3)
-    @idPresentationCategory CHAR(2),        -- ÔåÉ antes CHAR(3)
+    @idBoxCategory          CHAR(2),        -- ← antes CHAR(3)
+    @idPresentationCategory CHAR(2),        -- ← antes CHAR(3)
     @iLoads                 INT          = 0,
     @iPartialBoxes          INT          = NULL,
     @iPartialPallets        INT          = NULL,
@@ -26843,16 +26485,17 @@ BEGIN
 
     SELECT SCOPE_IDENTITY() AS id_orderLoad;
 END
+
 GO
 
--- ÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉ
--- usp_PackingOrderLoad_Update  ÔÇö mismo cambio
--- ÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉ
+-- ══════════════════════════════════════════════════════════════════
+-- usp_PackingOrderLoad_Update  — mismo cambio
+-- ══════════════════════════════════════════════════════════════════
 CREATE OR ALTER PROCEDURE [dbo].[usp_PackingOrderLoad_Update]
     @serverId               INT,
     @idPriceCategory        CHAR(3),
-    @idBoxCategory          CHAR(2),        -- ÔåÉ antes CHAR(3)
-    @idPresentationCategory CHAR(2),        -- ÔåÉ antes CHAR(3)
+    @idBoxCategory          CHAR(2),        -- ← antes CHAR(3)
+    @idPresentationCategory CHAR(2),        -- ← antes CHAR(3)
     @iLoads                 INT          = 0,
     @iPartialBoxes          INT          = NULL,
     @iPartialPallets        INT          = NULL,
@@ -26876,6 +26519,7 @@ BEGIN
         d_update                = GETDATE()
     WHERE id_orderLoad = @serverId;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_PackingOrder_Delete]
@@ -26883,7 +26527,7 @@ CREATE OR ALTER PROCEDURE [dbo].[usp_PackingOrder_Delete]
 AS
 BEGIN
     SET NOCOUNT ON;
-    -- Primero eliminar asignaciones y cargas en cascada l├│gica
+    -- Primero eliminar asignaciones y cargas en cascada lógica
     DELETE pa
     FROM [dbo].[Pack_LoadAssignment] pa
     INNER JOIN [dbo].[Pack_PackingOrderLoad] pol ON pol.id_orderLoad = pa.id_orderLoad
@@ -26895,11 +26539,12 @@ BEGIN
     DELETE FROM [dbo].[Pack_PackingOrder]
     WHERE id_packingOrder = @serverId;
 END
+
 GO
 
--- ÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉ
--- usp_PackingOrder_Insert  ÔÇö @idBoxCategory y @idPresentationCategory pasan a CHAR(2)
--- ÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉ
+-- ══════════════════════════════════════════════════════════════════
+-- usp_PackingOrder_Insert  — @idBoxCategory y @idPresentationCategory pasan a CHAR(2)
+-- ══════════════════════════════════════════════════════════════════
 CREATE OR ALTER PROCEDURE [dbo].[usp_PackingOrder_Insert]
     @localId                NVARCHAR(50),
     @idDistributor          CHAR(2),
@@ -26929,17 +26574,18 @@ BEGIN
 
     SELECT SCOPE_IDENTITY() AS id_packingOrder;
 END
+
 GO
 
--- ÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉ
--- usp_PackingOrder_Update  ÔÇö mismo cambio
--- ÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉÔòÉ
+-- ══════════════════════════════════════════════════════════════════
+-- usp_PackingOrder_Update  — mismo cambio
+-- ══════════════════════════════════════════════════════════════════
 CREATE OR ALTER PROCEDURE [dbo].[usp_PackingOrder_Update]
     @serverId               INT,
     @idDistributor          CHAR(2),
     @idPriceCategory        CHAR(3),
-    @idBoxCategory          CHAR(2),        -- ÔåÉ antes CHAR(3)
-    @idPresentationCategory CHAR(2),        -- ÔåÉ antes CHAR(3)
+    @idBoxCategory          CHAR(2),        -- ← antes CHAR(3)
+    @idPresentationCategory CHAR(2),        -- ← antes CHAR(3)
     @idVariety              VARCHAR(10) = NULL,
     @dOrderDate             DATE,
     @cStatus                CHAR(1),
@@ -26964,12 +26610,13 @@ BEGIN
         d_update                = GETDATE()
     WHERE id_packingOrder = @serverId;
 END
+
 GO
 
 -- =============================================================================
 -- 3. SP: usp_PalletConsolidation_Delete
---    Elimina la consolidaci├│n de un pallet individual.
---    ├Ütil para correcciones puntuales.
+--    Elimina la consolidación de un pallet individual.
+--    Útil para correcciones puntuales.
 -- =============================================================================
 CREATE OR ALTER PROCEDURE [dbo].[usp_PalletConsolidation_Delete]
     @id_pallet  CHAR(5),
@@ -26983,12 +26630,13 @@ BEGIN
 
     SELECT @@ROWCOUNT AS rowsDeleted;
 END
+
 GO
 
 -- =============================================================================
 -- 4. SP: usp_PalletConsolidation_DeleteByLoad
 --    Elimina TODAS las consolidaciones de una carga (re-consolidar desde cero).
---    Requiere confirmaci├│n expl├¡cita del consolidador en la UI.
+--    Requiere confirmación explícita del consolidador en la UI.
 -- =============================================================================
 CREATE OR ALTER PROCEDURE [dbo].[usp_PalletConsolidation_DeleteByLoad]
     @id_orderLoad INT,
@@ -27002,11 +26650,12 @@ BEGIN
 
     SELECT @@ROWCOUNT AS rowsDeleted;
 END
+
 GO
 
 -- =============================================================================
 -- 2. SP: usp_PalletConsolidation_Insert
---    Inserta un lote de pallets a una orden de carga (consolidaci├│n masiva).
+--    Inserta un lote de pallets a una orden de carga (consolidación masiva).
 --    Recibe la lista de pallets en JSON: [{"idPallet":"00012","cReason":"F"}, ...]
 --    Omite silenciosamente pallets ya consolidados (UNIQUE en id_pallet).
 --    Devuelve la cantidad de filas insertadas.
@@ -27041,6 +26690,7 @@ BEGIN
 
     SELECT @@ROWCOUNT AS rowsInserted;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[usp_Sync_Nom_Tabulador_From_AgroSmart_SanAndres]
@@ -27082,7 +26732,7 @@ BEGIN
 
     /*
       #Src debe crearse en ESTE lote (procedimiento), no con SELECT INTO dentro de sp_executesql:
-      las temporales creadas solo en el lote din├ímico se destruyen al terminar sp_executesql.
+      las temporales creadas solo en el lote dinámico se destruyen al terminar sp_executesql.
     */
     CREATE TABLE #Src (
         c_codigo_tab         char(4)       NOT NULL,
@@ -27549,6 +27199,7 @@ WHERE rn = 1;
     IF OBJECT_ID(N'tempdb..#Src', N'U') IS NOT NULL
         DROP TABLE #Src;
 END;
+
 GO
 
 -- =============================================================================
@@ -27601,26 +27252,28 @@ GROUP BY
     o.id_presentationCategory, prc.v_namePayrollPresentationCategory,
     o.d_orderDate, o.c_status, o.v_notes,
     o.userCreate, o.d_create, o.userUpdate, o.d_update;
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_AstVehicleCat]
 AS
     SELECT
         cat.c_active                                          AS [Activo],
-        cat.id_vehicle                                        AS [C├│digo],
-        cat.v_ecoNumber                                       AS [N┬░ econ├│mico],
+        cat.id_vehicle                                        AS [Código],
+        cat.v_ecoNumber                                       AS [N° económico],
         COALESCE(NULLIF(typ.v_nameVehicleType, ''), typ.v_implements) AS [Tipo],
         cat.v_make                                            AS [Marca],
         cat.v_model                                           AS [Modelo],
-        cat.c_year                                            AS [A├▒o],
+        cat.c_year                                            AS [Año],
         cat.v_plate                                           AS [Placas],
-        cat.v_serialNumber                                    AS [N┬░ Serie],
-        cat.v_vehicleDescription                              AS [Descripci├│n],
+        cat.v_serialNumber                                    AS [N° Serie],
+        cat.v_vehicleDescription                              AS [Descripción],
         gro.v_nameGrower                                      AS [Propietario],
         cat.v_comments                                        AS [Comentarios]
     FROM        Ast_Vehicle     AS cat
     JOIN        Ast_VehicleType AS typ ON typ.id_vehicleType = cat.id_vehicleType
     LEFT JOIN   Pack_Grower     AS gro ON gro.id_grower      = cat.id_grower;
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_Ast_FuelLevelByStation]
@@ -27645,6 +27298,7 @@ SELECT
 FROM [dbo].[Ast_FuelingStation] AS fs
 LEFT JOIN [dbo].[Pack_Unit] AS unidad
     ON unidad.[id_unit] = fs.[id_unit];
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_Ast_FuelLoadsByDriverDaily]
@@ -27690,6 +27344,7 @@ GROUP BY
     END,
     apodo.[v_nickname],
     CAST(fr.[d_record] AS date);
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_Ast_FuelLoadsByStationDaily]
@@ -27710,6 +27365,7 @@ GROUP BY
     RTRIM(inv.[id_fuelingStation]),
     RTRIM(fs.[v_nameFuelingStation]),
     CAST(fr.[d_record] AS date);
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_Ast_FuelLoadsByVehicleDaily]
@@ -27775,6 +27431,7 @@ GROUP BY
         ELSE RTRIM(fr.[id_vehicle])
     END,
     CAST(fr.[d_record] AS date);
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_Ast_FuelingInvoiceRecord]
@@ -27812,6 +27469,7 @@ LEFT JOIN [dbo].[Nom_Employees] AS emp
 LEFT JOIN [dbo].[Ast_DriverNickname] AS apodo
     ON apodo.[id_driver] = RTRIM(inv.[id_employee])
    AND apodo.[c_driverType] = 'I';
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_Ast_FuelingRecordDetail]
@@ -27824,7 +27482,7 @@ SELECT
     RTRIM(inv.[c_turn])                                                  AS [Turn],
     fr.[d_record]                                                        AS [RecordDate],
     CAST(fr.[d_record] AS date)                                          AS [RecordDay],
-    -- Veh├¡culo: una columna por origen (ver Ast_FuelingRecord_VehicleOrigin.sql)
+    -- Vehículo: una columna por origen (ver Ast_FuelingRecord_VehicleOrigin.sql)
     RTRIM(fr.[id_vehicle])                                               AS [IdVehicleRaw],
     fr.[id_vehicleInt]                                                   AS [IdVehicle],
     fr.[id_truck]                                                        AS [IdTruck],
@@ -27894,6 +27552,7 @@ LEFT JOIN [dbo].[Pack_Driver] AS chofExt
 LEFT JOIN [dbo].[Ast_DriverNickname] AS apodo
     ON apodo.[id_driver] = RTRIM(fr.[id_employee])
    AND apodo.[c_driverType] = RTRIM(fr.[c_driverType]);
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_Ast_FuelingShiftReconciliation]
@@ -27922,6 +27581,7 @@ OUTER APPLY (
     WHERE fr.[id_fuelingStationInvoice] = inv.[id_fuelingStationInvoice]
       AND fr.[c_active] = '1'
 ) AS despachos;
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_Ast_FuelingStationCat]
@@ -27947,6 +27607,7 @@ SELECT
 FROM [dbo].[Ast_FuelingStation] AS fs
 LEFT JOIN [dbo].[Pack_Unit] AS unidad
     ON unidad.[id_unit] = fs.[id_unit];
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_Ast_TankRefill]
@@ -27981,6 +27642,7 @@ INNER JOIN [dbo].[Ast_FuelingStation] AS fs
     ON fs.[id_fuelingStation] = tr.[id_fuelingStation]
 LEFT JOIN [dbo].[Nom_Employees] AS emp
     ON emp.[id_employee] = RTRIM(tr.[id_employee]);
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_Ast_TankRefillBySupplierDaily]
@@ -28001,6 +27663,7 @@ GROUP BY
     RTRIM(fs.[v_nameFuelingStation]),
     RTRIM(tr.[v_supplier]),
     CAST(tr.[d_record] AS date);
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_Ast_VehicleCat]
@@ -28024,6 +27687,7 @@ SELECT
 FROM [dbo].[Ast_Vehicle] AS v
 INNER JOIN [dbo].[Ast_VehicleType] AS vt
     ON vt.[id_vehicleType] = v.[id_vehicleType];
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_Ast_VehicleTypeCat]
@@ -28041,6 +27705,7 @@ SELECT
     END                                                                  AS [MeterType],
     vt.[c_active]                                                        AS [Active]
 FROM [dbo].[Ast_VehicleType] AS vt;
+
 GO
 
 CREATE OR ALTER VIEW vw_CompararLotes
@@ -28065,6 +27730,7 @@ FULL OUTER JOIN [AgroSmart_SanAndres].[dbo].[coslote] AS SA
 
 WHERE SISUVEX.id_lot IS NULL
    OR SA.c_codigo_lot IS NULL;
+
 GO
 
 --4.- VISTA CATALOGO DE PARAMETROS DE CONFIGURACION
@@ -28073,13 +27739,14 @@ CREATE OR ALTER VIEW [dbo].[vw_ConfParameters]
 		SELECT 
 			par.c_active				AS [Activo],
 			typ.v_nameTypePara			AS [Tipo],
-			par.[id_parameter]			AS [C├│digo],
+			par.[id_parameter]			AS [Código],
 			par.[v_nameParameters]		AS [Nombre],
 			par.[v_DetailParameter]		AS [Detalle],
 			par.[v_valueParameters]		AS [Valor],
 			typ.[id_typeParameter]		AS [id_typeParameter] 
 		FROM [Conf_Parameters] par 
 		LEFT JOIN Conf_TypeParameter typ ON typ.id_typeParameter = par.id_typeParameter
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_Employees_Info] AS
@@ -28093,7 +27760,7 @@ SELECT
     e.[c_numimss] AS [NSS],             -- NSS
     e.[v_rfcEmp] AS [RFC],              -- RFC
     g.[v_regPat] AS [RPatronal],        -- Registro patronal
-    g.[v_nameGrower] AS [Patron],       -- Patr├│n
+    g.[v_nameGrower] AS [Patron],       -- Patrón
     NULLIF(CONCAT_WS(' - ', pp.id_placePayment, pp.v_namePlace), '') AS [LugarDePago], --Lugar de pago
     c.[v_nameContractor] AS [Contratista],      -- Contratista
     e.[d_startDate] AS [Ingreso],               -- Ingreso
@@ -28130,6 +27797,7 @@ OUTER APPLY
         aw.[d_endDate_per] DESC,
         aw.[id_attendance] DESC
 ) AS CuadrillaActual;
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_FuelConsumptionByVehicle]
@@ -28181,6 +27849,7 @@ SELECT
     c_turn,
     d_recordDay
 FROM FuelWithPrev;
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_Grow_LotVarietyPlants]
@@ -28194,7 +27863,7 @@ SELECT
     lot.[n_ha]                                                      AS Hectareas,
     ISNULL(plants.[n_totalPlants], 0)                               AS [Suma de plantas],
     CAST(lot.[d_cropEstablishment] AS DATE)                         AS d_cropEstablishment,
-    YEAR(lot.[d_cropEstablishment])                                 AS [A├▒o de plantacion],
+    YEAR(lot.[d_cropEstablishment])                                 AS [Año de plantacion],
     lot.[c_active]                                                  AS c_activeLot
 FROM [dbo].[Pack_Lot] lot
 INNER JOIN [dbo].[Pack_Variety] var
@@ -28213,12 +27882,13 @@ LEFT JOIN (
     ON plants.[id_lot]     = lot.[id_lot]
    AND plants.[id_variety] = lot.[id_variety]
 WHERE lot.[c_plantTracking] = '1';
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_LibrasPorLoteVariedadFecha]
 AS
 WITH
-  -- 1) Sumo primero todos los pallets por loteÔÇôfecha
+  -- 1) Sumo primero todos los pallets por lote–fecha
   Pallet_Sum AS (
     SELECT
       wp.id_lot,
@@ -28235,7 +27905,7 @@ WITH
       CAST(p.d_packed AS date)
   ),
 
-  -- 2) Sumo luego todas las recepciones bulk por loteÔÇôfecha
+  -- 2) Sumo luego todas las recepciones bulk por lote–fecha
   Bulk_Sum AS (
     SELECT
       brl.id_lot,
@@ -28251,14 +27921,14 @@ WITH
       CAST(br.d_harvested AS date)
   ),
 
-  -- 3) Uno ambos or├¡genes, con las mismas columnas
+  -- 3) Uno ambos orígenes, con las mismas columnas
   Movimientos AS (
     SELECT * FROM Pallet_Sum
     UNION ALL
     SELECT * FROM Bulk_Sum
   )
 
--- 4) Agrupo de nuevo para cubrir casos donde hay pallet Y bulk en el mismo d├¡a,
+-- 4) Agrupo de nuevo para cubrir casos donde hay pallet Y bulk en el mismo día,
 --    y sumo las libras de ambos; luego asocio nombre de lote y variedad.
 SELECT
   m.id_lot,
@@ -28276,38 +27946,40 @@ GROUP BY
   m.id_variety,
   var.v_nameComercial,
   m.Fecha
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_MatInventoryBalance]
 	AS
 	SELECT
 		vw.Fecha				AS [Fecha],
-		wrh.v_namewarehouses	AS [Almac├®n],
+		wrh.v_namewarehouses	AS [Almacén],
 		matT.v_nameMatType		AS [Tipo],
-		vw.idMaterial			AS [C├│digo],
+		vw.idMaterial			AS [Código],
 		matC.v_nameMat			AS [Material],
 		SUM(vw.Saldo)			AS [Saldo],
 		vw.TipoConteo			AS [TipoConteo]
-	FROM (		SELECT inb.id_warehouses AS [idAlmac├®n], mats.id_matCatalog AS [idMaterial], SUM(mats.i_quant) AS [Saldo], inb.d_date AS [Fecha], 'Inbound' AS [TipoConteo]
+	FROM (		SELECT inb.id_warehouses AS [idAlmacén], mats.id_matCatalog AS [idMaterial], SUM(mats.i_quant) AS [Saldo], inb.d_date AS [Fecha], 'Inbound' AS [TipoConteo]
 				FROM Pack_MatInboundMaterials mats
 					JOIN Pack_MatInbound inb ON inb.id_matInbound = mats.id_matInbound
 				GROUP BY inb.id_warehouses, mats.id_matCatalog, inb.d_date
 			UNION
-				SELECT outp.id_warehouses AS [idAlmac├®n], mats.id_materialCat AS [idMaterial], -SUM(mats.i_quant) AS [Saldo], outp.d_date AS [Fecha], 'Outbound' AS [TipoConteo]
+				SELECT outp.id_warehouses AS [idAlmacén], mats.id_materialCat AS [idMaterial], -SUM(mats.i_quant) AS [Saldo], outp.d_date AS [Fecha], 'Outbound' AS [TipoConteo]
 				FROM Pack_MatOutputMaterials mats
 					JOIN Pack_MatOutput outp ON outp.id_matOutbound = mats.id_matOutbound
 				GROUP BY outp.id_warehouses, mats.id_materialCat, outp.d_date
 			UNION
-				SELECT 'Inventario' AS [Almac├®n], inv.id_MatCatalog AS [idMaterial], inv.i_quant AS [Saldo], inv.d_dateInventory AS [Fecha], 'Inventory'AS [TipoConteo]
+				SELECT 'Inventario' AS [Almacén], inv.id_MatCatalog AS [idMaterial], inv.i_quant AS [Saldo], inv.d_dateInventory AS [Fecha], 'Inventory'AS [TipoConteo]
 				FROM Mat_Inventories inv
 			--UNION
-			--	SELECT 'Inventario' AS [Almac├®n], cat.id_matCatalog AS [idMaterial], cat.i_quant AS [Saldo], '1800-01-01' AS [Fecha] FROM Pack_MaterialCatalog cat
+			--	SELECT 'Inventario' AS [Almacén], cat.id_matCatalog AS [idMaterial], cat.i_quant AS [Saldo], '1800-01-01' AS [Fecha] FROM Pack_MaterialCatalog cat
 		 ) vw
-		 LEFT JOIN Pack_Warehouses wrh ON wrh.id_warehouses = vw.idAlmac├®n 
+		 LEFT JOIN Pack_Warehouses wrh ON wrh.id_warehouses = vw.idAlmacén 
 		 LEFT JOIN Pack_MaterialCatalog matC ON matC.id_matCatalog	= vw.idMaterial
 		 LEFT JOIN Pack_MaterialType matT ON matT.id_matType = matC.id_matType
 	GROUP BY
 		vw.idMaterial, wrh.v_namewarehouses, matT.v_nameMatType, matC.v_nameMat, vw.Fecha, vw.TipoConteo
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_NomEmployee_DailySalaryByWeek]
@@ -28329,9 +28001,10 @@ SELECT
     RTRIM(p.[id_period])                                      AS [IdPeriod],
     RTRIM(p.[c_sequence_per])                                 AS [CSequencePeriod],
     CAST(p.[d_startDate_per] AS DATE)                         AS [InicioPeriodo],
-    CAST(p.[d_endDate_per] AS DATE)                           AS [FinPeriodo],
+    CAST(p.[d_endDate_per] AS DATE)                            AS [FinPeriodo],
     p.[v_name_per]                                            AS [NombrePeriodo],
-    RTRIM(p.[id_season])                                      AS [IdSeasonPeriodo],
+    -- Ciclo = pap.id_period = Nom_AgriculturalCycle.c_codigo_tem (CiclosOperativos.idSeasonCode)
+    RTRIM(p.[id_period])                                      AS [IdSeasonPeriodo],
     RTRIM(e.[id_season])                                      AS [IdSeasonEmpleado],
     RTRIM(e.[id_paymentPlace])                                AS [LugarPago],
     RTRIM(h.[c_activo_hoj])                                   AS [Activo],
@@ -28362,22 +28035,17 @@ OUTER APPLY (
         pap.[c_sequence_per],
         pap.[d_startDate_per],
         pap.[d_endDate_per],
-        pap.[v_name_per],
-        pap.[id_season]
+        pap.[v_name_per]
     FROM [dbo].[Payroll_AttendancePeriod] AS pap
     WHERE CAST(h.[d_fecha_cpn] AS DATE) >= CAST(pap.[d_startDate_per] AS DATE)
       AND CAST(h.[d_fecha_cpn] AS DATE) <= CAST(pap.[d_endDate_per] AS DATE)
       AND pap.[c_active] = N'1'
-      AND (
-            pap.[id_season] IS NULL
-         OR e.[id_season] IS NULL
-         OR RTRIM(pap.[id_season]) = RTRIM(e.[id_season])
-      )
     ORDER BY
         pap.[d_startDate_per] DESC,
         pap.[id_period],
         pap.[c_sequence_per]
 ) AS p;
+
 GO
 
 --==VISTA PARA LUGAR DE PAGO
@@ -28385,10 +28053,10 @@ CREATE OR ALTER VIEW [dbo].[vw_NomPlacePaymentCat]
     AS
         SELECT
             lp.c_activePlace        AS [Activo],
-            lp.id_placePayment      AS [C├│digo],
+            lp.id_placePayment      AS [Código],
             lp.v_namePlace          AS [Nombre],
             gro.id_grower           AS [idGrower],
-            gro.v_shortName         AS [Raz├│n],
+            gro.v_shortName         AS [Razón],
             ctr.id_contractor       AS [idContractor],
             ctr.v_nameContractor    AS [Contratista],
             wgp.id_workGroup        AS [idWorkGroup],
@@ -28401,6 +28069,7 @@ CREATE OR ALTER VIEW [dbo].[vw_NomPlacePaymentCat]
         LEFT JOIN Pack_Contractor   ctr ON ctr.id_contractor    = lp.id_contractor
         LEFT JOIN Pack_WorkGroup    wgp ON wgp.id_workGroup     = lp.id_workGroup
         LEFT JOIN Pack_Season       sea ON sea.id_season        = wgp.id_season
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_Nom_EmployeeWorkGroupPair]
@@ -28437,6 +28106,7 @@ AS
     LEFT JOIN dbo.Info_EstadosMx            est ON est.c_stateCode = emp.c_stateCode
     GROUP BY --TODAS LAS FILAS
     BOX.id_number, BOX.id_employee, BOX.userCreate, pair.[n_pair_sort_order], emp.[v_lastNamePat], emp.[v_lastNameMat], emp.[v_name], emp.[id_paymentPlace], BOX.id_workGroup, wgp.[v_nameWorkGroup], wgp.id_contractor, con.v_nameContractor, BOX.userCreate, dpro.v_nameDinerProvider, emp.[d_changeFoodServed],emp.[c_numimss],emp.[v_curp],emp.[v_rfcEmp],emp.d_reentrydDate,est.c_clavealterna2_est,emp.[c_gender],wgp.id_season
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_NominaCostoLoteActividad]
@@ -28517,6 +28187,7 @@ GROUP BY
     coslote.[v_nombre_lot],
     tabulador.[c_codigo_tab],
     tabulador.[v_descripcion_tab];
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_NominaImporteArea]
@@ -28581,7 +28252,7 @@ WITH [hojas] AS (
 SELECT
     i.[IdPeriod],
     i.[Semana],
-    ISNULL(NULLIF(RTRIM(dep.[c_name]), ''), N'Sin ├írea') AS [Area],
+    ISNULL(NULLIF(RTRIM(dep.[c_name]), ''), N'Sin área') AS [Area],
     CAST(SUM(i.[Importe]) AS decimal(18, 4)) AS [Importe],
     SUM(i.[Dias]) AS [Dias],
     COUNT(*) AS [Trabajadores]
@@ -28598,7 +28269,8 @@ LEFT JOIN [dbo].[Cat_Departament] AS dep
 GROUP BY
     i.[IdPeriod],
     i.[Semana],
-    ISNULL(NULLIF(RTRIM(dep.[c_name]), ''), N'Sin ├írea');
+    ISNULL(NULLIF(RTRIM(dep.[c_name]), ''), N'Sin área');
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_NominaTrabajadoresCuadrilla]
@@ -28645,6 +28317,7 @@ GROUP BY
     RTRIM(departamento.[c_name]),
     RTRIM(cuadrilla.[id_workGroup]),
     RTRIM(cuadrilla.[v_nameWorkGroup]);
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_NominaTrabajadoresCuadrillaDetallado]
@@ -28776,6 +28449,7 @@ LEFT JOIN [dbo].[Nom_Employees] AS empleado
     ON RTRIM(empleado.[id_employee]) = RTRIM(ultimo.[id_employee])
 LEFT JOIN [dbo].[Nom_Tabulador] AS tabulador
     ON RTRIM(tabulador.[c_codigo_tab]) = RTRIM(ultimo.[id_activity]);
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_OppyLayout]
@@ -28808,19 +28482,21 @@ AS
  JOIN siz	ON wpl.id_size	= siz.id_size
  JOIN pres  ON gtn.id_presentation = pres.id_presentation
  JOIN fco	ON man.id_freightContainer = fco.id_freightContainer
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackAgencyTradeCat]
 	AS
 	SELECT
 		c_active		'Activo',
-		id_agencyTrade	'C├│digo',
+		id_agencyTrade	'Código',
 		v_nameAgency	'Nombre',
-		c_country		'Pa├¡s',
+		c_country		'País',
 		v_city			'Ciudad',
 		v_address		'Direccion',
 		v_RFC			'RFC'
 	FROM Pack_AgencyTrade
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackBulkPerLot]
@@ -28841,51 +28517,55 @@ GROUP BY
 bulki.d_harvested,
 bulker.id_lot,
 [var].[v_nameComercial]
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackConsigneeCat]
 	AS
 	SELECT
 		cns.c_active			'Activo',
-		cns.id_consignee		'C├│digo',
+		cns.id_consignee		'Código',
 		cns.v_nameConsignee		'Nombre',
 		dis.v_nameDistributor	'Distribuidor',
-		cns.v_country			'Pa├¡s',
+		cns.v_country			'País',
 		cns.v_city				'Ciudad',
-		cns.v_address			'Direcci├│n',
+		cns.v_address			'Dirección',
 		cns.v_RFC				'RFC',
 		cns.v_taxId				'Tax Id'
 	FROM Pack_Consignee	cns
 	LEFT JOIN Pack_Distributor dis ON dis.id_distributor = cns.id_distributor
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackContainerCat]
 AS
 	SELECT
 	c_active AS 'Activo',
-	id_container AS 'C├│digo',
+	id_container AS 'Código',
 	v_namecontainer AS 'Contenedor'
 	FROM Pack_Container
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackContractorCat]
 	AS
 	SELECT 
 		c_active			'Activo',
-		id_contractor		'C├│digo',
+		id_contractor		'Código',
 		v_nameContractor	'Nombre'
 	FROM Pack_Contractor
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackDistributorCat]
 	AS
 	SELECT
 		dis.c_active			'Activo',
-		dis.id_distributor		'C├│digo',
+		dis.id_distributor		'Código',
 		dis.c_marketTarget		'Mercado',
 		dis.v_nameDistributor	'Nombre',
 		dis.v_nameDistShort		'Diminutivo',
-		dis.v_address			'Direcci├│n',
+		dis.v_address			'Dirección',
 		dis.v_Country			'Country',
 		dis.v_city				'Ciudad',
 		CASE	WHEN dis.id_cityDestiny IS NULL THEN NULL
@@ -28907,20 +28587,22 @@ CREATE OR ALTER VIEW [dbo].[vw_PackDistributorCat]
 	LEFT JOIN Pack_Grower		gro	ON	gro.id_grower		=	dis.id_grower
 	LEFT JOIN Pack_City			cCr	ON	cCr.id_city			=	dis.id_cityCrossPoint
 	LEFT JOIN Pack_City			cDe	ON	cDe.id_city			=	dis.id_cityDestiny
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackDriverCat]
 	AS
 	SELECT
 		dri.c_active			'Activo',
-		dri.id_driver			'C├│digo',
+		dri.id_driver			'Código',
 		CONCAT(dri.v_nameDriver,' ',dri.v_lastNameDriver)				'Nombre',
-		CONCAT(tln.v_nameTransportLine,' | (',tln.id_transportLine,')')	'L├¡nea de transporte',
+		CONCAT(tln.v_nameTransportLine,' | (',tln.id_transportLine,')')	'Línea de transporte',
 		dri.v_license			'Licencia',
 		dri.d_birthday			'Fecha Nacimiento',
 		dri.v_visa				'Visa'
 	FROM Pack_Driver dri
 	JOIN Pack_TransportLine tln ON tln.id_transportLine = dri.id_transportLine
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackFacilityPackagingRatioCat]
@@ -28937,7 +28619,7 @@ WITH cteColors AS
 	LEFT JOIN dbo.Pack_Color col ON col.id_color = fac.id_color
 )
 SELECT
-	id_facilityPackaging AS [C├│digo],
+	id_facilityPackaging AS [Código],
 	MAX(c_active) AS [Activo],
 	MAX(v_facPackagingName) AS [Nombre],
 	MAX(CASE WHEN rn = 1 THEN Color END) AS [Color1],
@@ -28948,6 +28630,7 @@ SELECT
 	MAX(CASE WHEN rn = 6 THEN Color END) AS [Color6]
 FROM cteColors
 GROUP BY id_facilityPackaging;
+
 GO
 
 CREATE OR ALTER VIEW vw_PackFacilityPalletTrackingGrouped
@@ -29019,18 +28702,20 @@ SELECT
 
 FROM cte
 WHERE rn = 1;
+
 GO
 
 --[VISTA DESTINO EXTERNO]
 CREATE OR ALTER VIEW [dbo].[vw_PackForeignDestCat]
 AS
     SELECT
-        id_foreignDest  AS [C├│digo],
-        v_address       AS [Direcci├│n],
+        id_foreignDest  AS [Código],
+        v_address       AS [Dirección],
         v_city          AS [Ciudad],
         v_state         AS [Estado],
         c_codigoPost    AS [C.P.]
     FROM Pack_ForeignDest
+
 GO
 
 --============================================================
@@ -29038,31 +28723,32 @@ CREATE OR ALTER VIEW [dbo].[vw_PackFreightContainerCat]
     AS
     	SELECT
 		fco.c_active			AS [Activo],
-		fco.id_freightContainer	AS [C├│digo],
-		CONCAT(tln.v_nameTransportLine,' (',fco.id_transportLine,')') AS [L├¡nea de transporte],
-		fco.v_ecoNumber			AS [N. Econ├│mico],
+		fco.id_freightContainer	AS [Código],
+		CONCAT(tln.v_nameTransportLine,' (',fco.id_transportLine,')') AS [Línea de transporte],
+		fco.v_ecoNumber			AS [N. Económico],
 		fco.v_plateUS			AS [Placas US],
 		fco.v_plateMX			AS [Placas MX],
 		fco.v_brand				AS [Marca],
-		fco.c_year				AS [Modelo/A├▒o],
+		fco.c_year				AS [Modelo/Año],
 		fco.v_typeContainer		AS [Tipo de contenedor],
-		fco.i_size				AS [Tama├▒o],
-        fco.v_thermometer       AS [Term├│metro],
+		fco.i_size				AS [Tamaño],
+        fco.v_thermometer       AS [Termómetro],
         fco.id_transportLine    AS [idTransportLine],
         tln.c_active            AS [ActiveTransportLine]
 	FROM Pack_FreightContainer	fco
 	JOIN Pack_TransportLine		tln	ON	tln.id_transportLine = fco.id_transportLine
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackGTINCat]
 	AS
 	SELECT
 		gtn.c_active					'Activo',
-		gtn.id_GTIN						'C├│digo',
+		gtn.id_GTIN						'Código',
 		con.v_nameContainer				'Contenedor',
 		gtn.n_lbs						'Libras',
 		gtn.v_preLabel					'Pre etiqueta',
-		pre.v_namePresentation			'Presentaci├│n',
+		pre.v_namePresentation			'Presentación',
 		[var].v_nameComercial			'Variedad',
 		gtn.v_postLabel					'Post etiqueta',
 		dis.v_nameDistributor			'Distribuidor',
@@ -29081,20 +28767,21 @@ CREATE OR ALTER VIEW [dbo].[vw_PackGTINCat]
 		JOIN		Pack_Distributor	dis		ON	dis.id_distributor	=	gtn.id_distributor
 		LEFT JOIN	Pack_Price			prc		ON	prc.id_price		=	gtn.id_price
 		LEFT JOIN	Pack_PtiType		pti		ON	pti.id_pti			=	gtn.id_pti
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackGTINCatDetails]
 	AS
 	SELECT
 		gtn.c_active	AS 'Activo',
-		gtn.id_GTIN		AS 'C├│digo',
+		gtn.id_GTIN		AS 'Código',
 		gtn.v_GTIN		AS 'GTIN',
 		gtn.c_PLU		AS 'PLU',
 		gtn.v_UPC		AS 'UPC',
 		CONCAT([var].v_nameComercial, ' (', gtn.id_variety, ') ', [var].v_nameScientis) AS 'Variedad', 
 		gtn.n_lbs														AS 'Libras',
 		CONCAT(con.v_nameContainer, ' (', gtn.id_container, ') ')		AS 'Contenedor',
-		CONCAT(pre.v_namePresentation, ' (', gtn.id_presentation, ') ') AS 'Presentaci├│n',
+		CONCAT(pre.v_namePresentation, ' (', gtn.id_presentation, ') ') AS 'Presentación',
 		gtn.i_palletBoxes												AS 'Cajas pallet',
 		CONCAT(dis.v_nameDistributor, ' (', gtn.id_distributor, ') ')	AS 'Distribuidor',
 		gtn.v_preLabel													AS 'Pre etiqueta',
@@ -29110,16 +28797,17 @@ CREATE OR ALTER VIEW [dbo].[vw_PackGTINCatDetails]
 		JOIN		Pack_Distributor	dis		ON	dis.id_distributor	=	gtn.id_distributor
 		LEFT JOIN	Pack_Price			prc		ON	prc.id_price		=	gtn.id_price
 		LEFT JOIN	Pack_PtiType		pti		ON	pti.id_pti			=	gtn.id_pti
+
 GO
 
 --CREACION VISTA GROWER
 CREATE OR ALTER VIEW [dbo].[vw_PackGrowerCat]
 AS
 	SELECT c_active AS [Activo],
-	id_grower AS [C├│digo],
+	id_grower AS [Código],
 	v_nameGrower AS [Nombre],
 	v_shortName AS [Diminutivo],
-	v_address AS [Direcci├│n],
+	v_address AS [Dirección],
 	v_city AS [Ciudad],
 	v_RFC AS [RFC],
 	c_phoneNumber AS [Telefono],
@@ -29127,49 +28815,52 @@ AS
 	v_logo AS [Logo],
 	v_regPat AS [Registro patronal]
 	FROM Pack_Grower
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackLabelLegendCat]
 AS
 SELECT
     c_active        AS 'Activo',
-    id_labelLegend  AS 'C├│digo',
+    id_labelLegend  AS 'Código',
     v_labelLegend   AS 'Leyenda',
     v_labelLegend2  AS 'Leyenda 2',
-    v_description   AS 'Descripci├│n'
+    v_description   AS 'Descripción'
 FROM Pack_LabelLegend;
+
 GO
 
-CREATE OR ALTER ---------------------------------------------------------
-/*VISTA A├æADIENDO COLUMNA ORIENTACION*/
+---------------------------------------------------------
+/*VISTA AÑADIENDO COLUMNA ORIENTACION*/
 ---------------------------------------------------------
 
-CREATE VIEW [dbo].[vw_PackLotCat]
+CREATE OR ALTER VIEW [dbo].[vw_PackLotCat]
 	AS
 	SELECT
 		lot.c_active			AS [Activo],
-		lot.id_lot				AS [C├│digo],
+		lot.id_lot				AS [Código],
 		lot.v_nameLot			AS [Nombre],
 		lot.id_variety			AS [var],
 		[var].v_nameComercial	AS [Variedad],
 		frm.v_farmName			AS [Campo],
 		lot.n_ha				AS [Hectareas],
-		lot.d_year				AS [A├▒o],
+		lot.d_year				AS [Año],
 		crop.v_nameCrop			AS [Cultivo],
 		col.v_nameColor			AS [Color],
-		lot.c_rowAxis			AS [Orientaci├│n]
+		lot.c_rowAxis			AS [Orientación]
 	FROM Pack_Lot lot
 		LEFT JOIN Pack_Variety [var]	ON [var].id_variety	=	lot.id_variety
 		LEFT JOIN Pack_Crop crop		ON crop.id_crop = [var].id_crop
 		LEFT JOIN Grow_Farm frm			ON frm.id_farm = lot.id_farm
 		LEFT JOIN Pack_Color col		ON col.id_color = [var].id_color
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackLotCertificationCat]
 AS
     SELECT
         lct.c_active              AS 'Activo',
-        lct.id_variety            AS 'C├│digo',
+        lct.id_variety            AS 'Código',
         vrt.v_nameComercial       AS 'Variedad',
         vrt.v_shortName           AS 'Variedad corta',
         lct.id_lot                AS 'idLot',
@@ -29177,10 +28868,11 @@ AS
     FROM Pack_LotCertification  lct
     LEFT JOIN Pack_Variety      vrt ON vrt.id_variety = lct.id_variety
     LEFT JOIN Pack_Lot          lot ON lot.id_lot = lct.id_lot AND lot.id_variety = lct.id_variety;
+
 GO
 
 --=============================================
---==[4).- A├▒adirle columnas la vista vw_PackManifestAllDetails]
+--==[4).- Añadirle columnas la vista vw_PackManifestAllDetails]
 --=============================================
 CREATE OR ALTER VIEW [dbo].[vw_PackManifestAllDetails]
 AS
@@ -29188,7 +28880,7 @@ AS
 		man.id_manifest AS Manifiesto,
 		CAST(man.d_shipment AS DATE) AS Fecha,
 		man.c_shipment AS Hora,
-		man.v_thermometerContainer AS Term├│grafo,
+		man.v_thermometerContainer AS Termógrafo,
 		man.id_distributor AS idDis,
 		dis.v_nameDistributor AS Distribuidor,
 		dis.v_nameDistShort AS ShortName,
@@ -29196,7 +28888,7 @@ AS
 		dis.v_city AS [Dis Ciudad],
 		dis.v_RFC AS [Dis RFC],
 		dis.c_phoneNumber AS [Dis telefono],
-		dis.v_Country AS [Dis Pa├¡s],
+		dis.v_Country AS [Dis País],
 		dis.v_nameDistShort AS [Dis Short],
 		man.id_grower AS idGro,
 		gro.v_nameGrower AS Productor,
@@ -29265,9 +28957,9 @@ AS
 		cns.v_nameConsignee AS Consignatario,
 		cns.v_address AS [Cons Direccion],
 		cns.v_city AS [Cons City],
-		cns.v_country AS [Cons Pa├¡s],
+		cns.v_country AS [Cons País],
 		cns.v_RFC AS [Cons RFC],
-		cns.c_phoneNumer AS [Cons Tel├®fono],
+		cns.c_phoneNumer AS [Cons Teléfono],
 		man.c_active AS Activo,
 		man.v_observations AS Observaciones,
 		man.i_termoPosition AS [Posicion termo],
@@ -29291,10 +28983,11 @@ AS
 	LEFT OUTER JOIN dbo.Pack_Driver				AS dri	ON dri.id_driver			= man.id_driver
 	LEFT OUTER JOIN dbo.Pack_Season             AS sea  ON sea.id_season			= man.id_season
 	LEFT OUTER JOIN dbo.Pack_Crop				AS crop ON crop.id_crop				= sea.id_crop
+
 GO
 
 --=============================================
---==[4).- A├▒adirle columnas la vista vw_PackManifestAllDetails]
+--==[4).- Añadirle columnas la vista vw_PackManifestAllDetails]
 --=============================================
 CREATE OR ALTER VIEW [dbo].[vw_PackManifestInvoice]
 AS
@@ -29309,7 +29002,7 @@ AS
 		dis.v_city AS [Dis Ciudad],
 		dis.v_RFC AS [Dis RFC],
 		dis.c_phoneNumber AS [Dis telefono],
-		dis.v_Country AS [Dis Pa├¡s],
+		dis.v_Country AS [Dis País],
 		dis.v_nameDistShort AS [Dis Short],
 		man.id_grower AS idGro,
 		gro.v_nameGrower AS Productor,
@@ -29375,9 +29068,9 @@ AS
 		cns.v_nameConsignee AS Consignatario,
 		cns.v_address AS [Cons Direccion],
 		cns.v_city AS [Cons City],
-		cns.v_country AS [Cons Pa├¡s],
+		cns.v_country AS [Cons País],
 		cns.v_RFC AS [Cons RFC],
-		cns.c_phoneNumer AS [Cons Tel├®fono],
+		cns.c_phoneNumer AS [Cons Teléfono],
 		man.c_active AS Activo,
 		gro.v_logo AS Logo,
 		crop.v_nameCrop AS Cultivo,
@@ -29399,6 +29092,7 @@ AS
 	LEFT OUTER JOIN dbo.Pack_Driver				AS dri	ON dri.id_driver			= man.id_driver
 	LEFT OUTER JOIN dbo.Pack_Season             AS sea  ON sea.id_season			= man.id_season
 	LEFT OUTER JOIN dbo.Pack_Crop				AS crop ON crop.id_crop				= sea.id_crop
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackManifestResume]
@@ -29410,15 +29104,15 @@ SELECT man.id_manifest AS 'Manifiesto',
 	REPLACE(    FORMAT(man.d_shipment, 'yy-MMM-dd', 'es-MX'),    '.',    '') AS 'Fecha', --(EL REPLACE PARA QUITAR EL "." DESPUES DEL MES)
 	man.c_shipment AS 'Hora',
 	frc.v_ecoNumber AS 'Caja R.',
-	man.v_thermometerContainer 'Term├│grafo',
+	man.v_thermometerContainer 'Termógrafo',
 	gro.v_shortName AS 'Productor',
 	dis.v_nameDistShort AS 'Distribuidor',
 	cns.v_nameConsignee AS 'Consignatario',
 	COALESCE([var].v_nameComercial, [var].v_nameScientis) AS 'Variedad',
-	siz.v_sizeValue AS 'Tama├▒o',
+	siz.v_sizeValue AS 'Tamaño',
 	con.v_nameContainer AS 'Contenedor',
 	boxt.v_nameTypeBox AS 'Tipo Caja',
-	CONCAT_WS(' ', gtn.v_preLabel, pre.v_namePresentation, gtn.v_postLabel) AS 'Presentaci├│n',
+	CONCAT_WS(' ', gtn.v_preLabel, pre.v_namePresentation, gtn.v_postLabel) AS 'Presentación',
 	CAST(gtn.n_lbs AS FLOAT) AS 'Libras',
 	SUM(pal.i_boxes) AS 'Cajas',
 	SUM(pal.n_kg) AS 'Kilos totales'
@@ -29462,13 +29156,14 @@ GROUP BY man.d_shipment, man.c_shipment,man.v_thermometerContainer,
 	frc.v_ecoNumber,
 	gro.v_shortName,
 	siz.v_sizeValue
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackManifestTemplatesCat]
 AS
 SELECT
     mtpl.c_active AS [Activo],
-    mtpl.id_template AS [C├│digo],
+    mtpl.id_template AS [Código],
     mtpl.v_nameTemplate AS [Nombre],
     mtpl.id_crop AS [idCrop],
     cro.v_nameCrop AS [Cultivo],
@@ -29486,8 +29181,8 @@ SELECT
     CONCAT_WS(' ', ctyCr.v_nameCity, ctyCr.v_state, ctyCr.v_country) AS [Ciudad de cruce],
     mtpl.id_cityDestiny AS [idCityDestiny],
     CONCAT_WS(' ', ctyDe.v_nameCity, ctyDe.v_state, ctyDe.v_country) AS [Ciudad destino],
-    mtpl.v_description AS [Descripci├│n],
-    mtpl.c_printShowSize AS [Mostrar tama├▒o],
+    mtpl.v_description AS [Descripción],
+    mtpl.c_printShowSize AS [Mostrar tamaño],
     mtpl.c_printManifest AS [Manifiesto],
     mtpl.c_printManifestPerField AS [Manifiesto por campo],
     mtpl.c_printMaping AS [Mapa de posiciones],
@@ -29502,6 +29197,7 @@ LEFT JOIN Pack_AgencyTrade agUS ON agUS.id_agencyTrade = mtpl.id_USAgencyTrade
 LEFT JOIN Pack_AgencyTrade agMX ON agMX.id_agencyTrade = mtpl.id_MXAgencyTrade
 LEFT JOIN Pack_City ctyCr ON ctyCr.id_city = mtpl.id_cityCrossPoint
 LEFT JOIN Pack_City ctyDe ON ctyDe.id_city = mtpl.id_cityDestiny;
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackManifestTotalPerField]
@@ -29510,7 +29206,7 @@ AS
 		frm.v_farmName		AS [Campo],
 		SUM(pal.i_boxes)	AS [Bultos],
 		SUM(pal.n_kg)		AS [Kilos],
-		CONCAT(cnt.v_nameContainer, CONVERT(INT,gtn.n_lbs),' ',gtn.v_preLabel,' ',pres.[v_namePresentation],' ', gtn.v_postLabel) 'Descripci├│n',
+		CONCAT(cnt.v_nameContainer, CONVERT(INT,gtn.n_lbs),' ',gtn.v_preLabel,' ',pres.[v_namePresentation],' ', gtn.v_postLabel) 'Descripción',
 		var.v_nameComercial	AS [Variedad],
 		id_manifest			AS [Manifiesto]
 	FROM Pack_Pallet pal
@@ -29529,22 +29225,23 @@ AS
 		CONCAT(cnt.v_nameContainer, CONVERT(INT,gtn.n_lbs),' ',gtn.v_preLabel,' ',pres.[v_namePresentation],' ', gtn.v_postLabel),
 		[var].v_nameComercial,
 		id_manifest
+
 GO
 
-----[VISTA PARA EL CAT├üLOGO DE REGISTROS DE LAS ENTRADAS DE MATERIAL Pack_MatInbond]-----------------
+----[VISTA PARA EL CATÁLOGO DE REGISTROS DE LAS ENTRADAS DE MATERIAL Pack_MatInbond]-----------------
 CREATE OR ALTER VIEW [dbo].[vw_PackMatInbondEntryCat]
 AS
 	SELECT
-		cat.id_matInbound			AS [C├│digo],
+		cat.id_matInbound			AS [Código],
 		CONVERT(DATE, cat.d_date)	AS [Fecha],
 		reg.id_invoice				AS [Folio],
-		wrh.v_namewarehouses		AS [Almac├®n],
+		wrh.v_namewarehouses		AS [Almacén],
 		matT.v_nameMatType			AS [Tipo],
 		mat.id_matCatalog			AS [Material],
 		mat.v_nameMat				AS [Concepto],
 		reg.i_quant					AS [Cantidad],
 		uni.v_nameUnit				AS [Unidad],
-		tln.v_nameTransportLine		AS [L├¡nea T.],
+		tln.v_nameTransportLine		AS [Línea T.],
 		fcn.v_ecoNumber				AS [Caja],
 		dis.v_nameDistShort			AS [Distribuidor],
 		gro.v_shortName				AS [Productor],
@@ -29562,13 +29259,14 @@ AS
 	LEFT JOIN Pack_Distributor			dis	ON dis.id_distributor	= reg.id_distributor
 	LEFT JOIN Pack_Grower				gro	ON gro.id_grower		= reg.id_grower
 	LEFT JOIN Pack_Provider				pro	ON pro.id_provider		= reg.id_provider
+
 GO
 
-----[VISTA DENTRO DEL FORMULARIO DE A├æADIR/MODIFICAR PARA EL CAT├üLOGO DE REGISTROS DE LAS ENTRADAS DE MATERIAL Pack_MatInbond]-----------------
+----[VISTA DENTRO DEL FORMULARIO DE AÑADIR/MODIFICAR PARA EL CATÁLOGO DE REGISTROS DE LAS ENTRADAS DE MATERIAL Pack_MatInbond]-----------------
 CREATE OR ALTER VIEW [dbo].[vw_PackMatInbondEntryMaterials]
 AS
 	SELECT
-		reg.id_matCatalog	AS [C├│digo],
+		reg.id_matCatalog	AS [Código],
 		matT.v_nameMatType	AS [Tipo],
 		mat.v_nameMat		AS [Material],
 		reg.i_quant			AS [Cantidad],
@@ -29580,7 +29278,7 @@ AS
 		reg.n_priceMX		AS [$MXN],
 		reg.n_priceUS		AS [$USD],
 		reg.v_comments		AS [Obs.],
-		reg.c_position		AS [Posici├│n],
+		reg.c_position		AS [Posición],
 		reg.id_matInbound	AS [idMatInbound],
 		reg.id_provider		AS [idMaterialProvider],
 		reg.id_distributor	AS [idDistributor],
@@ -29594,29 +29292,30 @@ AS
 	LEFT JOIN Pack_Grower				gro	ON gro.id_grower		= reg.id_grower
 	LEFT JOIN Pack_Provider				pro	ON pro.id_provider		= reg.id_provider
 	LEFT JOIN Pack_Unit					uni ON uni.id_unit			= mat.id_unit
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackMatOutputExitCat]
 AS
     SELECT
-        cat.id_matOutbound                       AS [C├│digo],
+        cat.id_matOutbound                       AS [Código],
         CONVERT(DATE, cat.d_date)                AS [Fecha],
         reg.v_invoice                            AS [Folio],
         mat.id_matCatalog                        AS [Material],
         mat.v_nameMat                            AS [Concepto],
         reg.i_quant                              AS [Cantidad],
         uni.v_nameUnit                           AS [Unidad],
-        war.v_namewarehouses                     AS [Almac├®n],
+        war.v_namewarehouses                     AS [Almacén],
         lot.v_nameLot                            AS [Lote],
         [var].v_nameComercial                    AS [Variedad],
         matT.v_nameMatType                       AS [Tipo],
-        tln.v_nameTransportLine                  AS [L├¡nea T.],
+        tln.v_nameTransportLine                  AS [Línea T.],
         fcon.v_ecoNumber                         AS [Caja],
-        veh.v_ecoNumber                          AS [Veh├¡culo],
+        veh.v_ecoNumber                          AS [Vehículo],
         dis.v_nameDistShort                      AS [Distribuidor],
         gro.v_shortName                          AS [Productor],
         sts.v_nameStatus                         AS [Estado S.],
-        fdes.v_address                           AS [Direcci├│n],
+        fdes.v_address                           AS [Dirección],
         fdes.v_city                              AS [Ciudad],
         fdes.v_state                             AS [Estado]
     FROM Pack_MatOutput cat
@@ -29638,13 +29337,14 @@ AS
     LEFT JOIN Pack_Variety            [var] ON [var].id_variety        = cat.id_variety
     LEFT JOIN Ast_Vehicle             veh  ON veh.id_vehicle           = cat.id_vehiculos
     LEFT JOIN Ast_VehicleType         vty  ON vty.id_vehicleType       = veh.id_vehicleType;
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackMatOutputExitMaterials]
 AS
-	--[NOTA: Las columnas deben coincidir con las de la clase ClsMaterialRegisterExit en el Formulario de A├▒adir salidas]
+	--[NOTA: Las columnas deben coincidir con las de la clase ClsMaterialRegisterExit en el Formulario de Añadir salidas]
 	SELECT
-		reg.id_materialCat	AS [C├│digo],
+		reg.id_materialCat	AS [Código],
 		typ.v_nameMatType	AS [Tipo],
 		mat.v_nameMat		AS [Material],
 		reg.i_quant			AS [Cantidad],
@@ -29654,7 +29354,7 @@ AS
 		gro.v_shortName		AS [Productor],
 		reg.n_priceMX		AS [$MXN],
 		reg.n_priceUS		AS [$USD],
-		reg.c_position		AS [Posici├│n],
+		reg.c_position		AS [Posición],
 		reg.id_matOutbound	AS [idMatOutbound],
 		reg.id_distributor	AS [idDistributor],
 		reg.id_grower		AS [idGrower],
@@ -29665,12 +29365,13 @@ AS
 	LEFT JOIN Pack_Distributor		dis ON dis.id_distributor = reg.id_distributor
 	LEFT JOIN Pack_Grower			gro ON gro.id_grower = reg.id_grower
 	LEFT JOIN Pack_Unit				uni ON uni.id_unit = mat.id_unit
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackMaterialCat]
 	AS
 	SELECT
-		mat.id_material			'C├│digo',
+		mat.id_material			'Código',
 		mat.v_nameMat			'Nombre',
 		mat.v_nameMatLabel		'Nombre en etiqueta',
 		typ.v_nameMatType		'Tipo material',
@@ -29684,16 +29385,17 @@ CREATE OR ALTER VIEW [dbo].[vw_PackMaterialCat]
 	JOIN Pack_Color col			ON	col.id_color		=	mat.id_color
 	JOIN Pack_MaterialType typ	ON	typ.id_matType		=	mat.id_matType
 	JOIN Pack_Unit uni			ON	uni.id_unit			=	mat.id_unit
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackMaterialCatalogCat]
 	AS
 		SELECT 
 			matC.c_active		AS [Activo],
-			matC.id_matType		AS [C├│digo Tipo],
+			matC.id_matType		AS [Código Tipo],
 			typ.v_nameMatType	AS [Tipo de material],
-			matC.id_matCatalog	AS [C├│digo],
-			cat.v_nameCategory	AS [Categor├¡a],
+			matC.id_matCatalog	AS [Código],
+			cat.v_nameCategory	AS [Categoría],
 			matC.v_nameMat		AS [Nombre],
 			matC.i_balance		AS [Saldo],
 			uni.v_nameUnit		AS [Unidad],
@@ -29705,70 +29407,16 @@ CREATE OR ALTER VIEW [dbo].[vw_PackMaterialCatalogCat]
 		LEFT JOIN Pack_Distributor	dis	ON dis.id_distributor	= matC.id_distributor
 		LEFT JOIN Pack_Unit			uni	ON uni.id_unit			= matC.id_unit
 		LEFT JOIN Pack_Color		col ON col.id_color			= matC.id_color
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackMaterialTypeCat]
 AS
     SELECT
-        id_matType    AS [C├│digo],
+        id_matType    AS [Código],
         v_nameMatType AS [Nombre]
     FROM Pack_MaterialType;
-GO
 
-CREATE OR ALTER VIEW [dbo].[vw_PackOppyLayout]
-AS
-WITH PalletGroups AS (
-    SELECT 
-        vpd.Manifiesto,
-        vma.[fco Num eco],
-        vma.[Gro RFC],
-        COALESCE(vpd.Estiba, vpd.Pallet) AS GroupKey,
-        MAX(vpd.Pallet) AS MaxPallet,
-        SUM(vpd.Cajas) AS TotalCajas,
-        MAX(vpd.Fecha) AS Fecha,
-        vpd.Variedad,
-        vpd.Tama├▒o,
-        vpd.Marca,
-        vpd.Contenedor,
-        vpd.Libras,
-        vpd.Presentaci├│n,
-        vma.Fecha AS ManifestFecha,
-        vma.Hora AS ManifestHora,
-        vpd.Caja
-    FROM vw_PackPalletDetails vpd
-    JOIN vw_PackManifestAllDetails vma ON vpd.Manifiesto = vma.Manifiesto
-    GROUP BY 
-        vpd.Manifiesto,
-        vma.[fco Num eco],
-        vma.[Gro RFC],
-        COALESCE(vpd.Estiba, vpd.Pallet),
-        vpd.Variedad,
-        vpd.Tama├▒o,
-        vpd.Marca,
-        vpd.Contenedor,
-        vpd.Libras,
-        vpd.Presentaci├│n,
-        vma.Fecha,
-        vma.Hora,
-        vpd.Caja
-)
-SELECT 
-    pg.Manifiesto AS 'BL',
-    pg.[fco Num eco] AS 'CONTAINER',
-    pg.Caja AS 'BOX BRAND',
-    pg.[Gro RFC] AS 'TAX ID',
-    pg.MaxPallet AS 'PALLET TAG',
-    pg.Fecha AS 'PACKED DATE',
-    pg.Variedad AS 'VARIETY',
-    pg.Tama├▒o AS 'SIZE',
-    pg.Marca AS 'PACK BRAND',
-    pg.Contenedor AS 'PACK STYLE,',
-    pg.Libras AS 'POUNDS',
-    pg.Presentaci├│n AS 'ITEM DESCRIPTION',
-    pg.TotalCajas AS 'QUANTITY',
-    pg.ManifestFecha AS 'DEPARTURE DATE',
-    pg.ManifestHora AS 'DEPARTURE TIME'
-FROM PalletGroups pg
 GO
 
 --[Agregarle la columna de TypeBox/Caja a la vista del pallet vw_PackPalletCon]
@@ -29790,12 +29438,12 @@ SELECT
 	CONVERT(float, gtn.n_lbs)	AS Libras,
 	cnt.v_nameContainer			AS Contenedor,
 	gtn.v_preLabel				AS Pre,
-	pre.v_namePresentation		AS Presentaci├│n,
+	pre.v_namePresentation		AS Presentación,
 	gtn.v_postLabel				AS Pos,
 	box.v_shortNameTypeBox		AS Caja,
 	[var].v_nameComercial		AS Variedad,
 	--box.v_nameTypeBox			AS CajaFullName,
-	siz.v_sizeValue				AS Tama├▒o,
+	siz.v_sizeValue				AS Tamaño,
 	--[var].v_nameScientis		AS Patente,
 	--[var].v_shortName			AS VariedadShortName,
 	--dis.v_nameDistributor AS Distribuidor,
@@ -29825,6 +29473,7 @@ FROM dbo.Pack_Pallet AS pal
 WHERE
 	(pal.c_active = '1')
 	AND pal.d_create > '2026-01-01' -- <--para que no muestre boletas del 2025
+
 GO
 
 --2[Agregarle la columna de TypeBox/Caja a la vista del pallet con detalles vw_PackPalletConWithShrinkage]
@@ -29849,11 +29498,11 @@ AS
 		gtn.n_lbs					AS Libras,
 		cnt.v_nameContainer			AS Contenedor, 
 		gtn.v_preLabel				AS Pre,
-		pre.v_namePresentation		AS Presentaci├│n,
+		pre.v_namePresentation		AS Presentación,
 		gtn.v_postLabel				AS Pos,
 		box.v_shortNameTypeBox		AS Caja,
 		[var].v_nameComercial		AS Variedad, 
-		siz.v_sizeValue				AS Tama├▒o,
+		siz.v_sizeValue				AS Tamaño,
 		--box.v_nameTypeBox			AS 'Caja Nombre',
 		--[var].v_nameScientis		AS Patente,
 		--[var].v_shortName			AS VariedadShortName,
@@ -29884,6 +29533,7 @@ AS
 		c_restowing != 'ER' -- <-- NUEVO 2026-05-24 DLIMON
 		AND pal.d_create > '2025-05-05' -- <--para que no muestre boletas del 2025
 		or c_restowing is null and pal.d_create > '2025-05-05'
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackPalletDetails]
@@ -29899,10 +29549,10 @@ SELECT
 	gtn.n_lbs						AS Libras, 
     cnt.v_nameContainer				AS Contenedor,
 	gtn.v_preLabel					AS Pre,
-	pres.v_namePresentation			AS Presentaci├│n,
+	pres.v_namePresentation			AS Presentación,
 	gtn.v_postLabel					AS Pos,
 	box.v_nameTypeBox				AS [Caja],
-	siz.v_sizeValue					AS Tama├▒o,
+	siz.v_sizeValue					AS Tamaño,
 	[var].v_nameComercial			AS Variedad,
 	[var].v_shortName				AS [VarCorto],
 	dis.v_nameDistributor			AS Distribuidor, 
@@ -29932,6 +29582,64 @@ FROM Pack_Pallet pal
 	LEFT OUTER JOIN	Pack_Category		cat		ON pres.id_category = cat.id_category
 	LEFT OUTER JOIN Pack_TypeBox		box		ON box.id_typeBox = wpl.id_typeBox
 	LEFT JOIN Pack_LabelLegend		AS leg		ON leg.id_labelLegend	= wpl.id_labelLegend
+
+GO
+
+CREATE OR ALTER VIEW [dbo].[vw_PackOppyLayout]
+AS
+WITH PalletGroups AS (
+    SELECT 
+        vpd.Manifiesto,
+        vma.[fco Num eco],
+        vma.[Gro RFC],
+        COALESCE(vpd.Estiba, vpd.Pallet) AS GroupKey,
+        MAX(vpd.Pallet) AS MaxPallet,
+        SUM(vpd.Cajas) AS TotalCajas,
+        MAX(vpd.Fecha) AS Fecha,
+        vpd.Variedad,
+        vpd.Tamaño,
+        vpd.Marca,
+        vpd.Contenedor,
+        vpd.Libras,
+        vpd.Presentación,
+        vma.Fecha AS ManifestFecha,
+        vma.Hora AS ManifestHora,
+        vpd.Caja
+    FROM vw_PackPalletDetails vpd
+    JOIN vw_PackManifestAllDetails vma ON vpd.Manifiesto = vma.Manifiesto
+    GROUP BY 
+        vpd.Manifiesto,
+        vma.[fco Num eco],
+        vma.[Gro RFC],
+        COALESCE(vpd.Estiba, vpd.Pallet),
+        vpd.Variedad,
+        vpd.Tamaño,
+        vpd.Marca,
+        vpd.Contenedor,
+        vpd.Libras,
+        vpd.Presentación,
+        vma.Fecha,
+        vma.Hora,
+        vpd.Caja
+)
+SELECT 
+    pg.Manifiesto AS 'BL',
+    pg.[fco Num eco] AS 'CONTAINER',
+    pg.Caja AS 'BOX BRAND',
+    pg.[Gro RFC] AS 'TAX ID',
+    pg.MaxPallet AS 'PALLET TAG',
+    pg.Fecha AS 'PACKED DATE',
+    pg.Variedad AS 'VARIETY',
+    pg.Tamaño AS 'SIZE',
+    pg.Marca AS 'PACK BRAND',
+    pg.Contenedor AS 'PACK STYLE,',
+    pg.Libras AS 'POUNDS',
+    pg.Presentación AS 'ITEM DESCRIPTION',
+    pg.TotalCajas AS 'QUANTITY',
+    pg.ManifestFecha AS 'DEPARTURE DATE',
+    pg.ManifestHora AS 'DEPARTURE TIME'
+FROM PalletGroups pg
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackPalletsManifest]
@@ -29943,10 +29651,10 @@ WITH PalletGroups AS (
 		pal.c_position 'Pos',
 		pal.c_stowage 'Estiba',
 		SUM(pal.i_boxes) 'Bultos',
-		siz.v_sizeValue 'Tama├▒o',
+		siz.v_sizeValue 'Tamaño',
 		gtn.id_GTIN 'Producto',
 		cnt.v_nameContainer 'Cont',
-		CONCAT_WS(' ', gtn.v_preLabel, pre.v_namePresentation, gtn.v_postLabel, /*box.v_shortNameTypeBox,*/ siz.v_sizeValue ) AS 'Descripci├│n',
+		CONCAT_WS(' ', gtn.v_preLabel, pre.v_namePresentation, gtn.v_postLabel, /*box.v_shortNameTypeBox,*/ siz.v_sizeValue ) AS 'Descripción',
 		dis.v_nameDistributor 'Distribuidor',
 		MIN(wpl.id_lot) 'Lote',
 		[var].v_nameComercial 'Variedad',
@@ -29981,10 +29689,10 @@ WITH PalletGroups AS (
 		pg.Pos,
 		pg.Estiba,
 		pg.Bultos,
-		pg.Tama├▒o,
+		pg.Tamaño,
 		pg.Producto,
 		pg.Cont,
-		pg.Descripci├│n,
+		pg.Descripción,
 		pg.Distribuidor,
 		pg.Lote,
 		pg.Variedad,
@@ -29993,14 +29701,15 @@ WITH PalletGroups AS (
 		pg.Libras,
 		pg.Etiqueta
 	FROM PalletGroups pg
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackPresentationCat]
 	AS
 	SELECT pre.c_active		AS 'Activo',  
-	pre.id_presentation		AS 'C├│digo', 
-	pre.v_namePresentation	AS 'Presentaci├│n', 
-	cat.v_nameCategory		AS 'Categor├¡a', 
+	pre.id_presentation		AS 'Código', 
+	pre.v_namePresentation	AS 'Presentación', 
+	cat.v_nameCategory		AS 'Categoría', 
 	cro.v_nameCrop			AS 'Cultivo', 
 	col.v_genericName		AS 'Color', 
 	pre.c_marketTarget		AS 'Mercado' 
@@ -30008,6 +29717,7 @@ CREATE OR ALTER VIEW [dbo].[vw_PackPresentationCat]
 	JOIN Pack_Category	cat ON cat.id_category	= pre.id_category 
 	JOIN Pack_Crop		cro ON cro.id_crop		= pre.id_crop 
 	JOIN Pack_Color		col ON col.id_color		= pre.id_color
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackProgramCat]
@@ -30018,7 +29728,7 @@ CREATE OR ALTER VIEW [dbo].[vw_PackProgramCat]
 		dis.v_nameDistributor	AS	'Distribuidor',
 		[var].v_nameComercial	AS	'Variedad',
 		cnt.v_nameContainer		AS	'Envase',
-		pres.v_namePresentation	AS	'Presentaci├│n',
+		pres.v_namePresentation	AS	'Presentación',
 		gtn.n_lbs				AS	'Libras',
 		gtn.i_palletBoxes		AS	'Cajas pallet'
 		/*
@@ -30029,7 +29739,7 @@ CREATE OR ALTER VIEW [dbo].[vw_PackProgramCat]
 		prg.c_sleeves			AS	'Sleeves',
 		prg.c_lotTag			AS	'Etiqueta fecha',
 		prg.c_foam				AS	'Foam',
-		prg.d_create			AS	'Fecha creaci├│n',
+		prg.d_create			AS	'Fecha creación',
 		prg.userCreate			AS	'Creado por',
 		prg.d_update			AS	'Fecha modificado',
 		prg.userUpdate			AS	'Modificado por'
@@ -30039,11 +29749,12 @@ CREATE OR ALTER VIEW [dbo].[vw_PackProgramCat]
 	JOIN dis		ON	dis.id_distributor	=	gtn.id_distributor
 	JOIN pres	ON	pres.id_presentation	=	gtn.id_presentation
 	JOIN cnt	ON	cnt.id_container 		=	gtn.id_container
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackProgramCatDetails]
 --SELECT * FROM vw_PackProgramCatDetails
---SELECT Programa ,[Fecha asignado],Distribuidor,Presentaci├│n,Variedad,Contenedor,Tama├▒o,Libras,[Cajas pallet],[Cajas orden],S02,Liner,Lids,Sleeves,[Etiqueta fecha],Foam,[Asignado por],Tarima FROM vw_PackProgramCatDetails
+--SELECT Programa ,[Fecha asignado],Distribuidor,Presentación,Variedad,Contenedor,Tamaño,Libras,[Cajas pallet],[Cajas orden],S02,Liner,Lids,Sleeves,[Etiqueta fecha],Foam,[Asignado por],Tarima FROM vw_PackProgramCatDetails
 	AS
 	SELECT
 		gtn.c_active			AS	'Activo',
@@ -30051,7 +29762,7 @@ CREATE OR ALTER VIEW [dbo].[vw_PackProgramCatDetails]
 		dis.v_nameDistributor + ' (' + gtn.id_distributor + ')'	AS	'Distribuidor',
 		[var].v_nameComercial + ' (' + gtn.id_variety + ')'		AS	'Variedad',
 		cnt.v_nameContainer  + ' (' + gtn.id_container + ')'		AS	'Envase',
-		pres.v_namePresentation + ' (' + gtn.id_presentation + ')'		AS	'Presentaci├│n',
+		pres.v_namePresentation + ' (' + gtn.id_presentation + ')'		AS	'Presentación',
 		gtn.n_lbs				AS	'Libras',
 		gtn.i_palletBoxes		AS	'Cajas pallet'
 		/*
@@ -30062,7 +29773,7 @@ CREATE OR ALTER VIEW [dbo].[vw_PackProgramCatDetails]
 		prg.c_sleeves			AS	'Sleeves',
 		prg.c_lotTag			AS	'Etiqueta fecha',
 		prg.c_foam				AS	'Foam',
-		prg.d_create			AS	'Fecha creaci├│n',
+		prg.d_create			AS	'Fecha creación',
 		prg.userCreate			AS	'Creado por',
 		prg.d_update			AS	'Fecha modificado',
 		prg.userUpdate			AS	'Modificado por'
@@ -30072,19 +29783,21 @@ CREATE OR ALTER VIEW [dbo].[vw_PackProgramCatDetails]
 	JOIN dis	ON	dis.id_distributor		=	gtn.id_distributor
 	JOIN pres	ON	pres.id_presentation	=	gtn.id_presentation
 	JOIN cnt	ON	cnt.id_container		=	gtn.id_container
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackProviderCat]
 AS
 	SELECT
 		c_active		AS [Activo],
-		id_provider		AS [C├│digo],
+		id_provider		AS [Código],
 		v_nameProvider	AS [Nombre],
 		v_shortName		AS [Diminutivo],
 		v_city			AS [Ciudad],
-		c_phoneNumber	AS [Tel├®fono],
+		c_phoneNumber	AS [Teléfono],
 		v_email			AS [Correo]
 	FROM Pack_Provider
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackRemisionTableManifest]
@@ -30092,8 +29805,8 @@ AS
 	SELECT
 		SUM(pal.i_boxes) 'Bultos',
 		SUM(pal.n_kg) 'Kilos',	
-		--siz.v_sizeValue 'Tama├▒o',
-		CONCAT(cnt.v_nameContainer, CONVERT(INT,gtn.n_lbs),' ',gtn.v_preLabel,' ',pres.[v_namePresentation],' ', gtn.v_postLabel) 'Descripci├│n',
+		--siz.v_sizeValue 'Tamaño',
+		CONCAT(cnt.v_nameContainer, CONVERT(INT,gtn.n_lbs),' ',gtn.v_preLabel,' ',pres.[v_namePresentation],' ', gtn.v_postLabel) 'Descripción',
 		var.v_nameComercial 'Variedad',
 		id_manifest 'Manifiesto'
 
@@ -30112,6 +29825,7 @@ AS
 		CONCAT(cnt.v_nameContainer, CONVERT(INT,gtn.n_lbs),' ',gtn.v_preLabel,' ',pres.[v_namePresentation],' ', gtn.v_postLabel),
 		[var].v_nameComercial,
 		id_manifest
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackRemisionTotalTableManifest]
@@ -30133,45 +29847,48 @@ AS
 
 	GROUP BY 
 		id_manifest
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackTransportLineCat]
 AS
 SELECT 
 	c_active			'Activo',
-	id_transportLine	'C├│digo',
+	id_transportLine	'Código',
 	v_nameTransportLine	'Nombre',
-	v_address			'Direcci├│n',
+	v_address			'Dirección',
 	v_city				'Ciudad',
 	v_RFC				'RFC',
 	c_phoneNumber		'Telefono',
 	c_SCAC				'SCAC',
 	c_CAAT				'CAAT'
 FROM Pack_TransportLine
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackTruckCat]
 AS
 	SELECT
 		tru.c_active			'Activo',
-		tru.id_truck			'C├│digo',
-		CONCAT(tln.v_nameTransportLine,' (',tru.id_transportLine,')') 'L├¡nea de transporte',
-		tru.v_ecoNumber			'N. Econ├│mico',
+		tru.id_truck			'Código',
+		CONCAT(tln.v_nameTransportLine,' (',tru.id_transportLine,')') 'Línea de transporte',
+		tru.v_ecoNumber			'N. Económico',
 		tru.v_plateUS			'Placas US',
 		tru.v_plateMX			'Placas MX',
 		tru.v_brand				'Marca',
-		tru.c_year				'Modelo/A├▒o',
+		tru.c_year				'Modelo/Año',
 		tru.v_vinNumber			'VIN',
 		tru.v_color				'Color'
 	FROM Pack_Truck	tru
 	JOIN Pack_TransportLine		tln	ON	tln.id_transportLine = tru.id_transportLine
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackVarietyCat]
 AS
 SELECT
     [var].c_active          AS 'Activo',
-    [var].id_variety        AS 'C├│digo', 
+    [var].id_variety        AS 'Código', 
     [var].v_nameScientis    AS 'Nombre cientifico',
     [var].v_nameComercial   AS 'Nombre comercial',
     [var].v_shortName       AS 'Nombre corto', 
@@ -30188,30 +29905,32 @@ FROM Pack_Variety [var]
 JOIN Pack_Color col ON col.id_color = [var].id_color
 JOIN Pack_Crop cro ON cro.id_crop = [var].id_crop
 LEFT JOIN Pack_Grower gro ON gro.id_grower = [var].id_grower;
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackWareHousesCat]
 AS
 	SELECT
-		c_active			AS [Activo],
-		id_warehouses		AS [C├│digo],
+		wrh.c_active			AS [Activo],
+		id_warehouses		AS [Código],
 		v_namewarehouses	AS [Nombre],
 		CONCAT_WS(' ',emp.v_name, emp.v_lastNamePat, emp.v_lastNameMat) AS [Responsable]
 	FROM Pack_Warehouses	AS wrh
 	LEFT JOIN Nom_Employees AS emp ON emp.id_employee = wrh.id_employee
+
 GO
 
-CREATE OR ALTER --2026-06-25 A├æADIR COLUMNA DE c_payroll SI ES 0 NO ES DE CONTRATO, SI ES 1 SI ES DE CONTRATO
+--2026-06-25 AÑADIR COLUMNA DE c_payroll SI ES 0 NO ES DE CONTRATO, SI ES 1 SI ES DE CONTRATO
 
 
 --=======================================--
---======= VISTA para Cat├ílogo ===========--
+--======= VISTA para Catálogo ===========--
 --=======================================--
-CREATE   VIEW [dbo].[vw_PackWorkGroupCat]
+CREATE OR ALTER VIEW [dbo].[vw_PackWorkGroupCat]
 AS
 SELECT
     wgp.c_active         AS 'Activo',
-    wgp.id_workGroup     AS 'C├│digo',
+    wgp.id_workGroup     AS 'Código',
     wgp.v_nameWorkGroup  AS 'Nombre',
     ctr.id_contractor    AS 'idContractor',
     ctr.v_nameContractor AS 'Contratista',
@@ -30221,6 +29940,7 @@ SELECT
 FROM Pack_WorkGroup wgp
 LEFT JOIN Pack_Contractor ctr ON ctr.id_contractor  = wgp.id_contractor
 LEFT JOIN Pack_Season     sea ON sea.id_season      = wgp.id_season
+
 GO
 
 --[ALTER VIEW CATALOG A Pack_WorkPlan]
@@ -30228,18 +29948,18 @@ CREATE OR ALTER VIEW [dbo].[vw_PackWorkPlanCat]
 	AS
 	SELECT
 		wpl.c_active								AS	'Activo',
-		wpl.id_workPlan								AS	'C├│digo',
+		wpl.id_workPlan								AS	'Código',
 		FORMAT(wpl.d_workDay, 'yyyy-MM-dd')			AS	'Fecha',
 		wgp.v_nameWorkGroup							AS	'Cuadrilla',
 		CONCAT(lot.v_nameLot,' (',wpl.id_lot,')')	AS	'Lote',
 		[var].v_nameComercial						AS	'Variedad',
-		siz.v_sizeValue								AS	'Tama├▒o',
+		siz.v_sizeValue								AS	'Tamaño',
 		dis.v_nameDistributor						AS	'Distribuidor',
 		gtn.id_GTIN									AS	'GTIN',
 		con.v_nameContainer							AS	'Contenedor',
 		gtn.n_lbs									AS	'Libras',
 		gtn.v_preLabel								AS	'Pre etiqueta',
-		pre.v_namePresentation						AS	'Presentaci├│n',
+		pre.v_namePresentation						AS	'Presentación',
 		gtn.v_postLabel								AS	'Post etiqueta',
 		box.v_shortNameTypeBox						AS	'Caja',
 		gtn.i_palletBoxes							AS	'Cajas por pallet',
@@ -30260,6 +29980,7 @@ CREATE OR ALTER VIEW [dbo].[vw_PackWorkPlanCat]
 		LEFT JOIN	Pack_Lot			lot		ON	lot.id_lot			=	wpl.id_lot AND lot.id_variety = gtn.id_variety
 		LEFT JOIN	Pack_TypeBox		box		ON	box.id_typeBox		=	wpl.id_typeBox
 		LEFT JOIN	Pack_LabelLegend	lgn		ON	lgn.id_labelLegend	=	wpl.id_labelLegend
+
 GO
 
 --[ALTER VIEW CATALOG DETAILS A Pack_WorkPlan]
@@ -30268,15 +29989,15 @@ CREATE OR ALTER VIEW [dbo].[vw_PackWorkPlanCatDetails]
 	SELECT
 		wpl.c_active														AS	'Activo',
 		wpl.id_workPlan														AS	'Plan',
-		wpl.d_workDay														AS	'D├¡a de trabajo',
+		wpl.d_workDay														AS	'Día de trabajo',
 		CONCAT_WS(' ', wpl.id_workGroup, 
           CASE WHEN con.v_nameContractor IS NOT NULL THEN CONCAT('(', con.v_nameContractor, ')') ELSE '' END) AS 'Cuadrilla',
 		lot.v_nameLot + ' (' + wpl.id_lot + ')'								AS	'Lote',
 		wpl.id_GTIN															AS	'Programa',
 		dis.v_nameDistributor + ' (' + gtn.id_distributor + ')'				AS	'Distribuidor',
 		var.v_nameComercial + ' (' + gtn.id_variety + ')'					AS	'Variedad',
-		pres.v_namePresentation + ' (' + gtn.id_presentation + ')'			AS	'Presentaci├│n',
-		CONCAT(siz.v_sizeValue,' (',wpl.id_size,')')						AS	'Tama├▒o',
+		pres.v_namePresentation + ' (' + gtn.id_presentation + ')'			AS	'Presentación',
+		CONCAT(siz.v_sizeValue,' (',wpl.id_size,')')						AS	'Tamaño',
 		CONCAT(cnt.v_nameContainer,' (', gtn.id_container,')')				AS	'Envase',
 		box.v_nameTypeBox													AS	'Caja',
 		wpl.c_voicePickCode													As	'VPC'
@@ -30292,15 +30013,16 @@ CREATE OR ALTER VIEW [dbo].[vw_PackWorkPlanCatDetails]
 	LEFT JOIN 	dis		ON	dis.id_distributor		=	gtn.id_distributor
 	LEFT JOIN	Pack_TypeBox box ON	box.id_typeBox	=	wpl.id_typeBox
 	WHERE gtn.id_variety = lot.id_variety
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_Pack_BulkReception] AS
 SELECT
-    blk.id_bulk AS C├│digo,
+    blk.id_bulk AS Código,
     blk.d_harvested AS Fecha,
     blk.v_invoice AS Papeleta,
     CONCAT_WS(' ', wgp.id_workGroup, CASE WHEN ctr.v_nameContractor IS NOT NULL THEN CONCAT('(', ctr.v_nameContractor, ')') ELSE '' END) AS Cuadrilla,
-    blk.c_position AS Posici├│n,
+    blk.c_position AS Posición,
     rblk.id_item AS Item,
     CONCAT(lot.id_lot, '|', lot.id_variety) AS Lote,
     lot.v_nameLot AS [Nombre lote],
@@ -30322,15 +30044,16 @@ FROM
     INNER JOIN dbo.Pack_Variety AS [var] ON [var].id_variety = rblk.id_variety
     LEFT JOIN dbo.Pack_WorkGroup wgp ON wgp.id_workGroup = blk.id_workGroup
     LEFT JOIN dbo.Pack_Contractor ctr ON ctr.id_contractor = wgp.id_contractor
+
 GO
 
 --VISTA REGISTRO GRANEL POR LOTE
 CREATE OR ALTER VIEW [dbo].[vw_Pack_BulkReceptionLot]
 AS
 SELECT
-	id_bulk AS C├│digo,
+	id_bulk AS Código,
 	v_invoice AS Papeleta,
-	c_position AS Posici├│n,
+	c_position AS Posición,
 	d_harvested AS Fecha,
 	i_boxes AS Cajas,
 	n_kgNetPallet AS [Kg Netos],
@@ -30339,6 +30062,7 @@ SELECT
 	v_driver AS Chofer
 FROM
 	dbo.Pack_BulkReception AS blk
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_Pack_BulkReceptionLotVariety]
@@ -30357,6 +30081,7 @@ INNER JOIN dbo.Pack_BulkReceptionLots bl ON bl.id_bulk = br.id_bulk
 INNER JOIN dbo.Pack_Lot lot ON lot.id_lot = bl.id_lot AND lot.id_variety = bl.id_variety
 INNER JOIN dbo.Pack_Variety var ON var.id_variety = bl.id_variety
 INNER JOIN dbo.Pack_Crop crop ON crop.id_crop = var.id_crop;
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_Pack_ResumenManifiestos]
@@ -30372,7 +30097,7 @@ SELECT
 	[var].v_nameComercial AS Variedad,
 	con.v_nameContainer AS Empaque,
 	FORMAT(gtn.n_lbs,'0') AS Libras,
-	CONCAT(gtn.v_preLabel, ' ', pre.v_namePresentation, ' ', gtn.v_postLabel) AS Presentaci├│n,
+	CONCAT(gtn.v_preLabel, ' ', pre.v_namePresentation, ' ', gtn.v_postLabel) AS Presentación,
 	farm.v_farmName Campo,
 	SUM(pal.i_boxes) AS Cajas
 
@@ -30416,6 +30141,7 @@ GROUP BY
 	gtn.v_postLabel,
 	dis.v_nameDistributor,
 	farm.v_farmName;
+
 GO
 
 CREATE OR ALTER view [dbo].[vw_PackedBox]
@@ -30437,6 +30163,257 @@ SELECT [id_packedBox]
       ,[id_workGroup]
       ,[id_ProductLine]
   FROM [SisUvex].[dbo].[Pack_PackedBox]
+
+GO
+
+CREATE OR ALTER FUNCTION [dbo].[fn_ReporteEmpaqueDetallePorEmpleado]
+(
+    @idProductionLine CHAR(3) = NULL, 
+    @Fecha DATE
+)
+RETURNS TABLE
+AS
+RETURN
+(
+    WITH WorkTime AS
+    (
+        SELECT 
+            id_ProductionLine,
+            CAST(d_workTime AS DATE) AS Fecha,
+            d_dateHourBeginNormal,
+            d_dateHourEndNormal,
+            d_dateHourBeginExtra,
+            d_dateHourEndExtra,
+            ISNULL(d_overtime,0) AS HorasExtra
+        FROM Nom_WorkTime
+        WHERE CAST(d_workTime AS DATE) = @Fecha
+    ),
+
+    BaseEmpleados AS
+    (
+        SELECT
+            al.id_employee,
+            al.c_codigo_tab AS Actividad,
+            tab.v_descripcion_tab AS NombreActividad,
+            al.id_productionLine,
+            CAST(al.d_attendence AS DATE) AS Fecha,
+            al.id_attendence
+        FROM Nom_AttendenceList al
+        LEFT JOIN Nom_Tabulador tab 
+            ON tab.c_codigo_tab = al.c_codigo_tab
+      WHERE CAST(al.d_attendence AS DATE) = @Fecha
+    ),
+
+    -- 🔹 PRODUCCION (CON LINEA)
+    BoxData AS
+    (
+        SELECT
+            b.id_employee AS Codigo,
+
+            CONCAT_WS(' ', emp.v_lastNamePat, emp.v_lastNameMat, emp.v_name) AS Nombre,
+
+            b.Actividad,
+            b.NombreActividad,
+
+            ISNULL(pb.id_ProductLine, b.id_productionLine) AS LineaProduccion,
+
+            ISNULL(pri.v_descriptionPrice, '') AS CategoriaPrecio,
+
+            pb.c_scanned AS d_scanDateTime,
+
+            b.Fecha,
+
+            wt.d_dateHourBeginNormal,
+            wt.d_dateHourEndNormal,
+            wt.d_dateHourBeginExtra,
+            wt.d_dateHourEndExtra,
+            wt.HorasExtra,
+
+            NULL AS Concepto,
+            NULL AS NombreConcepto,
+            NULL AS Unidades
+
+        FROM vw_PackedBox pb
+
+        LEFT JOIN BaseEmpleados b
+        ON pb.c_codigo_emp = b.id_employee
+        AND b.Fecha = CAST(pb.c_scanned AS DATE)
+
+        LEFT JOIN Nom_Employees emp 
+            ON emp.id_employee = b.id_employee
+
+        LEFT JOIN Pack_Pallet pal
+        ON pal.id_pallet = pb.id_pallet
+
+        --  WORKPLAN
+        LEFT JOIN Pack_WorkPlan wpl
+            ON wpl.id_workPlan = pal.id_workPlan
+
+        --  GTIN
+        LEFT JOIN Pack_GTIN gtn 
+            ON gtn.id_GTIN = wpl.id_GTIN
+
+        --  PRECIO
+        LEFT JOIN Pack_Price pri 
+            ON pri.id_price = gtn.id_price
+
+        LEFT JOIN WorkTime wt
+            ON wt.id_ProductionLine = ISNULL(pb.id_ProductLine, b.id_productionLine)
+            AND wt.Fecha = b.Fecha
+
+       WHERE 
+        (@idProductionLine IS NULL 
+        OR ISNULL(pb.id_ProductLine, b.id_productionLine) = @idProductionLine)
+        AND ISNULL(pb.id_ProductLine, b.id_productionLine) IS NOT NULL
+        AND pal.id_workPlan IS NOT NULL
+    ),
+
+  ConceptosSinLinea AS
+(
+    SELECT
+        al.id_employee AS Codigo,
+
+        CONCAT_WS(' ', emp.v_lastNamePat, emp.v_lastNameMat, emp.v_name) AS Nombre,
+
+        NULL AS LineaProduccion,
+
+    
+        al.c_codigo_tab AS Actividad,
+        tab.v_descripcion_tab AS NombreActividad,
+
+        '' AS CategoriaPrecio,
+
+        CAST(al.d_attendence AS DATE) AS Fecha,
+
+        0 AS CajasNormales,
+        0 AS CajasExtras,
+
+        ISNULL(c.n_unit,0) AS HorasExtra,
+
+        NULL AS d_dateHourBeginNormal,
+        NULL AS d_dateHourEndNormal,
+        NULL AS d_dateHourBeginExtra,
+        NULL AS d_dateHourEndExtra,
+
+        c.id_concept AS Concepto,
+        c.v_concept AS NombreConcepto,
+        c.n_unit AS Unidades
+
+    FROM Nom_AttendenceList al
+
+    LEFT JOIN Nom_MiscellaneousIncome mi
+        ON mi.id_attendence = al.id_attendence
+
+    LEFT JOIN Nom_concept c
+        ON c.id_concept = mi.id_concept
+
+    LEFT JOIN Nom_Employees emp
+        ON emp.id_employee = al.id_employee
+
+
+    LEFT JOIN Nom_Tabulador tab
+        ON tab.c_codigo_tab = al.c_codigo_tab
+
+   WHERE CAST(al.d_attendence AS DATE) = @Fecha
+  AND al.id_productionLine IS NULL
+
+  AND NOT EXISTS (
+    SELECT 1
+    FROM vw_PackedBox pb
+    WHERE pb.c_codigo_emp = al.id_employee
+      AND CAST(pb.c_scanned AS DATE) = @Fecha
+      AND pb.id_packedBox IS NOT NULL
+      AND pb.id_ProductLine IS NOT NULL  
+)
+        )
+
+    --  RESULTADO 
+    SELECT
+        bd.Codigo,
+        bd.Nombre,
+        bd.LineaProduccion,
+        bd.Actividad,
+        bd.NombreActividad,
+        bd.CategoriaPrecio,
+        bd.Fecha,
+
+        SUM(bd.CajasNormales) AS CajasNormales,
+        SUM(bd.CajasExtras) AS CajasExtras,
+
+        MAX(ISNULL(bd.HorasExtra,0)) AS HorasExtra,
+
+        MAX(bd.d_dateHourBeginNormal) AS HoraInicioNormal,
+        MAX(bd.d_dateHourEndNormal)   AS HoraFinNormal,
+        MAX(bd.d_dateHourBeginExtra)  AS HoraInicioExtra,
+        MAX(bd.d_dateHourEndExtra)    AS HoraFinExtra,
+
+        MAX(bd.Concepto) AS Concepto,
+        MAX(bd.NombreConcepto) AS NombreConcepto,
+        MAX(bd.Unidades) AS Unidades
+
+    FROM
+    (
+        -- PRODUCCION
+        SELECT
+            bd.Codigo,
+            bd.Nombre,
+            bd.LineaProduccion,
+            bd.Actividad,
+            bd.NombreActividad,
+            bd.CategoriaPrecio,
+            bd.Fecha,
+
+            CASE WHEN bd.d_scanDateTime < bd.d_dateHourEndNormal THEN 1 ELSE 0 END AS CajasNormales,
+            CASE WHEN bd.d_scanDateTime >= bd.d_dateHourEndNormal THEN 1 ELSE 0 END AS CajasExtras,
+
+            bd.HorasExtra,
+
+            bd.d_dateHourBeginNormal,
+            bd.d_dateHourEndNormal,
+            bd.d_dateHourBeginExtra,
+            bd.d_dateHourEndExtra,
+
+            bd.Concepto,
+            bd.NombreConcepto,
+            bd.Unidades
+
+        FROM BoxData bd
+
+        UNION ALL
+
+        -- CONCEPTOS
+        SELECT
+            csl.Codigo,
+            csl.Nombre,
+            csl.LineaProduccion,
+            csl.Actividad,
+            csl.NombreActividad,
+            csl.CategoriaPrecio,
+            csl.Fecha,
+            csl.CajasNormales,
+            csl.CajasExtras,
+            csl.HorasExtra,
+            csl.d_dateHourBeginNormal,
+            csl.d_dateHourEndNormal,
+            csl.d_dateHourBeginExtra,
+            csl.d_dateHourEndExtra,
+            csl.Concepto,
+            csl.NombreConcepto,
+            csl.Unidades
+        FROM ConceptosSinLinea csl
+
+    ) bd
+
+    GROUP BY
+        bd.Codigo,
+        bd.Nombre,
+        bd.LineaProduccion,
+        bd.Actividad,
+        bd.NombreActividad,
+        bd.CategoriaPrecio,
+        bd.Fecha
+);
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PackedUniqueBoxUnionBackUp]
@@ -30448,6 +30425,505 @@ UNION ALL
 SELECT id_uniqueBox, id_workPlan, d_create, id_userCreate, id_userUpdate, d_Update, d_scan, id_userScan, c_scan, id_employee, c_palletVirtual, d_stow, id_pallet, id_productionLine, 'pubBU' AS [Table]
 FROM 
     Pack_PackedUniqueBoxBackUp;
+
+GO
+
+CREATE OR ALTER FUNCTION [dbo].[fn_PackersReportEsparrago]
+(
+@FechaInicio DATE,
+@FechaFin DATE,
+@idProductionLine CHAR(3),
+@idEmpleado INT = NULL
+)
+RETURNS TABLE
+AS
+RETURN
+(
+SELECT
+CAST(pub.d_scan AS DATE) AS Fecha,
+
+    pub.id_employee AS CodigoEmpleado,
+
+    CONCAT(emp.v_lastNamePat,' ',
+           emp.v_lastNameMat,' ',
+           emp.v_name) AS NombreCompleto,
+
+    CASE 
+        WHEN siz.v_sizeValue IN ('LRG','STD','JBO','LRG-L') 
+        THEN 'LRG,STD,JBO,LRG-L'
+        ELSE siz.v_sizeValue
+    END AS Tamaño,
+
+    pre.v_namePresentation AS Presentacion,
+
+    COUNT(DISTINCT 
+        IIF(calc.scanDateTime < wtm.d_dateHourEndNormal,
+            pub.id_uniqueBox,
+            NULL)
+    ) AS CajasNormal,
+
+    COUNT(DISTINCT 
+        IIF(calc.scanDateTime >= wtm.d_dateHourEndNormal,
+            pub.id_uniqueBox,
+            NULL)
+    ) AS CajasExtra,
+
+    COUNT(DISTINCT pub.id_uniqueBox) AS TotalCajas
+
+FROM vw_PackedUniqueBoxUnionBackUp pub
+
+    CROSS APPLY
+    (
+        SELECT CAST(pub.d_scan + CAST(pub.c_scan AS DATETIME) AS DATETIME) AS scanDateTime
+    ) calc
+
+    INNER JOIN Nom_Employees emp
+        ON emp.id_employee = pub.id_employee
+
+    INNER JOIN Pack_WorkPlan wpl
+        ON wpl.id_workPlan = pub.id_workPlan
+
+    INNER JOIN Pack_GTIN gtn
+        ON gtn.id_GTIN = wpl.id_GTIN
+
+    INNER JOIN Pack_Presentation pre
+        ON pre.id_presentation = gtn.id_presentation
+
+    INNER JOIN Pack_Variety var
+        ON var.id_variety = gtn.id_variety
+
+    INNER JOIN Nom_WorkTime wtm
+        ON wtm.id_ProductionLine = pub.id_productionLine
+       AND wtm.d_workTime = CAST(pub.d_scan AS DATE)
+
+    INNER JOIN Pack_Size siz
+        ON siz.id_size = wpl.id_size
+
+WHERE
+        (@idProductionLine IS NULL OR pub.id_productionLine = @idProductionLine)
+    AND (@idEmpleado IS NULL OR pub.id_employee = @idEmpleado)
+    AND pub.d_scan >= @FechaInicio
+    AND pub.d_scan < DATEADD(DAY,1,@FechaFin)
+    AND pub.id_pallet IS NOT NULL
+
+GROUP BY
+    CAST(pub.d_scan AS DATE),
+    pub.id_employee,
+    emp.v_lastNamePat,
+    emp.v_lastNameMat,
+    emp.v_name,
+    CASE 
+        WHEN siz.v_sizeValue IN ('LRG','STD','JBO','LRG-L') 
+        THEN 'LRG,STD,JBO,LRG-L'
+        ELSE siz.v_sizeValue
+    END,
+    pre.v_namePresentation,
+    var.v_nameComercial
+
+);
+
+GO
+
+CREATE OR ALTER FUNCTION [dbo].[ufn_GetPackingAggregatesCombined] (@TargetDate DATE)
+RETURNS TABLE
+AS
+RETURN
+(
+    WITH cteSeason AS (
+         SELECT TOP (1)
+                sea.id_season,
+                ABS(DATEDIFF(DAY, sea.d_seasonBegins, @TargetDate)) AS diffDays,
+                DENSE_RANK() OVER (ORDER BY ABS(DATEDIFF(DAY, sea.d_seasonBegins, @TargetDate))) AS rnk
+         FROM Pack_BulkReception bulki
+         JOIN Pack_BulkReceptionLots bulkerl ON bulkerl.id_bulk = bulki.id_bulk
+         JOIN [var] ON [var].id_variety = bulkerl.id_variety
+         JOIN Pack_Crop crop ON crop.id_crop = [var].id_crop
+         JOIN Pack_Season sea ON sea.id_crop = crop.id_crop
+         WHERE bulki.d_harvested = @TargetDate
+         ORDER BY diffDays ASC
+    )
+    SELECT 
+        -- Totales de la tabla Pack_Pallet
+        (select count(id_pallet) from vw_PackedUniqueBoxUnionBackUp bx
+            where d_scan = @TargetDate
+            and id_pallet is not null
+            ) AS PalletBoxes,
+        (select sum(gtn.n_lbs) from vw_PackedUniqueBoxUnionBackUp bx
+            left join Pack_WorkPlan wpl on wpl.id_workPlan = bx.id_workPlan
+            left join Pack_GTIN gtn on gtn.id_GTIN = wpl.id_GTIN
+            where d_scan = @TargetDate
+            and id_pallet is not null) AS PalletPounds,
+         
+        -- Totales de la tabla Pack_BulkReception
+        (SELECT ISNULL(SUM(i_boxes), 0) 
+         FROM Pack_BulkReception 
+         WHERE d_harvested = @TargetDate) AS BulkBoxes,
+        (SELECT ISNULL(SUM(n_lbsNetPallet), 0) 
+         FROM Pack_BulkReception 
+         WHERE d_harvested = @TargetDate) AS BulkPounds,
+         
+        -- Seleccionar temporada más cercana
+        s.id_season AS SeasonId,
+
+		-- Cálculo de WorkedBoxes:
+        ISNULL(
+            (SELECT (i_receivedBoxes - i_carryoverBoxes)
+             FROM Pack_PackingHouseData 
+             WHERE id_workdayRecord = @TargetDate), 0
+        ) +
+        ISNULL(
+            (SELECT i_carryoverBoxes
+             FROM Pack_PackingHouseData 
+             WHERE id_workdayRecord = DATEADD(DAY, -1, @TargetDate)), 0
+        ) AS WorkedBoxes,
+        
+        -- Cálculo de CarryoverPounds:
+        ISNULL(
+            (SELECT (n_receivedPounds - n_carryoverPounds)
+             FROM Pack_PackingHouseData 
+             WHERE id_workdayRecord = @TargetDate), 0
+        ) +
+        ISNULL(
+            (SELECT n_carryoverPounds
+             FROM Pack_PackingHouseData 
+             WHERE id_workdayRecord = DATEADD(DAY, -1, @TargetDate)), 0
+        ) AS WorkedPounds,
+
+         /*
+        -- Cálculo de CarryoverBoxes:
+        ISNULL(
+            (SELECT (i_receivedBoxes - i_workedBoxes)
+             FROM Pack_PackingHouseData 
+             WHERE id_workdayRecord = @TargetDate), 0
+        ) +
+        ISNULL(
+            (SELECT i_carryoverBoxes
+             FROM Pack_PackingHouseData 
+             WHERE id_workdayRecord = DATEADD(DAY, -1, @TargetDate)), 0
+        ) AS CarryoverBoxes,
+        
+        -- Cálculo de CarryoverPounds:
+        ISNULL(
+            (SELECT (n_receivedPounds - n_workedPounds)
+             FROM Pack_PackingHouseData 
+             WHERE id_workdayRecord = @TargetDate), 0
+        ) +
+        ISNULL(
+            (SELECT n_carryoverPounds
+             FROM Pack_PackingHouseData 
+             WHERE id_workdayRecord = DATEADD(DAY, -1, @TargetDate)), 0
+        ) AS CarryoverPounds,
+        */
+        -- Cálculo de ConversionFactor
+        (SELECT CASE 
+                 WHEN n_packedPounds = 0 THEN 0 
+                 ELSE n_workedPounds / n_packedPounds 
+                END
+         FROM Pack_PackingHouseData
+         WHERE id_workdayRecord = @TargetDate) AS ConversionFactor
+    FROM cteSeason s
+    WHERE s.rnk = 1
+);
+
+GO
+
+CREATE OR ALTER PROC [dbo].[AAAsp_NomPackedUniqueBoxEmployeePerDay]
+    @idProductionLine char(3),
+    @dWorkTimeDay     datetime,
+    @PackedType       char(1) -- 1 = campo, 2 = empaque
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    ;WITH BoxData AS
+    (
+        SELECT
+            pub.id_employee,
+            CONCAT_WS(' ', emp.v_lastNamePat, emp.v_lastNameMat, emp.v_name) AS 'Nombre',
+            gtn.id_GTIN,
+            gtn.n_lbs,
+            CONCAT_WS(' ', CONCAT(con.v_nameContainer, CAST(gtn.n_lbs AS float)), gtn.v_preLabel, pre.v_namePresentation, gtn.v_postLabel, [var].v_nameComercial) AS 'Presentación',
+            wpl.id_size,
+            siz.v_sizeValue,
+            CAST(pub.d_scan + CAST(pub.c_scan AS datetime) AS datetime) AS d_scanDateTime,
+            wtm.d_dateHourEndNormal,
+            pps.id_price AS id_pricePerSize,
+            COALESCE(pps.id_price, gtn.id_price) AS id_priceEffective
+        FROM 
+            vw_PackedUniqueBoxUnionBackUp pub
+            LEFT JOIN Nom_Employees      emp ON emp.id_employee       = pub.id_employee
+            LEFT JOIN Pack_Pallet        pal ON pal.id_pallet         = pub.id_pallet
+            LEFT JOIN Pack_WorkPlan      wpl ON wpl.id_workPlan       = pub.id_workPlan
+            LEFT JOIN Pack_GTIN          gtn ON gtn.id_GTIN           = wpl.id_GTIN
+            LEFT JOIN Pack_Presentation  pre ON pre.id_presentation   = gtn.id_presentation
+            LEFT JOIN Pack_Container     con ON con.id_container      = gtn.id_container
+            LEFT JOIN Pack_Variety     [var] ON [var].id_variety      = gtn.id_variety
+            LEFT JOIN Pack_Size          siz ON siz.id_size           = wpl.id_size
+            -- unión nueva: precio por GTIN + tamaño
+            LEFT JOIN Pack_PricePerSize  pps ON pps.id_GTIN = wpl.id_GTIN AND pps.id_size = wpl.id_size
+            -- precio efectivo final
+            LEFT JOIN Pack_Price         pri ON pri.id_price          = COALESCE(pps.id_price, gtn.id_price)
+            LEFT JOIN Nom_WorkTime       wtm ON wtm.id_ProductionLine = pub.id_productionLine
+            LEFT JOIN Nom_ProductionLine pln ON pln.id_productionLine = pub.id_productionLine
+        WHERE
+                pub.id_pallet IS NOT NULL
+            AND pub.id_productionLine = @idProductionLine
+            AND wtm.d_workTime = @dWorkTimeDay
+            AND CAST(pub.d_scan + CAST(pub.c_scan AS datetime) AS datetime) >= wtm.d_dateHourBeginNormal
+            AND CAST(pub.d_scan + CAST(pub.c_scan AS datetime) AS datetime) <= wtm.d_dateHourEndExtra
+    )
+    SELECT
+        bd.id_employee AS 'Empleado',
+        bd.Nombre AS 'Nombre',
+        bd.id_GTIN AS 'GTIN',
+        bd.n_lbs AS 'Libras',
+        --Presentación AS 'Presentación',
+        --CASE 
+        --    WHEN bd.id_pricePerSize IS NOT NULL THEN bd.v_sizeValue
+        --    ELSE NULL
+        --END AS 'Tamaño',
+        CONCAT_WS(' ', Presentación,    CASE 
+                                            WHEN bd.id_pricePerSize IS NOT NULL THEN bd.v_sizeValue
+                                            ELSE NULL
+                                        END)
+        AS 'Presentación',
+        
+        SUM(CASE 
+                WHEN bd.d_scanDateTime < bd.d_dateHourEndNormal THEN 1
+                ELSE 0
+            END) AS 'CajasN',
+
+        ISNULL(SUM(CASE 
+                WHEN bd.d_scanDateTime < bd.d_dateHourEndNormal 
+                    THEN CASE 
+                            WHEN @PackedType = '1' THEN pri.n_priceFieldNormal
+                            ELSE pri.n_priceFacilityNormal
+                         END
+                ELSE 0
+            END), 0) AS 'ImporteN',
+
+        SUM(CASE 
+                WHEN bd.d_scanDateTime >= bd.d_dateHourEndNormal THEN 1
+                ELSE 0
+            END) AS 'CajasE',
+
+        ISNULL(SUM(CASE 
+                WHEN bd.d_scanDateTime >= bd.d_dateHourEndNormal 
+                    THEN CASE 
+                            WHEN @PackedType = '1' THEN pri.n_priceFieldOver
+                            ELSE pri.n_priceFacilityOver
+                         END
+                ELSE 0
+            END), 0) AS 'ImporteE'
+    FROM BoxData bd
+    LEFT JOIN Pack_Price pri
+        ON pri.id_price = bd.id_priceEffective
+    GROUP BY
+        bd.id_employee, bd.Nombre, bd.id_GTIN, bd.n_lbs, bd.Presentación,
+        -- esto hace que solo los que sí tienen precio especial por tamaño
+        -- se separen en una fila distinta
+        CASE 
+            WHEN bd.id_pricePerSize IS NOT NULL THEN bd.v_sizeValue
+            ELSE NULL
+        END
+    ORDER BY
+        bd.Nombre,
+        bd.id_GTIN,
+        CASE 
+            WHEN bd.id_pricePerSize IS NOT NULL THEN bd.v_sizeValue
+            ELSE NULL
+        END;
+END
+
+GO
+
+CREATE OR ALTER PROCEDURE [dbo].[sp_GuardarLibrasProductionLine]
+    @dWorkTimeDay DATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    MERGE dbo.Nom_ProductionTotal AS destino
+    USING
+    (
+        SELECT
+            pub.id_productionLine,
+            @dWorkTimeDay AS d_WorkDay,
+
+            -- Libras tiempo normal
+            SUM(
+                CASE 
+                    WHEN FechaHora >= wtm.d_dateHourBeginNormal
+                     AND FechaHora <  wtm.d_dateHourEndNormal
+                    THEN gtn.n_lbs
+                    ELSE 0
+                END
+            ) AS n_poundsnormaltime,
+
+            -- Libras tiempo extra
+            SUM(
+                CASE 
+                    WHEN FechaHora >= wtm.d_dateHourEndNormal
+                     AND FechaHora <= wtm.d_dateHourEndExtra
+                    THEN gtn.n_lbs
+                    ELSE 0
+                END
+            ) AS n_poundsOvertime
+
+        FROM
+        (
+            SELECT *,
+                DATEADD(
+                    SECOND,
+                    DATEDIFF(SECOND, '00:00:00', c_scan),
+                    CAST(d_scan AS datetime)
+                ) AS FechaHora
+            FROM vw_PackedUniqueBoxUnionBackUp
+            WHERE id_pallet IS NOT NULL
+        ) pub
+
+        LEFT JOIN Pack_WorkPlan wpl 
+            ON wpl.id_workPlan = pub.id_workPlan
+
+        LEFT JOIN Pack_GTIN gtn 
+            ON gtn.id_GTIN = wpl.id_GTIN
+
+        INNER JOIN Nom_WorkTime wtm 
+            ON wtm.id_ProductionLine = pub.id_productionLine
+           AND CAST(wtm.d_workTime AS DATE) = @dWorkTimeDay
+
+        GROUP BY
+            pub.id_productionLine
+    ) AS origen
+
+    ON destino.id_productionLine = origen.id_productionLine
+   AND destino.d_WorkDay        = origen.d_WorkDay
+
+    WHEN MATCHED THEN
+        UPDATE SET
+            destino.n_poundsnormaltime = origen.n_poundsnormaltime,
+            destino.n_poundsOvertime   = origen.n_poundsOvertime
+
+    WHEN NOT MATCHED THEN
+        INSERT (
+            id_productionLine,
+            d_WorkDay,
+            n_poundsnormaltime,
+            n_poundsOvertime
+        )
+        VALUES (
+            origen.id_productionLine,
+            origen.d_WorkDay,
+            origen.n_poundsnormaltime,
+            origen.n_poundsOvertime
+        );
+END;
+
+GO
+
+CREATE OR ALTER PROC [dbo].[sp_NomPackedUniqueBoxEmployeePerDay]
+    @idProductionLine char(3),
+    @dWorkTimeDay     datetime,
+    @PackedType       char(1) -- 1 = campo, 2 = empaque
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    ;WITH BoxData AS
+    (
+        SELECT
+            pub.id_employee,
+            CONCAT_WS(' ', emp.v_lastNamePat, emp.v_lastNameMat, emp.v_name) AS 'Nombre',
+            gtn.id_GTIN,
+            gtn.n_lbs,
+            CONCAT_WS(' ', CONCAT(con.v_nameContainer, CAST(gtn.n_lbs AS float)), gtn.v_preLabel, pre.v_namePresentation, gtn.v_postLabel, [var].v_nameComercial) AS 'Presentación',
+            wpl.id_size,
+            siz.v_sizeValue,
+            CAST(pub.d_scan + CAST(pub.c_scan AS datetime) AS datetime) AS d_scanDateTime,
+            wtm.d_dateHourEndNormal,
+            pps.id_price AS id_pricePerSize,
+            COALESCE(pps.id_price, gtn.id_price) AS id_priceEffective
+        FROM 
+            vw_PackedUniqueBoxUnionBackUp pub
+            LEFT JOIN Nom_Employees      emp ON emp.id_employee       = pub.id_employee
+            LEFT JOIN Pack_Pallet        pal ON pal.id_pallet         = pub.id_pallet
+            LEFT JOIN Pack_WorkPlan      wpl ON wpl.id_workPlan       = pub.id_workPlan
+            LEFT JOIN Pack_GTIN          gtn ON gtn.id_GTIN           = wpl.id_GTIN
+            LEFT JOIN Pack_Presentation  pre ON pre.id_presentation   = gtn.id_presentation
+            LEFT JOIN Pack_Container     con ON con.id_container      = gtn.id_container
+            LEFT JOIN Pack_Variety     [var] ON [var].id_variety      = gtn.id_variety
+            LEFT JOIN Pack_Size          siz ON siz.id_size           = wpl.id_size
+            -- unión nueva: precio por GTIN + tamaño
+            LEFT JOIN Pack_PricePerSize  pps ON pps.id_GTIN = wpl.id_GTIN AND pps.id_size = wpl.id_size
+            -- precio efectivo final
+            LEFT JOIN Pack_Price         pri ON pri.id_price          = COALESCE(pps.id_price, gtn.id_price)
+            LEFT JOIN Nom_WorkTime       wtm ON wtm.id_ProductionLine = pub.id_productionLine
+            LEFT JOIN Nom_ProductionLine pln ON pln.id_productionLine = pub.id_productionLine
+        WHERE
+                pub.id_pallet IS NOT NULL
+            AND pub.id_productionLine = @idProductionLine
+            AND wtm.d_workTime = @dWorkTimeDay
+            AND CAST(pub.d_scan + CAST(pub.c_scan AS datetime) AS datetime) >= wtm.d_dateHourBeginNormal
+            AND CAST(pub.d_scan + CAST(pub.c_scan AS datetime) AS datetime) <= wtm.d_dateHourEndExtra
+    )
+    SELECT
+        bd.id_employee AS 'Empleado',
+        bd.Nombre AS 'Nombre',
+        bd.id_GTIN AS 'GTIN',
+        bd.n_lbs AS 'Libras',
+        CONCAT_WS(' ', Presentación,    CASE 
+                                            WHEN bd.id_pricePerSize IS NOT NULL THEN bd.v_sizeValue
+                                            ELSE NULL
+                                        END)
+        AS 'Presentación',
+        
+        SUM(CASE 
+                WHEN bd.d_scanDateTime < bd.d_dateHourEndNormal THEN 1
+                ELSE 0
+            END) AS 'CajasN',
+
+        ISNULL(SUM(CASE 
+                WHEN bd.d_scanDateTime < bd.d_dateHourEndNormal 
+                    THEN CASE 
+                            WHEN @PackedType = '1' THEN pri.n_priceFieldNormal
+                            ELSE pri.n_priceFacilityNormal
+                         END
+                ELSE 0
+            END), 0) AS 'ImporteN',
+
+        SUM(CASE 
+                WHEN bd.d_scanDateTime >= bd.d_dateHourEndNormal THEN 1
+                ELSE 0
+            END) AS 'CajasE',
+
+        ISNULL(SUM(CASE 
+                WHEN bd.d_scanDateTime >= bd.d_dateHourEndNormal 
+                    THEN CASE 
+                            WHEN @PackedType = '1' THEN pri.n_priceFieldOver
+                            ELSE pri.n_priceFacilityOver
+                         END
+                ELSE 0
+            END), 0) AS 'ImporteE'
+    FROM BoxData bd
+    LEFT JOIN Pack_Price pri
+        ON pri.id_price = bd.id_priceEffective
+    GROUP BY
+        bd.id_employee, bd.Nombre, bd.id_GTIN, bd.n_lbs, bd.Presentación,
+        -- esto hace que solo los que sí tienen precio especial por tamaño
+        -- se separen en una fila distinta
+        CASE 
+            WHEN bd.id_pricePerSize IS NOT NULL THEN bd.v_sizeValue
+            ELSE NULL
+        END
+    ORDER BY
+        bd.Nombre,
+        bd.id_GTIN,
+        CASE 
+            WHEN bd.id_pricePerSize IS NOT NULL THEN bd.v_sizeValue
+            ELSE NULL
+        END;
+END
+
 GO
 
 CREATE OR ALTER View [dbo].[vw_PackingHouseData]
@@ -30477,6 +30953,7 @@ GROUP BY
 	  ,[n_carryoverPounds]
       ,[n_conversionFactor]
 	  ,sea.v_nameSeason
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PayrollPack_BoxPerNumberReport]
@@ -30499,10 +30976,10 @@ SELECT
     wgp.id_season                                   AS idSeason
 FROM dbo.PayrollPack_BoxPerNumber box
 
--- Ô£à Subconsulta: m├íximo 1 fila por (id_employee, c_codigo_usu)
+-- ✅ Subconsulta: máximo 1 fila por (id_employee, c_codigo_usu)
 LEFT JOIN (
     SELECT id_employee, c_codigo_usu,
-           MAX(n_pair_sort_order) AS n_pair_sort_order   -- o MIN, seg├║n tu l├│gica
+           MAX(n_pair_sort_order) AS n_pair_sort_order   -- o MIN, según tu lógica
     FROM Nom_EmployeeWorkGroupPair
     GROUP BY id_employee, c_codigo_usu
 ) AS pair
@@ -30515,7 +30992,7 @@ LEFT JOIN dbo.Pack_Contractor       con ON con.id_contractor  = wgp.id_contracto
 LEFT JOIN dbo.Pack_Price            pri ON pri.id_price       = box.id_price
 
 WHERE box.c_status = 'A'
-  -- AND box.id_employee = 'MC0100'   -- ÔÜá´©Å quita esto en producci├│n (ver nota)
+  -- AND box.id_employee = 'MC0100'   -- ⚠️ quita esto en producción (ver nota)
 
 GROUP BY
     box.d_workDay, box.id_price, pri.v_descriptionPrice,
@@ -30523,6 +31000,7 @@ GROUP BY
     box.id_employee, emp.v_lastNamePat, emp.v_lastNameMat, emp.v_name,
     emp.id_paymentPlace, wgp.v_nameWorkGroup, con.v_nameContractor,
     box.userCreate, box.id_workGroup, wgp.id_contractor, wgp.id_season
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_PayrollPerformanceRecords]
@@ -30537,7 +31015,7 @@ SELECT
       wp.id_workGroup,
       cont.id_contractor,
 
-      -- Datos de Season para que el usuario filtre por a├▒o/activa
+      -- Datos de Season para que el usuario filtre por año/activa
       s1.c_year        AS c_seasonYear,
       s1.c_active      AS c_seasonActive,
       s1.d_seasonBegins,
@@ -30583,7 +31061,7 @@ JOIN dbo.Payroll_SeasonActivities AS sa
 JOIN dbo.Pack_SeasonType AS st
     ON st.id_seasonType = sa.id_seasonType
 
--- Elegir UNA season por SeasonType, priorizando: activa -> a├▒o -> inicio -> id
+-- Elegir UNA season por SeasonType, priorizando: activa -> año -> inicio -> id
 OUTER APPLY (
     SELECT TOP (1)
            s.id_season,
@@ -30597,8 +31075,8 @@ OUTER APPLY (
     WHERE s.id_seasonType = st.id_seasonType
     ORDER BY
         CASE WHEN s.c_active = 1 THEN 0 ELSE 1 END,  -- 1) activa primero
-        TRY_CONVERT(int, s.c_year) DESC,             -- 2) luego a├▒o m├ís alto (si c_year es char/varchar)
-        s.d_seasonBegins DESC,                       -- 3) luego la m├ís reciente
+        TRY_CONVERT(int, s.c_year) DESC,             -- 2) luego año más alto (si c_year es char/varchar)
+        s.d_seasonBegins DESC,                       -- 3) luego la más reciente
         s.id_season DESC                              -- 4) desempate
 ) AS s1
 
@@ -30608,11 +31086,12 @@ JOIN UsuariosSisUvex.dbo.usuario AS usc
     ON usc.c_codigo_usu = pr.userCreate
 LEFT JOIN UsuariosSisUvex.dbo.usuario AS usu
     ON usu.c_codigo_usu = pr.userUpdate;
+
 GO
 
 --CREACION VISTA PARA EL REPORTE DE CAJAS/PLANTAS POR EMPLEADO (PODA/ETC.)
---Ultim├í act.: se a├▒adi├│ la columna emp.n_pair_sort_order para ordenar los empleados a como los capturan los apuntadores en la tablet
---Ultim├í act.: (2026-02-26): Se cambi├│ el nombre de la columna "Plantas activas" por "Plantas reales"
+--Ultimá act.: se añadió la columna emp.n_pair_sort_order para ordenar los empleados a como los capturan los apuntadores en la tablet
+--Ultimá act.: (2026-02-26): Se cambió el nombre de la columna "Plantas activas" por "Plantas reales"
 CREATE OR ALTER VIEW [dbo].[vw_PayrollPiece_BoxPerNumber_Info]
 AS
 SELECT
@@ -30630,10 +31109,10 @@ SELECT
     wpl.id_workGroup AS idCuadrilla,
     wgp.v_nameWorkGroup AS Cuadrilla,
     CONCAT_WS('-', wpl.n_beginLotLine, wpl.n_endLotLine) AS Rango,
-    box.n_lotLine AS L├¡nea,
+    box.n_lotLine AS Línea,
     box.i_boxes AS Cantidad,
 	plt.n_actualPlants AS 'Plantas disponibles x linea',
-    -- ­ƒî▒ PLANTAS SUMADAS POR RANGO (NORMALIZADO)
+    -- 🌱 PLANTAS SUMADAS POR RANGO (NORMALIZADO)
     ISNULL(pltSum.plantas_planeadas, 0) AS [Plantas totales],
     ISNULL(pltSum.plantas_reales, 0) AS [Plantas reales],
 
@@ -30653,7 +31132,7 @@ LEFT JOIN Pack_WorkGroup wgp
 LEFT JOIN Grow_PlantsRowLot plt
     ON plt.n_lotLine = box.n_lotLine AND plt.id_lot = wpl.id_Lot AND plt.id_variety = wpl.id_Variety
 
--- ­ƒöÑ SUMA DE PLANTAS POR RANGO, AUNQUE VENGA AL REV├ëS
+-- 🔥 SUMA DE PLANTAS POR RANGO, AUNQUE VENGA AL REVÉS
 OUTER APPLY (
     SELECT
         SUM(plt.n_plannedPlants) AS plantas_planeadas,
@@ -30678,6 +31157,7 @@ WHERE
     box.c_status = 'A'
     --AND wpl.id_workGroup <> '34'
 --ORDER BY box.d_create;
+
 GO
 
 --2026-06-25 CRUD Y VISTA PARA Payroll_SeasonActivities
@@ -30685,7 +31165,7 @@ CREATE OR ALTER VIEW vw_Payroll_SeasonActivitiesCat
 AS
 
 SELECT
-	sac.id_SeasonActivity	AS 'C├│digo',
+	sac.id_SeasonActivity	AS 'Código',
 	sac.v_nameActivities	AS 'Nombre',
 	sac.id_seasonType		AS 'idSeasonType',
 	seaT.v_nameSeasonType	AS 'Tipo temporada',
@@ -30694,12 +31174,13 @@ SELECT
 FROM		Payroll_SeasonActivities	sac  
 LEFT JOIN	Pack_SeasonType				seaT ON seaT.id_seasonType	= sac.id_seasonType
 LEFT JOIN	Pack_Unit					uni	 ON uni.id_unit			= sac.id_unit
+
 GO
 
 CREATE OR ALTER VIEW [dbo].[vw_user]
     AS
     SELECT
-        usu.c_codigo_usu    AS [C├│digo],
+        usu.c_codigo_usu    AS [Código],
         v_nombre_usu        AS [Nombre],
         usu.id_workGroup    AS [idWorkGroup],
         wgp.id_contractor   AS [idContractor],
@@ -30708,6 +31189,7 @@ CREATE OR ALTER VIEW [dbo].[vw_user]
     FROM
         UsuariosSisUvex.DBO.usuario usu
         LEFT JOIN Pack_WorkGroup wgp ON wgp.id_workGroup = usu.id_workGroup
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_ReporteNominadeCampo]
@@ -30721,7 +31203,7 @@ BEGIN
 
     ;WITH Nomina AS
     (
-        /* N├ôMINA GENERAL */
+        /* NÓMINA GENERAL */
         SELECT
             Fecha,
             IdEmpleado,
@@ -30743,7 +31225,7 @@ BEGIN
 
         UNION ALL
 
-        /* N├ôMINA DE APLICADORES */
+        /* NÓMINA DE APLICADORES */
         SELECT
             Fecha,
             IdEmpleado,
@@ -30769,7 +31251,7 @@ BEGIN
         N.Fecha AS [Fecha],
 
         /* EMPLEADO */
-        N.IdEmpleado AS [C├│digo Empleado],
+        N.IdEmpleado AS [Código Empleado],
 
         LTRIM(RTRIM(
             ISNULL(E.v_lastNamePat, '') + ' ' +
@@ -30778,22 +31260,22 @@ BEGIN
         )) AS [Empleado],
 
         /* ACTIVIDAD */
-        N.IdActividad AS [C├│digo Actividad],
+        N.IdActividad AS [Código Actividad],
 
         T.v_descripcion_tab AS [Actividad],
 
         /* LOTE */
-        N.IdLote AS [C├│digo Lote],
+        N.IdLote AS [Código Lote],
 
         L.v_nameLot AS [Lote],
 
         /* CUADRILLA */
-        N.IdCuadrilla AS [C├│digo Cuadrilla],
+        N.IdCuadrilla AS [Código Cuadrilla],
 
         WG.v_nameWorkGroup AS [Cuadrilla],
 
-        /* N├ôMINA */
-        N.Dias AS [D├¡as Trabajados],
+        /* NÓMINA */
+        N.Dias AS [Días Trabajados],
 
         N.Ingresos AS [Ingresos],
 
@@ -30831,6 +31313,7 @@ BEGIN
         N.IdLote;
 
 END;
+
 GO
 
 /*===========================================================================
@@ -30848,6 +31331,7 @@ BEGIN
     FROM dbo.fn_PackPalletCandidatesForOrder(@idPackingOrder, @idSeason, @oldThresholdDays)
     ORDER BY d_packed ASC, c_time ASC, id_pallet ASC;
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_PackersReport]
@@ -30886,9 +31370,10 @@ BEGIN
 
     ELSE
     BEGIN
-        RAISERROR('Tipo inv├ílido. Usa E (Esparrago) o U (Uva)', 16, 1);
+        RAISERROR('Tipo inválido. Usa E (Esparrago) o U (Uva)', 16, 1);
     END
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_ReporteEmpaqueDetallePorSemana]
@@ -30947,6 +31432,7 @@ BEGIN
         r.Actividad,
         r.Nombre;
 END
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[ufn_Cajas18TotalLoteVariedadFecha]
@@ -30965,7 +31451,7 @@ RETURN
     CodeVariedad,
     Variedad,
 	Cultivo,
-    -- Si quieres conservar las hect├íreas (mismo valor para ambas fuentes):
+    -- Si quieres conservar las hectáreas (mismo valor para ambas fuentes):
     MAX(Hectareas)     AS Hectareas,
     -- Suma de libras de ambas funciones
     SUM(Libras)        AS LibrasTotales
@@ -31002,6 +31488,7 @@ RETURN
     Variedad,
 	Cultivo
 );
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_PackPackingHouseData]
@@ -31012,7 +31499,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- Declarar variables para almacenar los valores de la funci├│n
+    -- Declarar variables para almacenar los valores de la función
     DECLARE 
         @i_receivedBoxes DECIMAL(10,2),
         @n_receivedPounds DECIMAL(10,2),
@@ -31023,7 +31510,7 @@ BEGIN
         @n_conversionFactor DECIMAL(4,2),
         @id_season CHAR(2);
 
-    -- Primer llamado a la funci├│n para obtener los valores iniciales
+    -- Primer llamado a la función para obtener los valores iniciales
     SELECT 
         @i_receivedBoxes = BulkBoxes,
         @n_receivedPounds = BulkPounds,
@@ -31055,7 +31542,7 @@ BEGIN
     END
     ELSE
     BEGIN
-        -- Inserci├│n inicial
+        -- Inserción inicial
         INSERT INTO Pack_PackingHouseData (
             id_workdayRecord,
             i_receivedBoxes,
@@ -31085,7 +31572,7 @@ BEGIN
             CAST(GETDATE() AS DATE)
         );
 
-        -- Ahora obtenemos los valores actualizados DESPU├ëS de la inserci├│n
+        -- Ahora obtenemos los valores actualizados DESPUÉS de la inserción
         SELECT 
             @i_workedBoxes = WorkedBoxes,
             @n_workedPounds = WorkedPounds,
@@ -31101,6 +31588,7 @@ BEGIN
         WHERE id_workdayRecord = @id_workdayRecord;
     END
 END;
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[ufn_LibrasCrudasPorLoteVariedadFecha]
@@ -31172,6 +31660,7 @@ RETURN
     Variedad,
     Cultivo
 );
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[ufn_LibrasTotalesPorLoteVariedadFecha]
@@ -31190,7 +31679,7 @@ RETURN
     CodeVariedad,
     Variedad,
 	Cultivo,
-    -- Si quieres conservar las hect├íreas (mismo valor para ambas fuentes):
+    -- Si quieres conservar las hectáreas (mismo valor para ambas fuentes):
     MAX(Hectareas)     AS Hectareas,
     -- Suma de libras de ambas funciones
     SUM(Libras)        AS LibrasTotales
@@ -31227,6 +31716,7 @@ RETURN
     Variedad,
 	Cultivo
 );
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_GetCurrentWeek]
@@ -31247,9 +31737,10 @@ BEGIN
         v_name_per
     FROM dbo.Payroll_AttendancePeriod (NOLOCK)
     WHERE c_sequence_per = @week_number
-        AND (@id_season IS NULL OR id_season = @id_season OR id_season IS NULL)
+        AND (@id_season IS NULL OR id_period = @id_season)
         AND c_active = '1'
 END
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[fn_salary_sorteadorPRUEBA]
@@ -31286,13 +31777,13 @@ BEGIN
         @MinimoFestivo DECIMAL(11,2) = 0;
         
 
-    -- Obtiene el c├│digo del sorteador (igual que tu funci├│n original)
+    -- Obtiene el código del sorteador (igual que tu función original)
     SELECT @CodigoSorteador = LTRIM(RTRIM(v_valueParameters))
     FROM dbo.Conf_Parameters
     WHERE id_typeParameter = '02' AND id_parameter = '010';
 
     /* =========================
-       VALIDAR FESTIVO (FUNCI├ôN)
+       VALIDAR FESTIVO (FUNCIÓN)
     ========================= */
   SELECT
     @EsFestivo     = EsFestivo,
@@ -31300,7 +31791,7 @@ BEGIN
     @MinimoFestivo = MinimoFestivo
 FROM dbo.fn_CalculoFestivo(@Fecha, NULL);
 
-    -- Precios y m├¡nimos (igual que ten├¡as)
+    -- Precios y mínimos (igual que tenías)
     SELECT @PrecioTN = TRY_CAST(v_valueParameters AS DECIMAL(11,2))
     FROM dbo.Conf_Parameters WHERE id_typeParameter = '02' AND id_parameter = '005';
 
@@ -31313,19 +31804,19 @@ FROM dbo.fn_CalculoFestivo(@Fecha, NULL);
     SELECT @MinExtra = TRY_CAST(v_valueParameters AS DECIMAL(11,2))
     FROM dbo.Conf_Parameters WHERE id_typeParameter = '01' AND id_parameter = '002';
 
-    -- Libras por l├¡nea
+    -- Libras por línea
     SELECT @LbsN = SUM(n_poundsnormaltime), @LbsE = SUM(n_poundsOvertime)
     FROM dbo.Nom_ProductionTotal
     WHERE d_WorkDay = @Fecha AND id_productionLine = @idProductionLine;
 
-    -- Total empleados sorteador en l├¡nea
+    -- Total empleados sorteador en línea
     SELECT @Total = COUNT(DISTINCT id_employee)
     FROM dbo.Nom_AttendenceList
     WHERE d_attendence = @Fecha
       AND CAST(c_codigo_tab AS VARCHAR(20)) = @CodigoSorteador
       AND id_productionLine = @idProductionLine;
 
-    -- Descuento por tabla (vigencia por fecha y l├¡nea)
+    -- Descuento por tabla (vigencia por fecha y línea)
     SELECT @Descuento = ISNULL(SUM(TRY_CONVERT(INT, c_Quantity)), 0)
     FROM dbo.Nom_SorterDeductionPacking
     WHERE id_productionLine = @idProductionLine
@@ -31335,12 +31826,12 @@ FROM dbo.fn_CalculoFestivo(@Fecha, NULL);
     SET @Calc = ISNULL(@Total,0) - ISNULL(@Descuento,0);
     IF @Calc <= 0 SET @Calc = 1;
 
-    -- Horas extra l├¡nea
+    -- Horas extra línea
     SELECT @HorasExtra = SUM(d_overtime)
     FROM dbo.Nom_WorkTime
     WHERE d_workTime = @Fecha AND id_productionLine = @idProductionLine;
 
-    -- C├ílculos
+    -- Cálculos
     SET @Normal = (@LbsN * @PrecioTN) / @Calc;
     IF @Normal < @MinNormal SET @Normal = @MinNormal;
 
@@ -31394,6 +31885,7 @@ FROM dbo.fn_CalculoFestivo(@Fecha, NULL);
 
     RETURN ISNULL(@Resultado,0);
 END;
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[fn_salary_sorteador_Festivo]
@@ -31422,12 +31914,12 @@ BEGIN
         @Resultado DECIMAL(11,2) = 0,
         @CodigoSorteador VARCHAR(20);
 
-    -- Obtiene el c├│digo del sorteador (igual que tu funci├│n original)
+    -- Obtiene el código del sorteador (igual que tu función original)
     SELECT @CodigoSorteador = LTRIM(RTRIM(v_valueParameters))
     FROM dbo.Conf_Parameters
     WHERE id_typeParameter = '02' AND id_parameter = '010';
 
-    -- Precios y m├¡nimos (igual que ten├¡as)
+    -- Precios y mínimos (igual que tenías)
     SELECT @PrecioTN = TRY_CAST(v_valueParameters AS DECIMAL(11,2))
     FROM dbo.Conf_Parameters WHERE id_typeParameter = '02' AND id_parameter = '005';
 
@@ -31440,19 +31932,19 @@ BEGIN
     SELECT @MinExtra = TRY_CAST(v_valueParameters AS DECIMAL(11,2))
     FROM dbo.Conf_Parameters WHERE id_typeParameter = '01' AND id_parameter = '002';
 
-    -- Libras por l├¡nea
+    -- Libras por línea
     SELECT @LbsN = SUM(n_poundsnormaltime), @LbsE = SUM(n_poundsOvertime)
     FROM dbo.Nom_ProductionTotal
     WHERE d_WorkDay = @Fecha AND id_productionLine = @idProductionLine;
 
-    -- Total empleados sorteador en l├¡nea
+    -- Total empleados sorteador en línea
     SELECT @Total = COUNT(DISTINCT id_employee)
     FROM dbo.Nom_AttendenceList
     WHERE d_attendence = @Fecha
       AND CAST(c_codigo_tab AS VARCHAR(20)) = @CodigoSorteador
       AND id_productionLine = @idProductionLine;
 
-    -- Descuento por tabla (vigencia por fecha y l├¡nea)
+    -- Descuento por tabla (vigencia por fecha y línea)
     SELECT @Descuento = ISNULL(SUM(TRY_CONVERT(INT, c_Quantity)), 0)
     FROM dbo.Nom_SorterDeductionPacking
     WHERE id_productionLine = @idProductionLine
@@ -31462,12 +31954,12 @@ BEGIN
     SET @Calc = ISNULL(@Total,0) - ISNULL(@Descuento,0);
     IF @Calc <= 0 SET @Calc = 1;
 
-    -- Horas extra l├¡nea
+    -- Horas extra línea
     SELECT @HorasExtra = SUM(d_overtime)
     FROM dbo.Nom_WorkTime
     WHERE d_workTime = @Fecha AND id_productionLine = @idProductionLine;
 
-    -- C├ílculos
+    -- Cálculos
     SET @Normal = (@LbsN * @PrecioTN) / @Calc;
     IF @Normal < @MinNormal SET @Normal = @MinNormal;
 
@@ -31487,6 +31979,7 @@ SET @Resultado = dbo.fn_CalculoFestivo(
 
 RETURN ISNULL(@Resultado,0)
 end
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[fn_SalarioMinimo]
@@ -31686,8 +32179,8 @@ HorasExtraFinal AS
         FROM dbo.Nom_MiscellaneousIncome mi
         JOIN dbo.Nom_AttendenceList al
             ON al.id_attendence = mi.id_attendence
-        LEFT JOIN dbo.Nom_Deductions d
-            ON d.id_Deductions = mi.id_Deductions
+        LEFT JOIN dbo.Nom_Deduccion d
+            ON d.id_deduccion = mi.id_Deductions
         WHERE mi.id_Deductions IS NOT NULL
         GROUP BY 
             al.id_employee,
@@ -31905,28 +32398,29 @@ THEN
     WHERE CAST(al.d_attendence AS DATE)=@Fecha
       AND (@idProductionLine IS NULL OR al.id_productionLine=@idProductionLine)
 )
+
 GO
 
 /* ============================================================================
-   SECCI├ôN 4 ┬À Contenido del manifiesto
+   SECCIÓN 4 · Contenido del manifiesto
 
-   Mantienen la l├│gica de la versi├│n actual:
+   Mantienen la lógica de la versión actual:
      - Auto-increment de c_position (MAX + 1 dentro del manifest).
-     - Soporte de estiba m├║ltiple (c_stowage): cuando un pallet tiene estiba,
+     - Soporte de estiba múltiple (c_stowage): cuando un pallet tiene estiba,
        todos los pallets de esa misma estiba se mueven en bloque.
-     - Inserci├│n en Pack_ScanHistory con el mismo set de columnas que
+     - Inserción en Pack_ScanHistory con el mismo set de columnas que
        sp_Kot_AssignPallet usa hoy.
 
-   Agregan por encima de la versi├│n actual:
-     - Validaci├│n de manifiesto abierto + lockeado por @user.
+   Agregan por encima de la versión actual:
+     - Validación de manifiesto abierto + lockeado por @user.
      - Rechazo con mensaje claro si el pallet pertenece a otro manifiesto.
      - Idempotencia al re-escanear el mismo pallet.
-     - Derivaci├│n de distribuidor/grower/plantilla v├¡a helper interno.
+     - Derivación de distribuidor/grower/plantilla vía helper interno.
      - Audit trail usa context='MANIFEST' y tipo_movimiento='ASIGNACION'/'REMOCION'.
 ============================================================================ */
 
 -- sp_Kot_AddPallToManifest --------------------------------------------------
---  Reemplazo del SP existente. Nombres de par├ímetros id├®nticos al actual
+--  Reemplazo del SP existente. Nombres de parámetros idénticos al actual
 --  (@manifest, @pallet, @user) para no requerir cambios inmediatos en Kotlin.
 CREATE OR ALTER PROCEDURE [dbo].[sp_Kot_AddPallToManifest]
     @manifest CHAR(5),
@@ -31949,7 +32443,7 @@ BEGIN
         )
         BEGIN
             ROLLBACK;
-            RAISERROR('Manifiesto %s no est├í bloqueado por %s o est├í cerrado.', 16, 1, @manifest, @user);
+            RAISERROR('Manifiesto %s no está bloqueado por %s o está cerrado.', 16, 1, @manifest, @user);
             RETURN;
         END
 
@@ -31970,12 +32464,12 @@ BEGIN
         IF @@ROWCOUNT = 0
         BEGIN
             ROLLBACK;
-            RAISERROR('Pallet %s no existe o no est├í activo.', 16, 2, @pallet);
+            RAISERROR('Pallet %s no existe o no está activo.', 16, 2, @pallet);
             RETURN;
         END
 
         -- 3. Si ya pertenece a otro manifiesto, rechazar (el cliente decide
-        --    si informa al usuario o le ofrece "moverlo" con confirmaci├│n).
+        --    si informa al usuario o le ofrece "moverlo" con confirmación).
         IF @currentManifest IS NOT NULL AND @currentManifest <> @manifest
         BEGIN
             ROLLBACK;
@@ -31983,7 +32477,7 @@ BEGIN
             RETURN;
         END
 
-        -- 4. Si ya est├í en ESTE manifiesto, idempotente: refresh y salir.
+        -- 4. Si ya está en ESTE manifiesto, idempotente: refresh y salir.
         IF @currentManifest = @manifest
         BEGIN
             UPDATE dbo.Pack_Pallet
@@ -31996,7 +32490,7 @@ BEGIN
             RETURN;
         END
 
-        -- 5. Calcular siguiente posici├│n (MAX + 1 dentro del manifest).
+        -- 5. Calcular siguiente posición (MAX + 1 dentro del manifest).
         SET @position = ISNULL((
             SELECT TOP(1) c_position
               FROM dbo.Pack_Pallet
@@ -32004,7 +32498,7 @@ BEGIN
              ORDER BY c_position DESC
         ), 0);
 
-        -- 6. Asignar: si hay estiba, toda la estiba; si no, s├│lo este pallet.
+        -- 6. Asignar: si hay estiba, toda la estiba; si no, sólo este pallet.
         IF @stowing IS NOT NULL
         BEGIN
             UPDATE dbo.Pack_Pallet
@@ -32032,7 +32526,7 @@ BEGIN
                AND c_active  = '1';
         END
 
-        -- 7. Audit trail (mismo patr├│n que sp_Kot_AssignPallet).
+        -- 7. Audit trail (mismo patrón que sp_Kot_AssignPallet).
         IF @stowing IS NOT NULL
         BEGIN
             INSERT INTO dbo.Pack_ScanHistory (
@@ -32091,11 +32585,12 @@ BEGIN
         THROW;
     END CATCH
 END
+
 GO
 
 -- sp_Kot_RemovePalletFromManifest -------------------------------------------
 --  NUEVO. Remueve un pallet del manifiesto dejando id_manifest = NULL y
---  limpiando c_position. Respeta estiba m├║ltiple (todos los pallets de la
+--  limpiando c_position. Respeta estiba múltiple (todos los pallets de la
 --  misma estiba salen juntos). Registra en Pack_ScanHistory con
 --  tipo_movimiento='REMOCION'. NO toca id_rack (el pallet ya estaba fuera
 --  del rack al entrar al manifest).
@@ -32120,7 +32615,7 @@ BEGIN
         )
         BEGIN
             ROLLBACK;
-            RAISERROR('Manifiesto %s no est├í bloqueado por %s o est├í cerrado.', 16, 1, @manifest, @user);
+            RAISERROR('Manifiesto %s no está bloqueado por %s o está cerrado.', 16, 1, @manifest, @user);
             RETURN;
         END
 
@@ -32140,7 +32635,7 @@ BEGIN
             RETURN;
         END
 
-        -- 3. Audit trail primero (a├║n podemos leer los ids antes del UPDATE).
+        -- 3. Audit trail primero (aún podemos leer los ids antes del UPDATE).
         IF @stowing IS NOT NULL
         BEGIN
             INSERT INTO dbo.Pack_ScanHistory (
@@ -32199,6 +32694,7 @@ BEGIN
         THROW;
     END CATCH
 END
+
 GO
 
 /* ========================================================================
@@ -32238,8 +32734,9 @@ BEGIN
     --PROCEDIMIENTO TRAZABILIDAD PALLET DE EMPAQUE CENTRAL:
 		EXEC dbo.sp_PackFacilityPalletTrackingAssign @id_pallet = @id, @user = @userCreate;
 
-    SELECT pal.id_pallet AS 'C├│digo' FROM Pack_Pallet pal WHERE pal.id_pallet = @id;
+    SELECT pal.id_pallet AS 'Código' FROM Pack_Pallet pal WHERE pal.id_pallet = @id;
 END
+
 GO
 
 CREATE OR ALTER FUNCTION dbo.fn_diagramobjects() 
@@ -32287,6 +32784,7 @@ CREATE OR ALTER FUNCTION dbo.fn_diagramobjects()
 		
 		return @InstalledObjects 
 	END
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[fn_salary_empacador]
@@ -32308,7 +32806,7 @@ BEGIN
 DECLARE 
     @Resultado DECIMAL(11,2) = 0;
 
-/* ========================= CONFIGURACI├ôN ACTIVIDADES EMPACADOR ========================= */
+/* ========================= CONFIGURACIÓN ACTIVIDADES EMPACADOR ========================= */
 
 DECLARE @ActividadesEmpacador TABLE (CodigoActividad VARCHAR(20));
 
@@ -32320,7 +32818,7 @@ WHERE id_typeParameter='02'
 AND id_parameter='014';
 
 
-/* ========================= VALIDACI├ôN ========================= */
+/* ========================= VALIDACIÓN ========================= */
 
 IF NOT EXISTS (
     SELECT 1 
@@ -32446,6 +32944,7 @@ END
 
 RETURN @Resultado
 END
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[fn_salary_empacadorPRUEBA]
@@ -32471,7 +32970,7 @@ DECLARE
     @PagoFestivo DECIMAL(11,2) = 0,
     @MinimoFestivo DECIMAL(11,2) = 0;
 
-/* ========================= CONFIGURACI├ôN ACTIVIDADES EMPACADOR ========================= */
+/* ========================= CONFIGURACIÓN ACTIVIDADES EMPACADOR ========================= */
 
 DECLARE @ActividadesEmpacador TABLE (CodigoActividad VARCHAR(20));
 
@@ -32489,7 +32988,7 @@ SELECT
     @MinimoFestivo = MinimoFestivo
 FROM dbo.fn_CalculoFestivo(@Fecha, NULL);
 
-/* ========================= VALIDACI├ôN ========================= */
+/* ========================= VALIDACIÓN ========================= */
 
 IF NOT EXISTS (
     SELECT 1 
@@ -32639,6 +33138,7 @@ END
 
 RETURN @Resultado
 END
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[fn_salary_empacador_Festivo]
@@ -32657,7 +33157,7 @@ BEGIN
 DECLARE 
     @Resultado DECIMAL(11,2) = 0;
 
-/* ========================= CONFIGURACI├ôN ACTIVIDADES EMPACADOR ========================= */
+/* ========================= CONFIGURACIÓN ACTIVIDADES EMPACADOR ========================= */
 
 DECLARE @ActividadesEmpacador TABLE (CodigoActividad VARCHAR(20));
 
@@ -32669,7 +33169,7 @@ WHERE id_typeParameter='02'
 AND id_parameter='014';
 
 
-/* ========================= VALIDACI├ôN ========================= */
+/* ========================= VALIDACIÓN ========================= */
 
 IF NOT EXISTS (
     SELECT 1 
@@ -32775,6 +33275,7 @@ SET @ImporteExtra =
 )
 RETURN ISNULL(@Resultado,0)
 END
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[AAAAfn_salary_tabPRUEBA]
@@ -32886,7 +33387,7 @@ WHERE al.id_employee = @idEmployee
 AND CAST(al.d_attendence AS DATE) = @Fecha;
 
 
-/* ========================= C├ôDIGO ACTIVIDAD ESCANER ========================= */
+/* ========================= CÓDIGO ACTIVIDAD ESCANER ========================= */
     DECLARE @CodigoActividadEscaner VARCHAR(20);
     
     SELECT @CodigoActividadEscaner = LTRIM(RTRIM(v_valueParameters))
@@ -32928,7 +33429,7 @@ AND CAST(al.d_attendence AS DATE) = @Fecha;
     CROSS APPLY STRING_SPLIT(v_valueParameters, ',')
     WHERE id_typeParameter='02' AND id_parameter='014';
 
-/* ========================= PRECIOS Y M├ìNIMOS ========================= */
+/* ========================= PRECIOS Y MÍNIMOS ========================= */
 
 DECLARE
         @PrecioTN DECIMAL(11,2),
@@ -33133,7 +33634,7 @@ AND CAST(al.c_codigo_tab AS VARCHAR(20)) = @CodigoSorteador
 
 GROUP BY al.id_productionLine;
 
-    /* l├¡nea que mejor pag├│ por empleado */
+    /* línea que mejor pagó por empleado */
     SELECT
         @MejorSueldoSorteador = MAX(Sueldo)
     FROM @SueldosSorteador;
@@ -33201,7 +33702,7 @@ END
 
 
 /* ===================================================== */
-/* SUPERVISOR L├ìNEA */
+/* SUPERVISOR LÍNEA */
 /* ===================================================== */
 ELSE IF EXISTS (
     SELECT 1
@@ -33249,7 +33750,7 @@ ELSE IF EXISTS (
 )
 BEGIN
 
-    /* Si es domingo y trabaj├│ 7 d├¡as */
+    /* Si es domingo y trabajó 7 días */
     IF DATEPART(WEEKDAY,@Fecha) = 1 AND @Trabajo7Dias = 1
     BEGIN
         SET @Resultado = @SueldoSeptimoDia
@@ -33365,8 +33866,8 @@ BEGIN
     FROM dbo.Nom_MiscellaneousIncome mi
     JOIN dbo.Nom_AttendenceList al
         ON al.id_attendence = mi.id_attendence
-    LEFT JOIN dbo.Nom_Deductions d
-        ON d.id_Deductions = mi.id_Deductions
+    LEFT JOIN dbo.Nom_Deduccion d
+        ON d.id_deduccion = mi.id_Deductions
     WHERE al.d_attendence = @Fecha
       AND CAST(al.c_codigo_tab AS VARCHAR(20)) = @CodigoActividad
       AND al.id_employee = @idEmployee
@@ -33394,6 +33895,7 @@ VALUES
 
         RETURN
         End
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_ReporteNomina_Uva]
@@ -33408,7 +33910,7 @@ SET NOCOUNT ON;
 SET DATEFIRST 7; -- domingo = 1
 
 ------------------------------------------------
---  MATERIALIZAR FUNCI├ôN
+--  MATERIALIZAR FUNCIÓN
 ------------------------------------------------
 IF OBJECT_ID('tempdb..#Salario') IS NOT NULL DROP TABLE #Salario;
 
@@ -33608,6 +34110,7 @@ FROM #Reporte
 ORDER BY CodigoActividad, NombreCompleto;
 
 END
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[fn_salary_tab]
@@ -33716,7 +34219,7 @@ WHERE al.id_employee = @idEmployee
 AND CAST(al.d_attendence AS DATE) = @Fecha;
 
 
-/* ========================= C├ôDIGO ACTIVIDAD ESCANER ========================= */
+/* ========================= CÓDIGO ACTIVIDAD ESCANER ========================= */
     DECLARE @CodigoActividadEscaner VARCHAR(20);
     
     SELECT @CodigoActividadEscaner = LTRIM(RTRIM(v_valueParameters))
@@ -33758,7 +34261,7 @@ AND CAST(al.d_attendence AS DATE) = @Fecha;
     CROSS APPLY STRING_SPLIT(v_valueParameters, ',')
     WHERE id_typeParameter='02' AND id_parameter='014';
 
-/* ========================= PRECIOS Y M├ìNIMOS ========================= */
+/* ========================= PRECIOS Y MÍNIMOS ========================= */
 
 DECLARE
         @PrecioTN DECIMAL(11,2),
@@ -33860,7 +34363,7 @@ AND CAST(al.c_codigo_tab AS VARCHAR(20)) = @CodigoSorteador
 
 GROUP BY al.id_productionLine;
 
-    /* l├¡nea que mejor pag├│ por empleado */
+    /* línea que mejor pagó por empleado */
     SELECT
         @MejorSueldoSorteador = MAX(Sueldo)
     FROM @SueldosSorteador;
@@ -33928,7 +34431,7 @@ END
 
 
 /* ===================================================== */
-/* SUPERVISOR L├ìNEA */
+/* SUPERVISOR LÍNEA */
 /* ===================================================== */
 ELSE IF EXISTS (
     SELECT 1
@@ -33974,7 +34477,7 @@ ELSE IF EXISTS (
 )
 BEGIN
 
-    /* Si es domingo y trabaj├│ 7 d├¡as */
+    /* Si es domingo y trabajó 7 días */
     IF DATEPART(WEEKDAY,@Fecha) = 1 AND @Trabajo7Dias = 1
     BEGIN
         SET @Resultado = @SueldoSeptimoDia
@@ -34092,8 +34595,8 @@ BEGIN
     FROM dbo.Nom_MiscellaneousIncome mi
     JOIN dbo.Nom_AttendenceList al
         ON al.id_attendence = mi.id_attendence
-    LEFT JOIN dbo.Nom_Deductions d
-        ON d.id_Deductions = mi.id_Deductions
+    LEFT JOIN dbo.Nom_Deduccion d
+        ON d.id_deduccion = mi.id_Deductions
     WHERE al.d_attendence = @Fecha
       AND CAST(al.c_codigo_tab AS VARCHAR(20)) = @CodigoActividad
       AND al.id_employee = @idEmployee
@@ -34122,6 +34625,7 @@ VALUES
 
         RETURN
         End
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[fn_salary_tabPRUEBA]
@@ -34261,7 +34765,7 @@ WHERE al.id_employee = @idEmployee
 AND CAST(al.d_attendence AS DATE) = @Fecha;
 
 
-/* ========================= C├ôDIGO ACTIVIDAD ESCANER ========================= */
+/* ========================= CÓDIGO ACTIVIDAD ESCANER ========================= */
     DECLARE @CodigoActividadEscaner VARCHAR(20);
     
     SELECT @CodigoActividadEscaner = LTRIM(RTRIM(v_valueParameters))
@@ -34303,7 +34807,7 @@ AND CAST(al.d_attendence AS DATE) = @Fecha;
     CROSS APPLY STRING_SPLIT(v_valueParameters, ',')
     WHERE id_typeParameter='02' AND id_parameter='014';
 
-/* ========================= PRECIOS Y M├ìNIMOS ========================= */
+/* ========================= PRECIOS Y MÍNIMOS ========================= */
 
 DECLARE
         @PrecioTN DECIMAL(11,2),
@@ -34384,7 +34888,7 @@ BEGIN
         Sueldo            DECIMAL(11,2)
     );
 
-    /*  SUELDO POR CADA L├ìNEA REAL */
+    /*  SUELDO POR CADA LÍNEA REAL */
     INSERT INTO @SueldosSorteador
     SELECT
         al.id_productionLine,
@@ -34404,7 +34908,7 @@ BEGIN
       AND al.id_productionLine IS NOT NULL  
     GROUP BY al.id_productionLine;
 
-    /*  MEJOR L├ìNEA */
+    /*  MEJOR LÍNEA */
     SELECT
         @MejorSueldoSorteador = MAX(Sueldo)
     FROM @SueldosSorteador;
@@ -34491,7 +34995,7 @@ END
 
 
 /* ===================================================== */
-/* SUPERVISOR L├ìNEA */
+/* SUPERVISOR LÍNEA */
 /* ===================================================== */
 ELSE IF EXISTS (
     SELECT 1
@@ -34708,8 +35212,8 @@ BEGIN
     FROM dbo.Nom_MiscellaneousIncome mi
     JOIN dbo.Nom_AttendenceList al
         ON al.id_attendence = mi.id_attendence
-    LEFT JOIN dbo.Nom_Deductions d
-        ON d.id_Deductions = mi.id_Deductions
+    LEFT JOIN dbo.Nom_Deduccion d
+        ON d.id_deduccion = mi.id_Deductions
     WHERE al.d_attendence = @Fecha
       AND CAST(al.c_codigo_tab AS VARCHAR(20)) = @CodigoActividad
       AND al.id_employee = @idEmployee
@@ -34738,6 +35242,7 @@ VALUES
 
         RETURN
         End
+
 GO
 
 CREATE OR ALTER FUNCTION [dbo].[fn_salary_Festivo]
@@ -34836,7 +35341,7 @@ JOIN Nom_Tabulador t
 WHERE al.id_employee = @idEmployee
 AND CAST(al.d_attendence AS DATE) = @Fecha;
 
-/* ========================= C├ôDIGO ACTIVIDAD ESCANER ========================= */
+/* ========================= CÓDIGO ACTIVIDAD ESCANER ========================= */
     DECLARE @CodigoActividadEscaner VARCHAR(20);
     
     SELECT @CodigoActividadEscaner = LTRIM(RTRIM(v_valueParameters))
@@ -34878,7 +35383,7 @@ AND CAST(al.d_attendence AS DATE) = @Fecha;
     CROSS APPLY STRING_SPLIT(v_valueParameters, ',')
     WHERE id_typeParameter='02' AND id_parameter='014';
 
-/* ========================= PRECIOS Y M├ìNIMOS ========================= */
+/* ========================= PRECIOS Y MÍNIMOS ========================= */
 
 DECLARE
         @PrecioTN DECIMAL(11,2),
@@ -34951,7 +35456,7 @@ BEGIN
         @MejorSueldoSorteador DECIMAL(11,2) = 0,
         @Incentivo           DECIMAL(11,2) = 0;
 
-    --  sueldo m├íximo directo (m├ís eficiente)
+    --  sueldo máximo directo (más eficiente)
     SELECT
         @MejorSueldoSorteador = MAX(
             dbo.fn_salary_sorteador_Festivo(
@@ -34998,18 +35503,18 @@ BEGIN
     SET @ComisionCalculada = @TotalLibras * ISNULL(@Comision,0);
 
   -- =========================
-    -- L├ôGICA FESTIVO CORRECTA
+    -- LÓGICA FESTIVO CORRECTA
     -- =========================
 
     IF @TipoFestivo = 'DESCANSO_TRABAJADO'
     BEGIN
-        -- trabaj├│ en descanso
+        -- trabajó en descanso
         SET @Resultado =
             ISNULL(@SueldoDescansoFestivo,0) + ISNULL(@ComisionCalculada,0);
     END
     ELSE IF @TipoFestivo = 'TRABAJADO'
     BEGIN
-        -- trabaj├│ normal en festivo
+        -- trabajó normal en festivo
         SET @Resultado =
             ISNULL(@SueldoFestivoBase,0) + ISNULL(@ComisionCalculada,0);
     END
@@ -35019,13 +35524,13 @@ BEGIN
 END
 ELSE
 BEGIN
-    -- por si llega un valor inv├ílido
+    -- por si llega un valor inválido
     SET @Resultado = ISNULL(@SueldoBase,0);
     END
 end
 
 /* ===================================================== */
-/* SUPERVISOR L├ìNEA */
+/* SUPERVISOR LÍNEA */
 /* ===================================================== */
 ELSE IF EXISTS (
     SELECT 1
@@ -35046,7 +35551,7 @@ BEGIN
     SET @Resultado =
         ISNULL(@SueldoBase,0) + ISNULL(@ComisionCalculada,0);
  -- =========================
-    -- L├ôGICA FESTIVO (NUEVA)
+    -- LÓGICA FESTIVO (NUEVA)
     -- =========================
 
     IF @TipoFestivo = 'DESCANSO_TRABAJADO'
@@ -35063,7 +35568,7 @@ BEGIN
     END
 
     -- =========================
-    -- COMPARACI├ôN FINAL
+    -- COMPARACIÓN FINAL
     -- =========================
 
     IF @SueldoFestivo > @Resultado
@@ -35122,7 +35627,7 @@ BEGIN
     WHERE CAST(d_workTime AS DATE) = @Fecha;
 
     -- =========================
-    -- C├üLCULO NORMAL
+    -- CÁLCULO NORMAL
     -- =========================
 
     SET @TotalCalculado = 
@@ -35135,7 +35640,7 @@ BEGIN
         SET @Resultado = ISNULL(@SueldoBase,0);
 
     -- =========================
-    -- L├ôGICA FESTIVO (NUEVA)
+    -- LÓGICA FESTIVO (NUEVA)
     -- =========================
 
     IF @TipoFestivo = 'DESCANSO_TRABAJADO'
@@ -35152,7 +35657,7 @@ BEGIN
     END
 
     -- =========================
-    -- COMPARACI├ôN FINAL
+    -- COMPARACIÓN FINAL
     -- =========================
 
     IF @SueldoFestivo > @Resultado
@@ -35208,8 +35713,8 @@ BEGIN
     FROM dbo.Nom_MiscellaneousIncome mi
     JOIN dbo.Nom_AttendenceList al
         ON al.id_attendence = mi.id_attendence
-    LEFT JOIN dbo.Nom_Deductions d
-        ON d.id_Deductions = mi.id_Deductions
+    LEFT JOIN dbo.Nom_Deduccion d
+        ON d.id_deduccion = mi.id_Deductions
     WHERE al.d_attendence = @Fecha
       AND CAST(al.c_codigo_tab AS VARCHAR(20)) = @CodigoActividad
       AND al.id_employee = @idEmployee
@@ -35238,6 +35743,7 @@ VALUES
 
         RETURN
         End
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[AAAsp_ReporteNomina]
@@ -35311,11 +35817,11 @@ CASE
                 (
                     SELECT 
                         CASE 
-                           -- SI NO HAY HORAS ÔåÆ VAC├ìO
+                           -- SI NO HAY HORAS → VACÍO
                     WHEN MAX(wt.d_overtime) IS NULL OR MAX(wt.d_overtime) = 0 
                         THEN Null
                              --------------------------------------------------
-                            -- MENOS DE 6 D├ìAS
+                            -- MENOS DE 6 DÍAS
                             --------------------------------------------------
                             WHEN v.DiasTrabajados < 6 THEN
                                 CASE 
@@ -35324,11 +35830,11 @@ CASE
                                 END
 
                             --------------------------------------------------
-                            -- 7 D├ìAS ÔåÆ VALIDAR TOPE SEMANAL
+                            -- 7 DÍAS → VALIDAR TOPE SEMANAL
                             --------------------------------------------------
                             WHEN v.DiasTrabajados = 7 THEN
                                 CASE 
-                                    -- AQU├ì S├ì usamos SUM solo para validar
+                                    -- AQUÍ SÍ usamos SUM solo para validar
                                     WHEN SUM(wt.d_overtime) > 9 THEN 1.5
                                     ELSE MAX(wt.d_overtime)
                                 END
@@ -35447,6 +35953,7 @@ ORDER BY CodigoActividad
 
 
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_ReporteNomina_Esparrago]
@@ -35621,13 +36128,14 @@ ORDER BY CodigoActividad
 
 
 END
+
 GO
 
 CREATE OR ALTER PROCEDURE [dbo].[sp_ReporteNomina_Festivo]
 (
     @Fecha DATE,
     @TipoFestivo VARCHAR(30),
-    @TipoNomina CHAR(1),   -- E = Esp├írrago, U = Uva
+    @TipoNomina CHAR(1),   -- E = Espárrago, U = Uva
     @Usuario VARCHAR(12)
 )
 AS
@@ -35921,7 +36429,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- Evitar sincronizaci├│n circular
+    -- Evitar sincronización circular
     IF SESSION_CONTEXT(N'SyncDeduccion') IS NOT NULL
         RETURN;
 
@@ -36125,7 +36633,7 @@ BEGIN
             i_quant,
             id_matInbound,
             SYSTEM_USER,
-            'Reversi├│n de entrada'
+            'Reversión de entrada'
         FROM deleted;
     END
 END;
@@ -36194,18 +36702,18 @@ BEGIN
         ) d ON i.id_MatCatalog = d.id_materialCat
         WHERE i.c_active = '1';
         
-        -- Registrar reversi├│n en historial
+        -- Registrar reversión en historial
         INSERT INTO Mat_InventoryHistory (
             movement_type, id_matCatalog, quantity, 
             document_reference, userCreate, v_comments
         )
         SELECT 
-            'ENTRADA', -- Se registra como entrada porque es una reversi├│n
+            'ENTRADA', -- Se registra como entrada porque es una reversión
             id_materialCat,
             i_quant,
             id_matOutbound,
             SYSTEM_USER,
-            'Reversi├│n de salida'
+            'Reversión de salida'
         FROM deleted;
     END
 END;
@@ -36634,8 +37142,8 @@ BEGIN
 END
 GO
 
-CREATE OR ALTER --[TRIGGERS DE Pack_TypeBox para Pack_TablesUpdates]
-	CREATE TRIGGER [dbo].[tr_TablesUpdates_PackTypeBox]
+--[TRIGGERS DE Pack_TypeBox para Pack_TablesUpdates]
+	CREATE OR ALTER TRIGGER [dbo].[tr_TablesUpdates_PackTypeBox]
 	ON [dbo].[Pack_TypeBox]
 	AFTER INSERT, UPDATE, DELETE
 	AS
@@ -36780,7 +37288,7 @@ GO
 
 --TRIGGER
 CREATE OR ALTER TRIGGER [dbo].[tr_TablesUpdates_Payroll_AttendancePeriod]
---TABLA DE FECHAS DE SEMANAS DEL A├æO
+--TABLA DE FECHAS DE SEMANAS DEL AÑO
 ON [dbo].Payroll_AttendancePeriod
 AFTER INSERT, UPDATE, DELETE
 AS
@@ -36991,16 +37499,16 @@ GO
 -- =============================================================
 -- 4. Trigger: infiere el origen cuando el cliente no lo manda.
 --
---    * INSERT v├¡a SP (app vieja y nueva): llega solo id_vehicle crudo con los
---      tres or├¡genes en NULL ÔåÆ se infiere (interno ÔåÆ troque ÔåÆ remolque).
---    * UPDATE de la app/API nueva que escribe el origen expl├¡cito: el trigger
---      NO lo pisa (la condici├│n del WHERE no se cumple).
+--    * INSERT vía SP (app vieja y nueva): llega solo id_vehicle crudo con los
+--      tres orígenes en NULL → se infiere (interno → troque → remolque).
+--    * UPDATE de la app/API nueva que escribe el origen explícito: el trigger
+--      NO lo pisa (la condición del WHERE no se cumple).
 --    * UPDATE de la app vieja que cambia id_vehicle sin tocar el origen:
 --      se re-infiere para que no quede desfasado.
 --
---    Nota: si alg├║n d├¡a un id de Ast_Vehicle coincide con un id de Pack_Truck,
+--    Nota: si algún día un id de Ast_Vehicle coincide con un id de Pack_Truck,
 --    la inferencia prefiere el interno. Solo afecta a apps viejas; la app
---    actualizada siempre manda el origen expl├¡cito.
+--    actualizada siempre manda el origen explícito.
 -- =============================================================
 CREATE OR ALTER TRIGGER [dbo].[trg_Ast_FuelingRecord_VehicleOrigin]
 ON [dbo].[Ast_FuelingRecord]
@@ -37035,10 +37543,10 @@ BEGIN
             ON fc.[id_freightContainer] = r.[raw]
     ) AS res
     WHERE
-        -- Caso 1: no lleg├│ origen expl├¡cito (INSERT v├¡a SP, o fila sin resolver)
+        -- Caso 1: no llegó origen explícito (INSERT vía SP, o fila sin resolver)
         (i.[id_vehicleInt] IS NULL AND i.[id_truck] IS NULL AND i.[id_freightContainer] IS NULL)
         OR
-        -- Caso 2: app vieja cambi├│ id_vehicle sin tocar el origen ÔåÆ re-inferir
+        -- Caso 2: app vieja cambió id_vehicle sin tocar el origen → re-inferir
         (d.[id_dieselRecord] IS NOT NULL
          AND ISNULL(RTRIM(d.[id_vehicle]), '') <> ISNULL(RTRIM(i.[id_vehicle]), '')
          AND ISNULL(d.[id_vehicleInt], -1) = ISNULL(i.[id_vehicleInt], -1)
@@ -37171,7 +37679,7 @@ BEGIN
     SET NOCOUNT ON;
     IF NOT EXISTS (SELECT 1 FROM inserted WHERE LEN(RTRIM(id_workGroup)) < 4) RETURN;
 
-    -- Caso A: "0038" ya existe ÔåÆ actualizar ese y borrar el "38  " reci├®n llegado
+    -- Caso A: "0038" ya existe → actualizar ese y borrar el "38  " recién llegado
     UPDATE target SET
         c_present    = i.c_present,
         c_active     = i.c_active,
@@ -37199,7 +37707,7 @@ BEGIN
             AND b.d_attendance_date = i.d_attendance_date
       );
 
-    -- Caso B: "0038" no existe ÔåÆ renombrar (DELETE + INSERT con clave corregida)
+    -- Caso B: "0038" no existe → renombrar (DELETE + INSERT con clave corregida)
     DECLARE @r TABLE (
         id_employee char(6), wg_old char(4), wg_new char(4), c_semana_cp char(2),
         d_attendance_date datetime, c_day_of_week char(1), c_present char(1),
@@ -37264,7 +37772,7 @@ END
 GO
 
 -- ============================================================
--- Trigger Salida: DELETE = se cancel├│/modific├│ una salida ÔåÆ SUMA al balance (reversi├│n)
+-- Trigger Salida: DELETE = se canceló/modificó una salida → SUMA al balance (reversión)
 -- ============================================================
 CREATE OR ALTER TRIGGER [dbo].[trg_MatOutput_RevertBalance]
 ON [dbo].[Pack_MatOutputMaterials]
@@ -37283,7 +37791,7 @@ END
 GO
 
 -- ============================================================
--- Trigger Salida: INSERT = sali├│ material ÔåÆ RESTA del balance
+-- Trigger Salida: INSERT = salió material → RESTA del balance
 -- ============================================================
 CREATE OR ALTER TRIGGER [dbo].[trg_MatOutput_UpdateBalance]
 ON [dbo].[Pack_MatOutputMaterials]
